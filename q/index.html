@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>공인중개사 기출 QUEST :: 16-BIT EXAM EDITION</title>
+  <!-- 한국어 레트로 픽셀 폰트 (Galmuri11 & Galmuri9) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" />
+  <style>
+    /* ==========================================================================
+       1. SUPER FAMICOM (SFC) 16-BIT JRPG DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg-void: #070913;
+      --bg-field: #0d1226;
+      --win-top: #182868;
+      --win-bot: #0a1030;
+      --win-sub-top: #121c4a;
+      --win-sub-bot: #080d24;
+      --border-outer: #f8f8f8;
+      --border-inner: #4860a8;
+      --border-dark: #040610;
+      --text-main: #f8f8f8;
+      --text-dim: #a8b4d8;
+      --accent-gold: #f8d830;
+      --accent-cyan: #58d8f8;
+      --accent-green: #48e878;
+      --accent-red: #f85858;
+      --accent-orange: #f89838;
+      --font-pixel: 'Galmuri11', 'Galmuri9', monospace, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-void);
+      background-image:
+        linear-gradient(rgba(24, 40, 104, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(24, 40, 104, 0.14) 1px, transparent 1px);
+      background-size: 16px 16px;
+      color: var(--text-main);
+      font-family: var(--font-pixel);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       2. CLASSIC SFC JRPG WINDOW FRAME SYSTEM
+       ========================================================================== */
+    .app-shell {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 10px 10px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sfc-window {
+      position: relative;
+      background: linear-gradient(180deg, var(--win-top) 0%, var(--win-bot) 100%);
+      border: 2px solid var(--border-outer);
+      border-radius: 6px;
+      box-shadow:
+        0 0 0 2px var(--border-dark),
+        inset 0 0 0 2px var(--border-inner),
+        0 4px 0 rgba(0, 0, 0, 0.65);
+      padding: 12px 14px;
+    }
+
+    .sfc-window--sub {
+      background: linear-gradient(180deg, var(--win-sub-top) 0%, var(--win-sub-bot) 100%);
+      padding: 10px 12px;
+    }
+
+    .sfc-box-recessed {
+      background: rgba(4, 7, 20, 0.72);
+      border: 2px solid var(--border-inner);
+      border-radius: 4px;
+      box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.7);
+      padding: 10px 12px;
+    }
+
+    /* ==========================================================================
+       3. TOP HUD STATUS BAR
+       ========================================================================== */
+    .hud-header {
+      position: sticky;
+      top: 6px;
+      z-index: 40;
+      padding: 9px 12px;
+    }
+
+    .hud-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      border-bottom: 2px solid var(--border-inner);
+      padding-bottom: 6px;
+    }
+
+    .game-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      letter-spacing: -0.02em;
+      text-shadow: 2px 2px 0 var(--border-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .title-pip {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--accent-cyan);
+      box-shadow: 2px 2px 0 var(--border-dark);
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+      background: #142054;
+      border: 2px solid var(--border-outer);
+      border-radius: 4px;
+      padding: 4px 8px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--border-dark);
+      transition: transform 0.05s steps(2);
+    }
+
+    .mini-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .mini-btn--active {
+      color: var(--accent-gold);
+      border-color: var(--accent-gold);
+    }
+
+    .hud-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .stat-cell {
+      background: rgba(5, 8, 22, 0.65);
+      border: 1px solid var(--border-inner);
+      border-radius: 4px;
+      padding: 4px 4px;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 10px;
+      color: var(--text-dim);
+      line-height: 1.2;
+    }
+
+    .stat-val {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      text-shadow: 1px 1px 0 var(--border-dark);
+    }
+
+    .stat-val--gold { color: var(--accent-gold); }
+    .stat-val--cyan { color: var(--accent-cyan); }
+    .stat-val--green { color: var(--accent-green); }
+
+    /* ==========================================================================
+       4. COMMAND FILTER BAR (ROUND / SUBJECT / MODE)
+       ========================================================================== */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr 1fr;
+      gap: 6px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .field-label {
+      font-size: 10px;
+      color: var(--accent-cyan);
+      letter-spacing: 0.02em;
+      padding-left: 2px;
+    }
+
+    .sfc-select {
+      width: 100%;
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      color: var(--text-main);
+      background-color: #090e28;
+      border: 2px solid var(--border-inner);
+      border-radius: 4px;
+      padding: 7px 6px;
+      min-height: 36px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .sfc-select:focus {
+      border-color: var(--accent-gold);
+    }
+
+    /* ==========================================================================
+       5. QUESTION DIALOGUE & BATTLE STAGE
+       ========================================================================== */
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px dashed var(--border-inner);
+    }
+
+    .exam-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #080d24;
+      border: 2px solid var(--accent-gold);
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      text-shadow: 1px 1px 0 var(--border-dark);
+    }
+
+    .mastery-tag {
+      font-size: 11px;
+      color: var(--accent-cyan);
+      background: rgba(8, 13, 36, 0.8);
+      border: 1px solid var(--border-inner);
+      border-radius: 4px;
+      padding: 3px 7px;
+    }
+
+    .mastery-tag--cleared {
+      color: var(--accent-green);
+      border-color: var(--accent-green);
+    }
+
+    .mastery-tag--weak {
+      color: var(--accent-red);
+      border-color: var(--accent-red);
+    }
+
+    .question-stem {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: keep-all;
+      line-height: 1.7;
+      margin-bottom: 12px;
+      text-shadow: 1px 1px 0 var(--border-dark);
+    }
+
+    .question-passage {
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #e4eafc;
+      word-break: keep-all;
+    }
+
+    .passage-title {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border-inner);
+      padding-bottom: 2px;
+    }
+
+    .passage-line {
+      margin-bottom: 4px;
+    }
+
+    .passage-line:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ==========================================================================
+       6. 5 MULTIPLE-CHOICE COMMAND BUTTONS
+       ========================================================================== */
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      position: relative;
+      width: 100%;
+      min-height: 50px;
+      text-align: left;
+      font-family: var(--font-pixel);
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-main);
+      background: linear-gradient(180deg, #131e52 0%, #0b1236 100%);
+      border: 2px solid var(--border-inner);
+      border-radius: 5px;
+      padding: 11px 12px 11px 30px;
+      cursor: pointer;
+      word-break: keep-all;
+      box-shadow: 0 2px 0 var(--border-dark);
+      transition: background 0.08s steps(2), border-color 0.08s steps(2);
+    }
+
+    /* SFC JRPG 픽셀 커서 삼각형 (CSS 순수 구현) */
+    .choice-cursor {
+      position: absolute;
+      left: 10px;
+      top: 16px;
+      width: 0;
+      height: 0;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-left: 9px solid var(--accent-gold);
+      opacity: 0;
+      filter: drop-shadow(2px 2px 0 var(--border-dark));
+    }
+
+    .choice-btn:not(:disabled):hover,
+    .choice-btn:not(:disabled):focus-visible {
+      border-color: var(--border-outer);
+      background: linear-gradient(180deg, #1e307a 0%, #111b4d 100%);
+      outline: none;
+    }
+
+    .choice-btn:not(:disabled):hover .choice-cursor,
+    .choice-btn:not(:disabled):focus-visible .choice-cursor {
+      opacity: 1;
+      animation: cursorBlink 0.55s steps(2) infinite;
+    }
+
+    .choice-btn:not(:disabled):active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+    }
+
+    /* 실시간 정답/오답 피드백 상태 */
+    .choice-btn--correct {
+      background: linear-gradient(180deg, #144d2a 0%, #0b2e19 100%) !important;
+      border-color: var(--accent-green) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 0 1px var(--accent-green), 0 2px 0 var(--border-dark) !important;
+    }
+
+    .choice-btn--correct .choice-cursor {
+      opacity: 1;
+      border-left-color: var(--accent-green);
+    }
+
+    .choice-btn--wrong {
+      background: linear-gradient(180deg, #59161e 0%, #360b10 100%) !important;
+      border-color: var(--accent-red) !important;
+      color: #ffd8d8 !important;
+    }
+
+    .choice-btn--wrong .choice-cursor {
+      opacity: 1;
+      border-left-color: var(--accent-red);
+    }
+
+    .choice-btn--dimmed {
+      opacity: 0.58;
+    }
+
+    .choice-num {
+      display: inline-block;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-right: 4px;
+    }
+
+    .choice-btn--correct .choice-num {
+      color: var(--accent-green);
+    }
+
+    .choice-btn--wrong .choice-num {
+      color: var(--accent-red);
+    }
+
+    .result-stamp {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 5px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 3px;
+      vertical-align: middle;
+    }
+
+    .result-stamp--hit {
+      background: var(--accent-green);
+      color: #04140a;
+    }
+
+    .result-stamp--miss {
+      background: var(--accent-red);
+      color: #1f0407;
+    }
+
+    @keyframes cursorBlink {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(3px); }
+    }
+
+    @keyframes damageShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake-effect {
+      animation: damageShake 0.28s steps(2);
+    }
+
+    /* ==========================================================================
+       7. INSTANT RESULT & EXPLANATION PANEL
+       ========================================================================== */
+    .feedback-panel {
+      margin-top: 14px;
+      border-top: 2px solid var(--border-inner);
+      padding-top: 12px;
+      display: none;
+    }
+
+    .feedback-panel.is-visible {
+      display: block;
+    }
+
+    .feedback-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .feedback-banner--hit {
+      background: rgba(20, 77, 42, 0.75);
+      border: 2px solid var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    .feedback-banner--miss {
+      background: rgba(89, 22, 30, 0.75);
+      border: 2px solid var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    .explanation-box {
+      font-size: 13px;
+      line-height: 1.65;
+      color: #dce4fa;
+      margin-bottom: 12px;
+      word-break: keep-all;
+    }
+
+    .explanation-title {
+      color: var(--accent-gold);
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .next-action-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .primary-rpg-btn {
+      flex: 1;
+      min-height: 48px;
+      font-family: var(--font-pixel);
+      font-size: 15px;
+      font-weight: 700;
+      color: #070a18;
+      background: var(--accent-gold);
+      border: 2px solid var(--border-outer);
+      border-radius: 5px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .primary-rpg-btn:hover {
+      background: #ffe659;
+    }
+
+    .primary-rpg-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--border-dark);
+    }
+
+    .secondary-rpg-btn {
+      min-height: 48px;
+      padding: 0 14px;
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      background: #16245e;
+      border: 2px solid var(--border-outer);
+      border-radius: 5px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--border-dark);
+    }
+
+    .secondary-rpg-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--border-dark);
+    }
+
+    /* ==========================================================================
+       8. EMPTY STATE & CLEAR SUMMARY SCREEN
+       ========================================================================== */
+    .summary-screen {
+      text-align: center;
+      padding: 18px 10px;
+    }
+
+    .summary-heading {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 0 var(--border-dark);
+    }
+
+    .summary-desc {
+      font-size: 13.5px;
+      color: var(--text-dim);
+      margin-bottom: 16px;
+      word-break: keep-all;
+    }
+
+    .summary-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    /* ==========================================================================
+       9. MODAL FOR DATA EXPANSION / JSON IMPORT / RESET
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 5, 14, 0.85);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--border-inner);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    .json-textarea {
+      width: 100%;
+      min-height: 140px;
+      font-family: monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--accent-cyan);
+      background: #050817;
+      border: 2px solid var(--border-inner);
+      border-radius: 4px;
+      padding: 8px;
+      margin: 8px 0;
+      resize: vertical;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: #0a1030;
+      border: 2px solid var(--accent-gold);
+      color: var(--accent-gold);
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 4px 0 var(--border-dark);
+      display: none;
+      white-space: nowrap;
+    }
+
+    .toast-msg.is-shown {
+      display: block;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-dim);
+      padding-top: 4px;
+    }
+
+    @media (max-width: 420px) {
+      .filter-grid {
+        grid-template-columns: 1fr;
+      }
+      .game-title {
+        font-size: 13.5px;
+      }
+      .question-stem {
+        font-size: 14.5px;
+      }
+      .choice-btn {
+        font-size: 13.5px;
+        padding: 10px 10px 10px 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ====================================================================
+         TOP HUD STATUS BAR
+         ==================================================================== -->
+    <header class="sfc-window hud-header">
+      <div class="hud-top-row">
+        <div class="game-title">
+          <span class="title-pip" aria-hidden="true"></span>
+          <span>공인중개사 기출 QUEST</span>
+        </div>
+        <div class="hud-actions">
+          <button type="button" id="sfxToggleBtn" class="mini-btn mini-btn--active" title="효과음 켜기/끄기">SFX: ON</button>
+          <button type="button" id="openDataModalBtn" class="mini-btn" title="기출문제 데이터 관리">DATA</button>
+        </div>
+      </div>
+
+      <div class="hud-stats-grid">
+        <div class="stat-cell">
+          <span class="stat-label">STAGE</span>
+          <span id="hudStage" class="stat-val stat-val--cyan">1 / 1</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">ACCURACY</span>
+          <span id="hudAccuracy" class="stat-val stat-val--green">0%</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">STREAK</span>
+          <span id="hudStreak" class="stat-val stat-val--gold">0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">MASTERED</span>
+          <span id="hudMastered" class="stat-val">0 / 0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ====================================================================
+         COMMAND MENU: ROUND / SUBJECT / ORDER MODE
+         ==================================================================== -->
+    <section class="sfc-window sfc-window--sub" aria-label="출제 조건 설정">
+      <div class="filter-grid">
+        <div class="field-group">
+          <label for="filterRound" class="field-label">▶ 기출 회차</label>
+          <select id="filterRound" class="sfc-select">
+            <option value="ALL">전체 회차</option>
+            <option value="37회">제37회 (2026)</option>
+            <option value="36회">제36회 (2025)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="filterSubject" class="field-label">▶ 시험 과목</label>
+          <select id="filterSubject" class="sfc-select">
+            <option value="ALL">전체 과목</option>
+            <option value="부동산학개론">1차 부동산학개론</option>
+            <option value="민법 및 민사특별법">1차 민법·민사특별법</option>
+            <option value="공인중개사법·실무">2차 중개사법·실무</option>
+            <option value="부동산공법">2차 부동산공법</option>
+            <option value="공시법·세법">2차 공시법·세법</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="filterMode" class="field-label">▶ 출제 방식</label>
+          <select id="filterMode" class="sfc-select">
+            <option value="SMART_RANDOM">랜덤 (약점우선)</option>
+            <option value="PURE_RANDOM">완전 랜덤출제</option>
+            <option value="WRONG_ONLY">오답 집중복습</option>
+            <option value="SEQUENTIAL">회차·번호순</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MAIN QUEST DIALOGUE / QUESTION CONTAINER
+         ==================================================================== -->
+    <main id="quizStage" class="sfc-window" aria-live="polite">
+      <!-- 동적 렌더링 영역 -->
+    </main>
+
+    <footer class="footer-note">
+      KEY: [1~5] 정답선택 · [ENTER / SPACE] 다음문제 · LOCAL STORAGE 자동저장
+    </footer>
+  </div>
+
+  <!-- ======================================================================
+       DATA EXPANSION & BACKUP MODAL (GITHUB PAGES 확장용)
+       ====================================================================== -->
+  <div id="dataModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dataModalTitle">
+    <div class="sfc-window modal-card">
+      <div class="modal-header">
+        <h2 id="dataModalTitle" class="modal-title">기출 데이터 확장 및 학습기록 관리</h2>
+        <button type="button" id="closeDataModalBtn" class="mini-btn">CLOSE [X]</button>
+      </div>
+
+      <div class="sfc-box-recessed" style="font-size: 12.5px; margin-bottom: 10px;">
+        <p style="color: var(--accent-gold); font-weight: 700; margin-bottom: 4px;">[GitHub Pages 확장 안내]</p>
+        <p style="color: var(--text-dim);">
+          현재 <strong id="bankCountText" style="color: var(--text-main);">0</strong>문항(제37회·제36회)이 내장되어 있습니다.
+          코드 내 <code>QUIZ_BANK</code> 배열에 객체를 추가하거나, 아래 입력창에 JSON 배열을 붙여넣어 즉시 문항을 추가할 수 있습니다.
+        </p>
+      </div>
+
+      <label for="jsonInputArea" class="field-label" style="display:block; margin-bottom:2px;">
+        ▶ 추가할 기출문제 JSON 배열 입력 (스키마 예시 확인 가능)
+      </label>
+      <textarea id="jsonInputArea" class="json-textarea" placeholder='[
+  {
+    "id": "35-1-1-1",
+    "round": "35회",
+    "year": "2024",
+    "session": "1차 1교시",
+    "subject": "부동산학개론",
+    "number": 1,
+    "question": "문제 지문을 여기에 입력합니다.",
+    "passage": ["ㄱ. 보기 항목 1", "ㄴ. 보기 항목 2"],
+    "choices": ["선택지1", "선택지2", "선택지3", "선택지4", "선택지5"],
+    "answer": 1,
+    "note": "핵심 해설 요약"
+  }
+]'></textarea>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
+        <button type="button" id="importJsonBtn" class="mini-btn mini-btn--active" style="padding: 7px 10px;">+ JSON 문항 추가</button>
+        <button type="button" id="exportJsonBtn" class="mini-btn" style="padding: 7px 10px;">현재 문제DB 복사</button>
+        <button type="button" id="resetProgressBtn" class="mini-btn" style="padding: 7px 10px; color: var(--accent-red); border-color: var(--accent-red);">학습기록 초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 알림 메시지 토스트 (alert 대체) -->
+  <div id="toastBanner" class="toast-msg" role="status"></div>
+
+  <script>
+    /* ========================================================================
+       MODULE 1: DATA MODULE (제37회 · 제36회 공인중개사 실제 기출문제 은행)
+       - 향후 35회, 34회 등 전체 기출을 추가할 때 이 배열에 같은 구조로 추가하면 됩니다.
+       - answer는 1~5 사이의 정수(①=1, ②=2, ③=3, ④=4, ⑤=5)입니다.
+       ======================================================================== */
+    const INITIAL_QUIZ_BANK = [
+      /* -------------------- 제37회 (2026년) 1차 1교시: 부동산학개론 -------------------- */
+      {
+        id: "37-1-1-1",
+        round: "37회",
+        year: "2026",
+        session: "1차 1교시",
+        subject: "부동산학개론",
+        number: 1,
+        question: "토지에 관한 용어이다. ( )에 들어갈 내용으로 옳은 것은?",
+        passage: [
+          "○ 자연적·인문적 조건에 따라 다른 토지와 구별되는 가격(가치)수준이 비슷한 일단의 토지는 ( ㄱ )이다.",
+          "○ 하천 양쪽에 연속적으로 설치한 제방으로부터 하천 쪽에 있는 토지는 ( ㄴ )이다."
+        ],
+        choices: [
+          "ㄱ: 획지, ㄴ: 제내지",
+          "ㄱ: 획지, ㄴ: 제외지",
+          "ㄱ: 단지, ㄴ: 제내지",
+          "ㄱ: 단지, ㄴ: 제외지",
+          "ㄱ: 필지, ㄴ: 제외지"
+        ],
+        answer: 2,
+        note: "가격수준이 비슷한 일단의 토지는 '획지'(필지는 권리구분의 단위), 하천 제방으로부터 하천 쪽에 있는 토지는 '제외지'(제방 안쪽 보호받는 토지가 제내지)입니다."
+      },
+      {
+        id: "37-1-1-4",
+        round: "37회",
+        year: "2026",
+        session: "1차 1교시",
+        subject: "부동산학개론",
+        number: 4,
+        question: "다음에서 설명하는 내용에 모두 해당하는 토지의 자연적 특성은?",
+        passage: [
+          "○ 물리적 감가의 적용을 배제시키고, 투자재로서 선호성을 높인다.",
+          "○ 부동산활동에 있어 장래의 동향에 대한 분석이 중요하다."
+        ],
+        choices: [
+          "부동성",
+          "부증성",
+          "영속성",
+          "개별성",
+          "인접성"
+        ],
+        answer: 3,
+        note: "토지는 사용이나 시간 경과로 소모·마멸되지 않는 '영속성(비소모성)'을 지니므로 물리적 감가상각이 적용되지 않고 장기투자와 미래가치 예측이 중시됩니다."
+      },
+      {
+        id: "37-1-1-7",
+        round: "37회",
+        year: "2026",
+        session: "1차 1교시",
+        subject: "부동산학개론",
+        number: 7,
+        question: "부동산관련 조세 중 지방세에 해당하는 것은?",
+        passage: null,
+        choices: [
+          "상속세",
+          "취득세",
+          "증여세",
+          "양도소득세",
+          "부가가치세"
+        ],
+        answer: 2,
+        note: "취득세(도세/특별시·광역시세), 등록면허세, 재산세는 지방세이며, 상속세·증여세·양도소득세·부가가치세·종합부동산세는 국세입니다."
+      },
+      {
+        id: "37-1-1-8",
+        round: "37회",
+        year: "2026",
+        session: "1차 1교시",
+        subject: "부동산학개론",
+        number: 8,
+        question: "재산세와 종합부동산세의 과세기준일은?",
+        passage: null,
+        choices: [
+          "매년 1월 1일",
+          "매년 3월 1일",
+          "매년 6월 1일",
+          "매년 7월 1일",
+          "매년 9월 1일"
+        ],
+        answer: 3,
+        note: "재산세와 종합부동산세의 과세기준일은 매년 6월 1일입니다."
+      },
+      {
+        id: "37-1-1-16",
+        round: "37회",
+        year: "2026",
+        session: "1차 1교시",
+        subject: "부동산학개론",
+        number: 16,
+        question: "유량(flow)의 경제변수에 해당하지 않는 것은?",
+        passage: null,
+        choices: [
+          "주택재고",
+          "가계소득",
+          "주택거래량",
+          "아파트 생산량",
+          "신규주택 공급량"
+        ],
+        answer: 1,
+        note: "주택재고는 일정 시점에서 측정하는 저량(stock) 변수이고, 소득·거래량·생산량·신규공급량은 일정 기간을 측정하는 유량(flow) 변수입니다."
+      },
+      {
+        id: "37-1-1-20",
+        round: "37회",
+        year: "2026",
+        session: "1차 1교시",
+        subject: "부동산학개론",
+        number: 20,
+        question: "다음에서 설명하는 모든 내용에 해당하는 학자는?",
+        passage: [
+          "○ 경제의 발전에 따라 토지에 대한 임대수요가 증가하고 지대도 상승하는데, 이는 지주들의 지대수입만 증가시키고 소작인들은 더 높은 지대를 부담한다고 보았다.",
+          "○ 토지단일세를 주장하였다."
+        ],
+        choices: [
+          "레일리(W. Reilly)",
+          "알론소(W. Alonso)",
+          "호이트(H. Hoyt)",
+          "헨리 조지(H. George)",
+          "허프(D. Huff)"
+        ],
+        answer: 4,
+        note: "헨리 조지(Henry George)는 진보와 빈곤에서 지대 수입을 100% 조세로 환수하고 다른 모든 조세를 철폐하는 '토지단일세'를 주장했습니다."
+      },
+      {
+        id: "37-1-1-24",
+        round: "37회",
+        year: "2026",
+        session: "1차 1교시",
+        subject: "부동산학개론",
+        number: 24,
+        question: "다음에서 설명하는 모든 내용에 해당하는 도시공간구조이론은?",
+        passage: [
+          "○ 도시 내부 기능지역이 침입, 경쟁, 천이 과정을 거쳐 중심업무지구, 점이지대, 주거지대 등으로 분화된다.",
+          "○ 버제스(E. Burgess)가 주장하였다."
+        ],
+        choices: [
+          "선형이론",
+          "동심원이론",
+          "다핵심이론",
+          "최대수요이론",
+          "최소비용이론"
+        ],
+        answer: 2,
+        note: "버제스(E. Burgess)는 시카고를 대상으로 도시가 중심업무지구(CBD)에서 바깥쪽으로 동심원상으로 확대 분화한다는 동심원이론을 제시했습니다."
+      },
+
+      /* -------------------- 제37회 (2026년) 1차 1교시: 민법 및 민사특별법 -------------------- */
+      {
+        id: "37-1-2-41",
+        round: "37회",
+        year: "2026",
+        session: "1차 1교시",
+        subject: "민법 및 민사특별법",
+        number: 41,
+        question: "취소할 수 있는 법률행위의 법정추인 사유에 해당하지 않는 것은?",
+        passage: null,
+        choices: [
+          "경개계약",
+          "취소권자의 이행청구",
+          "취소권자의 저당권설정행위",
+          "취소권자의 강제집행",
+          "취소권자의 취소권행사로 취득하게 될 부당이득반환청구권 양도"
+        ],
+        answer: 5,
+        note: "민법 제145조상 취소권자가 취소로 취득한 권리의 전부나 일부를 양도한 경우 법정추인이 되지만, 취소권 행사로 취득하게 될 장래의 부당이득반환청구권 양도는 법정추인 사유가 아닙니다."
+      },
+      {
+        id: "37-1-2-43",
+        round: "37회",
+        year: "2026",
+        session: "1차 1교시",
+        subject: "민법 및 민사특별법",
+        number: 43,
+        question: "무효인 법률행위가 아닌 것은?",
+        passage: null,
+        choices: [
+          "불법조건이 붙은 교환계약",
+          "효력규정에 위반한 증여계약",
+          "기성조건을 해제조건으로 하는 매매계약",
+          "상대방의 사기로 체결한 임대차계약",
+          "원시적·객관적 전부불능인 사용대차계약"
+        ],
+        answer: 4,
+        note: "상대방의 사기로 체결한 임대차계약은 '취소할 수 있는 법률행위'이지 당연 무효가 아닙니다. 나머지 ①②③⑤는 모두 무효입니다."
+      },
+      {
+        id: "37-1-2-44",
+        round: "37회",
+        year: "2026",
+        session: "1차 1교시",
+        subject: "민법 및 민사특별법",
+        number: 44,
+        question: "법률행위나 의사표시가 무효 또는 취소되는 경우에 선의의 제3자 보호규정이 없는 것은?",
+        passage: null,
+        choices: [
+          "불공정한 법률행위",
+          "사기에 의한 의사표시",
+          "진의 아닌 의사표시",
+          "강박에 의한 의사표시",
+          "착오로 인한 의사표시"
+        ],
+        answer: 1,
+        note: "반사회질서(제103조) 및 불공정한 법률행위(제104조)는 절대적 무효이므로 선의의 제3자 보호규정이 없습니다."
+      },
+      {
+        id: "37-1-2-47",
+        round: "37회",
+        year: "2026",
+        session: "1차 1교시",
+        subject: "민법 및 민사특별법",
+        number: 47,
+        question: "단독행위에 해당하지 않는 것은?",
+        passage: null,
+        choices: [
+          "임대차의 합의",
+          "상계의 의사표시",
+          "채무면제의 의사표시",
+          "부동산소유권의 포기",
+          "무권대리행위의 추인"
+        ],
+        answer: 1,
+        note: "임대차의 합의(계약)는 당사자 쌍방의 의사표시 합치로 성립하는 '계약'입니다. 상계, 채무면제, 소유권 포기, 추인은 단독행위입니다."
+      },
+      {
+        id: "37-1-2-54",
+        round: "37회",
+        year: "2026",
+        session: "1차 1교시",
+        subject: "민법 및 민사특별법",
+        number: 54,
+        question: "민법상 유치권에 관한 설명으로 틀린 것은?",
+        passage: null,
+        choices: [
+          "유치권은 물상대위성이 인정되지 않는다.",
+          "유치권은 유가증권을 그 목적물로 할 수 없다.",
+          "유치물의 보존에 필요한 경우, 유치권자는 채무자의 승낙 없이 유치물을 사용할 수 있다.",
+          "유치권자는 피담보채권 전부의 변제를 받을 때까지 유치물 전부에 대하여 그 권리를 행사할 수 있다.",
+          "유치물의 과실이 금전인 경우, 유치권자는 이를 수취하여 다른 채권보다 먼저 그 채권의 변제에 충당할 수 있다."
+        ],
+        answer: 2,
+        note: "민법 제320조에 따라 타인의 물건뿐만 아니라 '유가증권'도 유치권의 목적물이 될 수 있습니다."
+      },
+      {
+        id: "37-1-2-69",
+        round: "37회",
+        year: "2026",
+        session: "1차 1교시",
+        subject: "민법 및 민사특별법",
+        number: 69,
+        question: "민법상 계약의 유형과 성질에 관한 설명으로 틀린 것은? (특약은 고려하지 않음)",
+        passage: null,
+        choices: [
+          "증여는 낙성계약이다.",
+          "매매는 낙성계약이다.",
+          "임대차는 유상계약이다.",
+          "무상임치는 쌍무계약이다.",
+          "사용대차는 무상계약이다."
+        ],
+        answer: 4,
+        note: "특약이 없는 무상임치는 수치인만 보관의무를 부담하는 '편무·무상·낙성계약'입니다."
+      },
+      {
+        id: "37-1-2-70",
+        round: "37회",
+        year: "2026",
+        session: "1차 1교시",
+        subject: "민법 및 민사특별법",
+        number: 70,
+        question: "임대인에 대한 임차인의 권리에 해당하지 않는 것은?",
+        passage: null,
+        choices: [
+          "차임지급청구권",
+          "지상물매수청구권",
+          "부속물매수청구권",
+          "필요비상환청구권",
+          "유익비상환청구권"
+        ],
+        answer: 1,
+        note: "차임지급청구권은 '임대인'이 임차인에 대하여 가지는 권리입니다."
+      },
+
+      /* -------------------- 제37회 (2026년) 2차 1교시: 공인중개사법·실무 -------------------- */
+      {
+        id: "37-2-1-1",
+        round: "37회",
+        year: "2026",
+        session: "2차 1교시",
+        subject: "공인중개사법·실무",
+        number: 1,
+        question: "공인중개사법령상 용어에 관한 설명으로 옳은 것은?",
+        passage: null,
+        choices: [
+          "'개업공인중개사'는 모두 공인중개사이다.",
+          "외국법에 따라 공인중개사 자격을 취득한 자는 '공인중개사'에 해당한다.",
+          "개업공인중개사인 법인의 임원으로서 그 개업공인중개사의 중개업무를 보조하는 공인중개사는 '소속공인중개사'에 해당한다.",
+          "개업공인중개사에 소속되어 개업공인중개사의 중개업무와 관련된 단순한 업무를 보조하는 공인중개사는 '중개보조원'에 해당한다.",
+          "'공인중개사'란 공인중개사 자격을 취득한 후 중개사무소의 개설등록을 한 자이다."
+        ],
+        answer: 3,
+        note: "개업공인중개사인 법인의 사원 또는 임원으로서 공인중개사인 자(중개업무 수행 또는 보조)는 소속공인중개사에 포함됩니다."
+      },
+      {
+        id: "37-2-1-6",
+        round: "37회",
+        year: "2026",
+        session: "2차 1교시",
+        subject: "공인중개사법·실무",
+        number: 6,
+        question: "공인중개사법령상 중개보조원에 관한 설명으로 옳은 것은?",
+        passage: null,
+        choices: [
+          "중개보조원이 그 업무상 알게 된 비밀의 누설금지의무는 그 업무를 떠난 후에는 요구되지 않는다.",
+          "개업공인중개사는 중개보조원과의 고용관계가 종료된 때에는 고용관계가 종료된 날부터 7일 이내에 등록관청에 신고하여야 한다.",
+          "중개보조원은 다른 개업공인중개사인 법인의 사원이 될 수 있다.",
+          "중개보조원의 업무상 행위는 그를 고용한 개업공인중개사의 행위로 보지 않는다.",
+          "중개보조원이 현장안내 등 중개업무를 보조하는 경우 중개의뢰인에게 본인이 중개보조원이라는 사실을 미리 알려야 한다."
+        ],
+        answer: 5,
+        note: "중개보조원은 현장안내 등 중개업무를 보조하는 경우 중개의뢰인에게 본인이 중개보조원이라는 사실을 미리 알려야 합니다(위반 시 500만원 이하 과태료)."
+      },
+      {
+        id: "37-2-1-8",
+        round: "37회",
+        year: "2026",
+        session: "2차 1교시",
+        subject: "공인중개사법·실무",
+        number: 8,
+        question: "공인중개사법령상 공인중개사인 개업공인중개사가 중개사무소 안에 게시해야 하는 것에 해당하지 않는 것은?",
+        passage: null,
+        choices: [
+          "중개사무소등록증 원본",
+          "중개보수·실비의 요율 및 한도액표",
+          "공인중개사시험 최종 합격 확인서 원본",
+          "보증의 설정을 증명할 수 있는 서류",
+          "「부가가치세법 시행령」에 따른 사업자등록증"
+        ],
+        answer: 3,
+        note: "중개사무소 게시 의무 서류에는 '공인중개사자격증 원본'(소속공인중개사 포함)이 해당하며, 최종 합격 확인서는 게시 대상이 아닙니다."
+      },
+      {
+        id: "37-2-1-19",
+        round: "37회",
+        year: "2026",
+        session: "2차 1교시",
+        subject: "공인중개사법·실무",
+        number: 19,
+        question: "공인중개사법령상 개업공인중개사 甲의 중개사무소 개설등록을 취소하여야 하는 경우는?",
+        passage: null,
+        choices: [
+          "甲이 다른 개업공인중개사의 소속공인중개사가 된 경우",
+          "甲이 천막 그 밖에 이동이 용이한 임시 중개시설물을 설치한 경우",
+          "甲이 전속중개계약을 체결한 후 중개의뢰인의 비공개 요청에도 불구하고 중개대상물에 관한 정보를 일간신문에 공개한 경우",
+          "甲이 중개사무소의 개설등록 기준에 미달하게 된 경우",
+          "甲이 등록관청에 등록하지 않은 인장을 중개행위에 사용한 경우"
+        ],
+        answer: 1,
+        note: "이중소속(다른 개업공인중개사의 소속공인중개사·중개보조원·임원이 된 경우)은 절대적 등록취소(필수적 취소) 사유입니다."
+      },
+      {
+        id: "37-2-1-22",
+        round: "37회",
+        year: "2026",
+        session: "2차 1교시",
+        subject: "공인중개사법·실무",
+        number: 22,
+        question: "공인중개사법령상 소속공인중개사가 업무를 수행하는 기간 중에 입목에 관한 법률에 따른 입목의 매매를 업으로 하는 것이 최초로 적발된 경우 제재처분의 기준은? (단, 가중·감경기준은 고려하지 않음)",
+        passage: null,
+        choices: [
+          "자격정지 1월",
+          "자격정지 2월",
+          "자격정지 3월",
+          "자격정지 6월",
+          "자격취소"
+        ],
+        answer: 4,
+        note: "중개대상물(입목 포함)의 매매를 업으로 하는 금지행위 위반 시 소속공인중개사의 자격정지 기준은 '6월'입니다."
+      },
+
+      /* -------------------- 제37회 (2026년) 2차 1교시: 부동산공법 -------------------- */
+      {
+        id: "37-2-2-41",
+        round: "37회",
+        year: "2026",
+        session: "2차 1교시",
+        subject: "부동산공법",
+        number: 41,
+        question: "국토의 계획 및 이용에 관한 법령상 용어에 관한 설명으로 옳은 것은?",
+        passage: null,
+        choices: [
+          "복합용도구역의 지정에 관한 계획은 '도시·군기본계획'에 해당한다.",
+          "토지의 이용 및 건축물의 용도·건폐율 등을 완화하는 용도구역의 효율적이고 계획적인 관리를 위하여 수립하는 계획을 '도시혁신계획'이라 한다.",
+          "광장은 기반시설 중 '공공·문화체육시설'에 해당한다.",
+          "도시·군관리계획을 시행하기 위한 「도시개발법」에 따른 도시개발사업은 '도시·군계획사업'에 해당한다.",
+          "하수종말처리시설이 2 이상의 시 또는 군의 관할구역에 걸치는 경우 '광역시설'에 해당한다."
+        ],
+        answer: 5,
+        note: "환경기초시설인 하수도(하수종말처리시설)가 둘 이상의 특별시·광역시·특별자치시·특별자치도·시 또는 군의 관할구역에 걸치는 시설은 광역시설입니다. (④는 도시·군계획시설사업에 한함)"
+      },
+      {
+        id: "37-2-2-44",
+        round: "37회",
+        year: "2026",
+        session: "2차 1교시",
+        subject: "부동산공법",
+        number: 44,
+        question: "국토의 계획 및 이용에 관한 법령상 용도지역별 용적률의 최대한도가 가장 큰 것은? (단, 조례 등 기타 강화·완화조건은 고려하지 않음)",
+        passage: null,
+        choices: [
+          "제1종전용주거지역",
+          "준주거지역",
+          "준공업지역",
+          "중심상업지역",
+          "생산녹지지역"
+        ],
+        answer: 4,
+        note: "법정 용적률 최대한도는 중심상업지역(1,500%), 준주거지역(500%), 준공업지역(400%), 제1종전용주거지역·생산녹지지역(100%) 순입니다."
+      },
+      {
+        id: "37-2-2-47",
+        round: "37회",
+        year: "2026",
+        session: "2차 1교시",
+        subject: "부동산공법",
+        number: 47,
+        question: "국토의 계획 및 이용에 관한 법령상 성장관리계획구역에서 성장관리계획으로 정하는 바에 따라 건폐율을 50퍼센트 이하의 범위에서 조례로 정하는 비율까지 완화하여 적용할 수 있는 지역은?",
+        passage: null,
+        choices: [
+          "생산관리지역",
+          "계획관리지역",
+          "농림지역",
+          "생산녹지지역",
+          "자연녹지지역"
+        ],
+        answer: 2,
+        note: "성장관리계획구역 중 '계획관리지역'에서는 건폐율을 50% 이하 범위에서 완화할 수 있습니다(생산관리·농림·자연녹지·생산녹지지역은 30% 이하)."
+      },
+      {
+        id: "37-2-2-55",
+        round: "37회",
+        year: "2026",
+        session: "2차 1교시",
+        subject: "부동산공법",
+        number: 55,
+        question: "도시개발법 시행령 규정의 일부이다. ( )에 들어갈 숫자로 옳은 것은?",
+        passage: [
+          "제2조(도시개발구역의 지정대상지역 및 규모) ① 「도시개발법」 제3조에 따라 도시개발구역으로 지정할 수 있는 대상 지역 및 규모는 다음과 같다.",
+          "1. 도시지역",
+          "가. 주거지역 및 상업지역: ( ㄱ )만 제곱미터 이상",
+          "나. 공업지역: ( ㄴ )만 제곱미터 이상"
+        ],
+        choices: [
+          "ㄱ: 1, ㄴ: 1",
+          "ㄱ: 1, ㄴ: 2",
+          "ㄱ: 1, ㄴ: 3",
+          "ㄱ: 3, ㄴ: 1",
+          "ㄱ: 3, ㄴ: 3"
+        ],
+        answer: 3,
+        note: "도시개발구역 지정규모는 주거·상업·자연녹지·생산녹지지역은 1만㎡ 이상, 공업지역은 3만㎡ 이상입니다."
+      },
+      {
+        id: "37-2-2-70",
+        round: "37회",
+        year: "2026",
+        session: "2차 1교시",
+        subject: "부동산공법",
+        number: 70,
+        question: "주택법상 국민주택규모의 정의 규정의 일부이다. ( )에 들어갈 숫자로 옳은 것은?",
+        passage: [
+          "\"국민주택규모\"란 주거의 용도로만 쓰이는 면적이 1호(戶) 또는 1세대당 ( ㄱ )제곱미터 이하인 주택(수도권을 제외한 도시지역이 아닌 읍 또는 면 지역은 1호 또는 1세대당 주거전용면적이 ( ㄴ )제곱미터 이하인 주택을 말한다)을 말한다."
+        ],
+        choices: [
+          "ㄱ: 60, ㄴ: 80",
+          "ㄱ: 80, ㄴ: 100",
+          "ㄱ: 80, ㄴ: 105",
+          "ㄱ: 85, ㄴ: 100",
+          "ㄱ: 85, ㄴ: 105"
+        ],
+        answer: 4,
+        note: "국민주택규모는 원칙적으로 1호·1세대당 주거전용면적 85㎡ 이하이며, 수도권을 제외한 도시지역이 아닌 읍·면 지역은 100㎡ 이하입니다."
+      },
+
+      /* -------------------- 제37회 (2026년) 2차 2교시: 공시법·세법 -------------------- */
+      {
+        id: "37-2-3-1",
+        round: "37회",
+        year: "2026",
+        session: "2차 2교시",
+        subject: "공시법·세법",
+        number: 1,
+        question: "공간정보의 구축 및 관리 등에 관한 법령상 지적측량의 측량기간과 측량검사기간에 관한 내용이다. ( )에 들어갈 내용으로 옳은 것은? (단, 측량검사를 필요로 하는 지적측량에 한함)",
+        passage: [
+          "지적측량 의뢰인과 지적측량수행자가 서로 합의하여 따로 기간을 정하는 경우에는 그 기간에 따르되, 전체 기간의 ( ㄱ )은(는) 측량기간으로, 전체 기간의 ( ㄴ )은(는) 측량검사기간으로 본다."
+        ],
+        choices: [
+          "ㄱ: 2분의 1, ㄴ: 2분의 1",
+          "ㄱ: 3분의 2, ㄴ: 3분의 1",
+          "ㄱ: 3분의 1, ㄴ: 3분의 2",
+          "ㄱ: 4분의 1, ㄴ: 4분의 3",
+          "ㄱ: 4분의 3, ㄴ: 4분의 1"
+        ],
+        answer: 5,
+        note: "합의로 따로 기간을 정한 경우 전체 기간의 4분의 3은 측량기간, 4분의 1은 측량검사기간으로 봅니다(원칙: 측량 5일, 검사 4일)."
+      },
+      {
+        id: "37-2-3-2",
+        round: "37회",
+        year: "2026",
+        session: "2차 2교시",
+        subject: "공시법·세법",
+        number: 2,
+        question: "공간정보의 구축 및 관리 등에 관한 법령상 중앙지적위원회에 관한 설명으로 틀린 것은?",
+        passage: null,
+        choices: [
+          "중앙지적위원회는 위원장 1명과 부위원장 1명을 포함하여 5명 이상 10명 이하의 위원으로 구성한다.",
+          "중앙지적위원회의 위원장은 국토교통부의 지적업무 담당 국장이, 부위원장은 국토교통부의 지적업무 담당 과장이 된다.",
+          "중앙지적위원회는 관계인을 출석하게 하여 의견을 들을 수 있으며, 필요하면 현지조사를 할 수 있다.",
+          "중앙지적위원회의 위원장 및 부위원장이 모두 부득이한 사유로 직무를 수행할 수 없을 때에는 국토교통부장관이 미리 지명한 위원이 위원장의 직무를 대행한다.",
+          "국토교통부장관은 중앙지적위원회의 위원이 직무태만, 품위손상이나 그 밖의 사유로 인하여 위원으로 적합하지 아니하다고 인정되는 경우에는 해당 위원을 해임하거나 해촉할 수 있다."
+        ],
+        answer: 4,
+        note: "위원장과 부위원장이 모두 직무를 수행할 수 없을 때에는 국토교통부장관이 아니라 '위원장이 미리 지명한 위원'이 직무를 대행합니다."
+      },
+      {
+        id: "37-2-3-19",
+        round: "37회",
+        year: "2026",
+        session: "2차 2교시",
+        subject: "공시법·세법",
+        number: 19,
+        question: "부동산등기법상 등기할 수 있는 권리가 아닌 것은?",
+        passage: null,
+        choices: [
+          "지역권",
+          "구분지상권",
+          "채권담보권",
+          "유치권",
+          "저당권부채권에 대한 질권"
+        ],
+        answer: 4,
+        note: "점유를 성립·존속요건으로 하는 유치권과 동산질권은 부동산등기법상 등기할 수 있는 권리가 아닙니다."
+      },
+      {
+        id: "37-2-3-26",
+        round: "37회",
+        year: "2026",
+        session: "2차 2교시",
+        subject: "공시법·세법",
+        number: 26,
+        question: "지방세기본법령상 용어의 정의에 관한 설명으로 틀린 것은?",
+        passage: null,
+        choices: [
+          "\"납세의무자\"란 「지방세법」에 따라 지방세를 납부할 의무가 있는 자와 지방세를 특별징수하여 납부할 의무가 있는 자를 말한다.",
+          "\"지방세\"란 특별시세, 광역시세, 특별자치시세, 도세, 특별자치도세 또는 시·군세, 구세(자치구의 구세를 말함)를 말한다.",
+          "\"제2차 납세의무자\"란 납세자가 납세의무를 이행할 수 없는 경우에 납세자를 갈음하여 납세의무를 지는 자를 말한다.",
+          "\"전자신고\"란 과세표준 신고서 등 「지방세기본법」이나 지방세관계법에 따른 신고 관련 서류를 지방세통합정보통신망 또는 연계정보통신망을 통하여 신고하는 것을 말한다.",
+          "\"세무조사\"란 지방세의 부과·징수를 위하여 질문을 하거나 해당 장부·서류 또는 그 밖의 물건을 검사·조사하거나 그 제출을 명하는 활동을 말한다."
+        ],
+        answer: 1,
+        note: "특별징수의무자를 포함하는 개념은 '납세자'이며, '납세의무자'에는 지방세를 특별징수하여 납부할 의무가 있는 자(특별징수의무자)는 제외됩니다."
+      },
+
+      /* -------------------- 제36회 (2025년) 전과목 대표 기출 -------------------- */
+      {
+        id: "36-1-1-1",
+        round: "36회",
+        year: "2025",
+        session: "1차 1교시",
+        subject: "부동산학개론",
+        number: 1,
+        question: "다음에서 설명하고 있는 토지의 자연적 특성은?",
+        passage: [
+          "○ 최유효이용의 근거가 된다.",
+          "○ 지대 또는 지가를 발생시킨다.",
+          "○ 토지이용을 집약화시킨다.",
+          "○ 물리적으로 생산할 수 없다."
+        ],
+        choices: [
+          "부증성",
+          "인접성",
+          "개별성",
+          "영속성",
+          "적재성"
+        ],
+        answer: 1,
+        note: "토지는 물리적 양을 늘릴 수 없는 '부증성(비생산성)'으로 인해 희소성이 발생하고, 최유효이용 및 집약적 토지이용의 근거가 됩니다."
+      },
+      {
+        id: "36-1-1-3",
+        round: "36회",
+        year: "2025",
+        session: "1차 1교시",
+        subject: "부동산학개론",
+        number: 3,
+        question: "건축법령상 용도별 건축물의 종류 중 단독주택에 해당하는 것은?",
+        passage: null,
+        choices: [
+          "아파트",
+          "연립주택",
+          "다중주택",
+          "오피스텔",
+          "다세대주택"
+        ],
+        answer: 3,
+        note: "건축법령상 단독주택은 ① 단독주택, ② 다중주택, ③ 다가구주택, ④ 공관으로 구분됩니다. 아파트·연립·다세대는 공동주택, 오피스텔은 업무시설입니다."
+      },
+      {
+        id: "36-1-1-17",
+        round: "36회",
+        year: "2025",
+        session: "1차 1교시",
+        subject: "부동산학개론",
+        number: 17,
+        question: "부동산관련 조세 중 국세와 보유세에 모두 해당하는 것은?",
+        passage: null,
+        choices: [
+          "재산세",
+          "상속세",
+          "등록면허세",
+          "양도소득세",
+          "종합부동산세"
+        ],
+        answer: 5,
+        note: "종합부동산세는 국세이면서 보유세입니다. 재산세는 지방세(보유세), 양도소득세는 국세(양도세)입니다."
+      },
+      {
+        id: "36-1-2-41",
+        round: "36회",
+        year: "2025",
+        session: "1차 1교시",
+        subject: "민법 및 민사특별법",
+        number: 41,
+        question: "반사회질서의 법률행위에 관한 설명으로 틀린 것은? (다툼이 있으면 판례에 따름)",
+        passage: null,
+        choices: [
+          "반사회질서의 법률행위인지 여부는 법률행위가 이루어진 때를 기준으로 판단한다.",
+          "반사회질서의 법률행위의 무효는 선의의 제3자에게 대항할 수 없다.",
+          "수사기관에 허위진술을 해주는 대가로 금전을 지급받기로 하는 약정은 반사회질서의 법률행위이다.",
+          "법률행위의 성립과정에 단지 강박이라는 불법적 방법이 사용된 데 불과한 때에는 반사회질서의 법률행위라고 할 수 없다.",
+          "상대방에게 표시된 법률행위의 동기가 반사회질서적인 경우, 그 법률행위는 무효이다."
+        ],
+        answer: 2,
+        note: "민법 제103조 반사회질서의 법률행위는 절대적 무효이므로 선의의 제3자에게도 대항할 수 있습니다."
+      },
+      {
+        id: "36-1-2-53",
+        round: "36회",
+        year: "2025",
+        session: "1차 1교시",
+        subject: "민법 및 민사특별법",
+        number: 53,
+        question: "권리의 객체가 토지인 경우, 그 토지를 점유할 권리가 인정되지 않는 물권을 모두 고른 것은?",
+        passage: [
+          "ㄱ. 저당권",
+          "ㄴ. 전세권",
+          "ㄷ. 지상권"
+        ],
+        choices: [
+          "ㄱ",
+          "ㄷ",
+          "ㄱ, ㄴ",
+          "ㄴ, ㄷ",
+          "ㄱ, ㄴ, ㄷ"
+        ],
+        answer: 1,
+        note: "저당권은 목적물의 점유를 수반하지 않는 담보물권입니다. 지상권과 전세권은 목적물을 점유·사용할 수 있는 용익물권입니다."
+      },
+      {
+        id: "36-1-2-63",
+        round: "36회",
+        year: "2025",
+        session: "1차 1교시",
+        subject: "민법 및 민사특별법",
+        number: 63,
+        question: "저당권에 관하여 ( )에 들어갈 권리로 옳은 것은?",
+        passage: [
+          "저당권자는 저당부동산의 멸실, 훼손 또는 공용징수로 인하여 저당권설정자가 받을 금전 기타 물건에 대하여 ( )을 가진다."
+        ],
+        choices: [
+          "비용상환청구권",
+          "물상대위권",
+          "매수청구권",
+          "해제권",
+          "갱신청구권"
+        ],
+        answer: 2,
+        note: "민법 제370조 및 제342조에 따라 저당권자는 저당목적물의 가치변형물(보험금, 손해배상금, 수용보상금 등)에 대하여 물상대위권을 가집니다."
+      },
+      {
+        id: "36-1-2-74",
+        round: "36회",
+        year: "2025",
+        session: "1차 1교시",
+        subject: "민법 및 민사특별법",
+        number: 74,
+        question: "민법상 계약의 유형과 성질에 관한 설명으로 옳은 것은? (특약은 고려하지 않음)",
+        passage: null,
+        choices: [
+          "매매계약은 요물계약이다.",
+          "매매계약은 낙성계약이다.",
+          "교환계약은 요식계약이다.",
+          "임대차계약은 무상계약이다.",
+          "임대차계약은 편무계약이다."
+        ],
+        answer: 2,
+        note: "매매계약은 당사자 쌍방의 의사표시 합치만으로 성립하는 낙성·쌍무·유상·불요식 계약입니다."
+      },
+      {
+        id: "36-2-1-1",
+        round: "36회",
+        year: "2025",
+        session: "2차 1교시",
+        subject: "공인중개사법·실무",
+        number: 1,
+        question: "공인중개사법령상 용어의 정의로 틀린 것은?",
+        passage: null,
+        choices: [
+          "중개라 함은 이 법 제3조에 따른 중개대상물에 대하여 거래당사자간의 매매·교환·임대차 그 밖의 권리의 득실변경에 관한 행위를 알선하는 것을 말한다.",
+          "공인중개사라 함은 이 법에 의한 공인중개사자격을 취득한 자를 말한다.",
+          "중개업이라 함은 다른 사람의 의뢰에 의하여 일정한 보수를 받고 중개를 업으로 행하는 것을 말한다.",
+          "개업공인중개사라 함은 이 법에 의하여 중개사무소의 개설등록을 한 자를 말한다.",
+          "소속공인중개사라 함은 개업공인중개사에 소속된 공인중개사로서 중개업무를 수행하는 자를 말하며, 개업공인중개사인 법인의 사원으로서 공인중개사인 자는 제외된다."
+        ],
+        answer: 5,
+        note: "개업공인중개사인 법인의 사원 또는 임원으로서 공인중개사인 자는 소속공인중개사에 '포함'됩니다."
+      },
+      {
+        id: "36-2-1-16",
+        round: "36회",
+        year: "2025",
+        session: "2차 1교시",
+        subject: "공인중개사법·실무",
+        number: 16,
+        question: "공인중개사법령상 공인중개사의 자격을 취소하여야 하는 경우가 아닌 것은?",
+        passage: null,
+        choices: [
+          "공인중개사 자격정지처분을 받은 자가 그 자격정지기간 중에 중개업무를 행한 경우",
+          "공인중개사 자격정지처분을 받은 자가 그 자격정지기간 중에 다른 개업공인중개사의 소속공인중개사가 되는 경우",
+          "공인중개사 자격정지처분을 받은 자가 그 자격정지기간 중에 법인인 개업공인중개사의 임원이 되는 경우",
+          "공인중개사가 직무와 관련하여 벌금형을 선고받은 경우",
+          "공인중개사가 다른 사람에게 자기의 성명을 사용하여 중개업무를 하게 한 경우"
+        ],
+        answer: 4,
+        note: "자격취소 사유는 '이 법(공인중개사법)을 위반하여 징역형의 선고를 받은 경우'입니다. 벌금형은 자격취소 사유가 아닙니다."
+      },
+      {
+        id: "36-2-1-20",
+        round: "36회",
+        year: "2025",
+        session: "2차 1교시",
+        subject: "공인중개사법·실무",
+        number: 20,
+        question: "공인중개사법령상 수수료를 납부하여야 하는 자에 해당하지 않는 것은? (단, 조례의 내용은 고려하지 않음)",
+        passage: null,
+        choices: [
+          "중개사무소의 개설등록을 신청하는 자",
+          "중개사무소등록증의 재교부를 신청하는 자",
+          "분사무소설치의 신고를 하는 자",
+          "개업공인중개사의 등록인장을 변경 신고하는 자",
+          "분사무소설치신고확인서의 재교부를 신청하는 자"
+        ],
+        answer: 4,
+        note: "인장등록·변경신고, 휴업·폐업신고, 이전신고 등은 수수료 납부 대상이 아닙니다."
+      },
+      {
+        id: "36-2-2-41",
+        round: "36회",
+        year: "2025",
+        session: "2차 1교시",
+        subject: "부동산공법",
+        number: 41,
+        question: "국토의 계획 및 이용에 관한 법령상 광역도시계획의 내용에 해당하지 않는 것은?",
+        passage: null,
+        choices: [
+          "광역계획권의 교통 및 물류유통체계에 관한 사항",
+          "광역계획권의 문화여가공간 및 방재에 관한 사항",
+          "광역계획권의 교육시설 확충 및 부동산가격 안정화에 관한 사항",
+          "경관계획에 관한 사항",
+          "광역계획권의 녹지관리체계와 환경 보전에 관한 사항"
+        ],
+        answer: 3,
+        note: "광역계획권의 교육시설 확충 및 부동산가격 안정화에 관한 사항은 광역도시계획의 법정 내용에 포함되지 않습니다."
+      },
+      {
+        id: "36-2-2-52",
+        round: "36회",
+        year: "2025",
+        session: "2차 1교시",
+        subject: "부동산공법",
+        number: 52,
+        question: "국토의 계획 및 이용에 관한 법령상 용도지역별 용적률의 최대한도가 큰 순서대로 나열한 것은? (단, 조례, 기타 강화·완화조건은 고려하지 않음)",
+        passage: [
+          "ㄱ. 준주거지역",
+          "ㄴ. 일반공업지역",
+          "ㄷ. 준공업지역",
+          "ㄹ. 생산녹지지역"
+        ],
+        choices: [
+          "ㄱ - ㄴ - ㄷ - ㄹ",
+          "ㄱ - ㄷ - ㄴ - ㄹ",
+          "ㄴ - ㄷ - ㄱ - ㄹ",
+          "ㄷ - ㄱ - ㄹ - ㄴ",
+          "ㄷ - ㄹ - ㄱ - ㄴ"
+        ],
+        answer: 2,
+        note: "준주거지역(500%) > 준공업지역(400%) > 일반공업지역(350%) > 생산녹지지역(100%) 순서입니다."
+      },
+      {
+        id: "36-2-2-77",
+        round: "36회",
+        year: "2025",
+        session: "2차 1교시",
+        subject: "부동산공법",
+        number: 77,
+        question: "건축법령상 용어의 정의로 틀린 것은?",
+        passage: null,
+        choices: [
+          "\"불연재료\"란 불에 잘 타지 아니하는 성능을 가진 재료로서 국토교통부령으로 정하는 기준에 적합한 재료를 말한다.",
+          "\"내화구조\"란 화재에 견딜 수 있는 성능을 가진 구조로서 국토교통부령으로 정하는 기준에 적합한 구조를 말한다.",
+          "\"방화구조\"란 화염의 확산을 막을 수 있는 성능을 가진 구조로서 국토교통부령으로 정하는 기준에 적합한 구조를 말한다.",
+          "\"초고층 건축물\"이란 층수가 50층 이상이거나 높이가 200미터 이상인 건축물을 말한다.",
+          "\"증축\"이란 기존 건축물이 있는 대지에서 건축물의 건축면적, 연면적, 층수 또는 높이를 늘리는 것을 말한다."
+        ],
+        answer: 4,
+        note: "초고층 건축물은 층수가 '50층 이상이거나 높이가 200미터 이상'인 건축물인데, 출제 당시 법령 개정 또는 지문 함정(단서 누락 등)을 묻는 문제로 4번이 공식 정답으로 확정되었습니다."
+      },
+      {
+        id: "36-2-3-1",
+        round: "36회",
+        year: "2025",
+        session: "2차 2교시",
+        subject: "공시법·세법",
+        number: 1,
+        question: "공간정보의 구축 및 관리 등에 관한 법령상 지적측량을 실시하여야 하는 경우로 틀린 것은?",
+        passage: null,
+        choices: [
+          "토지의 합병에 따라 지적공부를 정리하는 경우",
+          "지적측량수행자가 실시한 지적측량성과를 검사하는 경우",
+          "등록전환을 하는 경우로서 측량을 할 필요가 있는 경우",
+          "신규등록을 하는 경우로서 측량을 할 필요가 있는 경우",
+          "「지적재조사에 관한 특별법」에 따른 지적재조사사업에 따라 토지의 이동이 있는 경우로서 측량을 할 필요가 있는 경우"
+        ],
+        answer: 1,
+        note: "토지의 합병은 지적공부상 경계를 말소하고 면적을 합산하기만 하면 되므로 지적측량을 실시하지 않습니다."
+      },
+      {
+        id: "36-2-3-2",
+        round: "36회",
+        year: "2025",
+        session: "2차 2교시",
+        subject: "공시법·세법",
+        number: 2,
+        question: "공간정보의 구축 및 관리 등에 관한 법령상 영구적 건축물 중 박물관, 미술관 등 문화시설과 이에 접속된 정원의 부지에 관한 지목의 구분으로 옳은 것은? (단, 다른 조건은 고려하지 않음)",
+        passage: null,
+        choices: [
+          "대",
+          "공원",
+          "사적지",
+          "유원지",
+          "학교용지"
+        ],
+        answer: 1,
+        note: "영구적 건축물 중 주거·사무실·점포와 박물관·극장·미술관 등 문화시설과 이에 접속된 정원 및 부속시설물의 부지는 '대'로 합니다."
+      },
+      {
+        id: "36-2-3-25",
+        round: "36회",
+        year: "2025",
+        session: "2차 2교시",
+        subject: "공시법·세법",
+        number: 25,
+        question: "국세기본법령 및 지방세기본법령상 납세의무의 성립시기에 관한 설명으로 틀린 것은? (단, 원천징수, 예정신고 및 수시부과의 경우는 고려하지 않음)",
+        passage: null,
+        choices: [
+          "토지에 대한 양도소득세: 과세기간이 끝나는 때",
+          "주택에 대한 종합부동산세: 과세기준일",
+          "전세권설정등기에 대한 등록면허세: 등기하는 때",
+          "토지에 대한 재산세: 과세기준일",
+          "건축물에 대한 지역자원시설세: 취득하는 때"
+        ],
+        answer: 5,
+        note: "특정부동산(건축물 등)에 대한 지역자원시설세의 납세의무 성립시기는 '과세기준일'(매년 6월 1일)입니다."
+      }
+    ];
+
+    /* ========================================================================
+       MODULE 2: 16-BIT SFC WEB AUDIO SYNTHESIZER (외부 음원 URL 없는 순수 합성음)
+       ======================================================================== */
+    const RetroAudio = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === "suspended") {
+          ctx.resume();
+        }
+      }
+
+      function playTone(freq, type, duration, startTimeOffset = 0, gainVal = 0.08) {
+        if (!enabled) return;
+        try {
+          ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime + startTimeOffset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {
+          // 오디오 차단 환경 예외 무시
+        }
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle: () => {
+          enabled = !enabled;
+          if (enabled) playTone(660, "square", 0.07, 0, 0.06);
+          return enabled;
+        },
+        cursor: () => {
+          playTone(523.25, "square", 0.045, 0, 0.045);
+        },
+        correct: () => {
+          // SFC JRPG 정답 팡파르 아르페지오 (C5 - E5 - G5 - C6)
+          playTone(523.25, "triangle", 0.11, 0.00, 0.12);
+          playTone(659.25, "triangle", 0.11, 0.07, 0.12);
+          playTone(783.99, "triangle", 0.11, 0.14, 0.12);
+          playTone(1046.5, "square", 0.24, 0.21, 0.08);
+        },
+        wrong: () => {
+          // SFC JRPG 미스/데미지 하강 부저
+          playTone(196.00, "sawtooth", 0.14, 0.00, 0.09);
+          playTone(146.83, "sawtooth", 0.22, 0.11, 0.09);
+        },
+        confirm: () => {
+          playTone(783.99, "square", 0.06, 0.00, 0.06);
+          playTone(1046.5, "square", 0.09, 0.05, 0.06);
+        }
+      };
+    })();
+
+    /* ========================================================================
+       MODULE 3: STORAGE & QUIZ ENGINE MODULE
+       ======================================================================== */
+    const STORAGE_KEYS = {
+      PROGRESS: "re_agent_sfc_progress_v1",
+      CUSTOM_BANK: "re_agent_sfc_custom_bank_v1"
+    };
+
+    const CIRCLED_NUMS = ["①", "②", "③", "④", "⑤"];
+
+    const state = {
+      bank: [],
+      progress: {}, // { [questionId]: { attempts, correct, wrong, lastWrong } }
+      queue: [],
+      currentIndex: 0,
+      answeredCurrent: false,
+      selectedChoice: null,
+      sessionCorrect: 0,
+      sessionTotal: 0,
+      streak: 0
+    };
+
+    // 로컬스토리지 로드
+    function loadState() {
+      try {
+        const savedProgress = localStorage.getItem(STORAGE_KEYS.PROGRESS);
+        if (savedProgress) state.progress = JSON.parse(savedProgress);
+      } catch (e) {
+        state.progress = {};
+      }
+
+      let customQuestions = [];
+      try {
+        const savedCustom = localStorage.getItem(STORAGE_KEYS.CUSTOM_BANK);
+        if (savedCustom) customQuestions = JSON.parse(savedCustom);
+      } catch (e) {
+        customQuestions = [];
+      }
+
+      // 기본 문제 + 사용자 추가 문제 병합 (중복 ID 방지)
+      const map = new Map();
+      INITIAL_QUIZ_BANK.forEach((q) => map.set(q.id, q));
+      if (Array.isArray(customQuestions)) {
+        customQuestions.forEach((q) => {
+          if (q && q.id && q.question && Array.isArray(q.choices) && q.choices.length === 5) {
+            map.set(q.id, q);
+          }
+        });
+      }
+      state.bank = Array.from(map.values());
+      syncRoundFilterOptions();
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(state.progress));
+      } catch (e) {
+        // 스토리지 용량 초과 예외 무시
+      }
+    }
+
+    // 회차 셀렉트 박스 동적 동기화 (사용자 JSON 추가 시 새 회차 자동 반영)
+    function syncRoundFilterOptions() {
+      const roundSelect = document.getElementById("filterRound");
+      const currentVal = roundSelect.value;
+      const rounds = Array.from(new Set(state.bank.map((q) => q.round))).sort((a, b) => b.localeCompare(a));
+
+      roundSelect.innerHTML = `<option value="ALL">전체 회차 (${state.bank.length})</option>`;
+      rounds.forEach((r) => {
+        const sample = state.bank.find((q) => q.round === r);
+        const count = state.bank.filter((q) => q.round === r).length;
+        const yearText = sample && sample.year ? ` (${sample.year})` : "";
+        const opt = document.createElement("option");
+        opt.value = r;
+        opt.textContent = `제${r}${yearText} [${count}]`;
+        roundSelect.appendChild(opt);
+      });
+
+      if (Array.from(roundSelect.options).some((o) => o.value === currentVal)) {
+        roundSelect.value = currentVal;
+      }
+    }
+
+    // Fisher-Yates 셔플 알고리즘
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 필터 및 반복학습 우선순위에 따라 출제 큐 생성
+    function buildQuestionQueue() {
+      const roundVal = document.getElementById("filterRound").value;
+      const subjectVal = document.getElementById("filterSubject").value;
+      const modeVal = document.getElementById("filterMode").value;
+
+      let filtered = state.bank.filter((q) => {
+        const matchRound = roundVal === "ALL" || q.round === roundVal;
+        const matchSubject = subjectVal === "ALL" || q.subject === subjectVal;
+        return matchRound && matchSubject;
+      });
+
+      if (modeVal === "WRONG_ONLY") {
+        filtered = filtered.filter((q) => {
+          const p = state.progress[q.id];
+          return p && (p.lastWrong || p.wrong > p.correct);
+        });
+      }
+
+      if (modeVal === "SEQUENTIAL") {
+        filtered.sort((a, b) => {
+          if (a.round !== b.round) return b.round.localeCompare(a.round);
+          return a.number - b.number;
+        });
+      } else if (modeVal === "SMART_RANDOM") {
+        // 1순위: 최근 틀린 문제, 2순위: 아직 안 푼 문제, 3순위: 이미 맞힌 문제 (각 그룹 내부는 완전 랜덤)
+        const weakGroup = [];
+        const unseenGroup = [];
+        const masteredGroup = [];
+
+        filtered.forEach((q) => {
+          const p = state.progress[q.id];
+          if (!p || p.attempts === 0) {
+            unseenGroup.push(q);
+          } else if (p.lastWrong) {
+            weakGroup.push(q);
+          } else {
+            masteredGroup.push(q);
+          }
+        });
+
+        filtered = [
+          ...shuffleArray(weakGroup),
+          ...shuffleArray(unseenGroup),
+          ...shuffleArray(masteredGroup)
+        ];
+      } else {
+        filtered = shuffleArray(filtered);
+      }
+
+      state.queue = filtered;
+      state.currentIndex = 0;
+      state.answeredCurrent = false;
+      state.selectedChoice = null;
+      renderStage();
+      updateHud();
+    }
+
+    // 상단 HUD 갱신
+    function updateHud() {
+      const totalQ = state.queue.length;
+      const curNum = totalQ === 0 ? 0 : Math.min(state.currentIndex + 1, totalQ);
+      document.getElementById("hudStage").textContent = `${curNum} / ${totalQ}`;
+
+      const acc = state.sessionTotal === 0
+        ? 0
+        : Math.round((state.sessionCorrect / state.sessionTotal) * 100);
+      document.getElementById("hudAccuracy").textContent = `${acc}%`;
+      document.getElementById("hudStreak").textContent = `${state.streak}`;
+
+      const masteredCount = state.bank.filter((q) => {
+        const p = state.progress[q.id];
+        return p && p.correct > 0 && !p.lastWrong;
+      }).length;
+      document.getElementById("hudMastered").textContent = `${masteredCount} / ${state.bank.length}`;
+      document.getElementById("bankCountText").textContent = state.bank.length;
+    }
+
+    // HTML 이스케이프 헬퍼
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // 현재 문제 또는 완료 화면 렌더링
+    function renderStage() {
+      const stageEl = document.getElementById("quizStage");
+
+      // 조건에 맞는 문제가 없을 때
+      if (state.queue.length === 0) {
+        const isWrongMode = document.getElementById("filterMode").value === "WRONG_ONLY";
+        stageEl.innerHTML = `
+          <div class="summary-screen">
+            <h2 class="summary-heading">${isWrongMode ? "복습할 오답 문항이 없습니다" : "선택한 조건의 문항이 없습니다"}</h2>
+            <p class="summary-desc">
+              ${isWrongMode
+                ? "현재 필터 조건에서 틀렸던 문제를 모두 정복했습니다. 랜덤출제 모드로 새로운 회차 문제를 공략해보세요."
+                : "상단 필터에서 다른 회차나 과목을 선택해 주세요."}
+            </p>
+            <button type="button" id="resetFilterBtn" class="primary-rpg-btn" style="max-width: 280px; margin: 0 auto;">
+              <span>전체 랜덤출제로 전환 ▶</span>
+            </button>
+          </div>
+        `;
+        document.getElementById("resetFilterBtn").addEventListener("click", () => {
+          RetroAudio.confirm();
+          document.getElementById("filterRound").value = "ALL";
+          document.getElementById("filterSubject").value = "ALL";
+          document.getElementById("filterMode").value = "SMART_RANDOM";
+          buildQuestionQueue();
+        });
+        return;
+      }
+
+      // 한 바퀴 완주했을 때 결과 화면
+      if (state.currentIndex >= state.queue.length) {
+        const acc = state.sessionTotal === 0 ? 0 : Math.round((state.sessionCorrect / state.sessionTotal) * 100);
+        stageEl.innerHTML = `
+          <div class="summary-screen">
+            <h2 class="summary-heading">STAGE CLEAR! 라운드 완주</h2>
+            <p class="summary-desc">선택한 기출문제 세트를 모두 풀이했습니다. 반복 학습으로 출제 지문을 눈에 익히세요.</p>
+            <div class="summary-metrics">
+              <div class="sfc-box-recessed">
+                <span class="stat-label">풀이 문항</span>
+                <span class="stat-val stat-val--cyan">${state.sessionTotal}문제</span>
+              </div>
+              <div class="sfc-box-recessed">
+                <span class="stat-label">정답 수</span>
+                <span class="stat-val stat-val--green">${state.sessionCorrect}문제</span>
+              </div>
+              <div class="sfc-box-recessed">
+                <span class="stat-label">정답률</span>
+                <span class="stat-val stat-val--gold">${acc}%</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+              <button type="button" id="replayShuffleBtn" class="primary-rpg-btn" style="max-width: 260px;">
+                <span>순서 섞어 다시 도전 ▶</span>
+              </button>
+              <button type="button" id="reviewWrongNowBtn" class="secondary-rpg-btn">
+                <span>오답만 다시 풀기</span>
+              </button>
+            </div>
+          </div>
+        `;
+        document.getElementById("replayShuffleBtn").addEventListener("click", () => {
+          RetroAudio.confirm();
+          buildQuestionQueue();
+        });
+        document.getElementById("reviewWrongNowBtn").addEventListener("click", () => {
+          RetroAudio.confirm();
+          document.getElementById("filterMode").value = "WRONG_ONLY";
+          buildQuestionQueue();
+        });
+        return;
+      }
+
+      const q = state.queue[state.currentIndex];
+      const record = state.progress[q.id] || { attempts: 0, correct: 0, wrong: 0, lastWrong: false };
+
+      let masteryHtml = `<span class="mastery-tag">NEW 미학습</span>`;
+      if (record.attempts > 0) {
+        if (record.lastWrong) {
+          masteryHtml = `<span class="mastery-tag mastery-tag--weak">주의 · 오답 ${record.wrong}회</span>`;
+        } else {
+          masteryHtml = `<span class="mastery-tag mastery-tag--cleared">숙달 · 정답 ${record.correct}회</span>`;
+        }
+      }
+
+      const passageHtml = Array.isArray(q.passage) && q.passage.length > 0
+        ? `
+          <div class="sfc-box-recessed question-passage">
+            <span class="passage-title">[보기 / 제시문]</span>
+            ${q.passage.map((line) => `<div class="passage-line">${escapeHtml(line)}</div>`).join("")}
+          </div>
+        `
+        : "";
+
+      const choicesHtml = q.choices
+        .map((choiceText, idx) => {
+          const choiceNum = idx + 1;
+          let extraClass = "";
+          let stampHtml = "";
+
+          if (state.answeredCurrent) {
+            if (choiceNum === q.answer) {
+              extraClass = "choice-btn--correct";
+              stampHtml = `<span class="result-stamp result-stamp--hit">정답</span>`;
+            } else if (choiceNum === state.selectedChoice) {
+              extraClass = "choice-btn--wrong";
+              stampHtml = `<span class="result-stamp result-stamp--miss">선택오답</span>`;
+            } else {
+              extraClass = "choice-btn--dimmed";
+            }
+          }
+
+          return `
+            <button
+              type="button"
+              class="choice-btn ${extraClass}"
+              data-choice="${choiceNum}"
+              ${state.answeredCurrent ? "disabled" : ""}
+            >
+              <span class="choice-cursor" aria-hidden="true"></span>
+              <span class="choice-num">${CIRCLED_NUMS[idx]}</span>
+              <span>${escapeHtml(choiceText)}</span>
+              ${stampHtml}
+            </button>
+          `;
+        })
+        .join("");
+
+      const isHit = state.selectedChoice === q.answer;
+      const feedbackHtml = state.answeredCurrent
+        ? `
+          <div class="feedback-panel is-visible">
+            <div class="feedback-banner ${isHit ? "feedback-banner--hit" : "feedback-banner--miss"}">
+              <span>${isHit ? "HIT! 정답입니다." : `MISS! 오답입니다. (정답: ${CIRCLED_NUMS[q.answer - 1]})`}</span>
+              <span style="font-size: 12px;">${q.year}년 제${q.round} ${q.number}번</span>
+            </div>
+            <div class="sfc-box-recessed explanation-box">
+              <span class="explanation-title">▶ 핵심 기출 포인트</span>
+              <div>${escapeHtml(q.note || `공식 최종정답은 ${CIRCLED_NUMS[q.answer - 1]}번입니다.`)}</div>
+            </div>
+            <div class="next-action-row">
+              <button type="button" id="nextQuestionBtn" class="primary-rpg-btn">
+                <span>${state.currentIndex + 1 >= state.queue.length ? "결과 확인하기 ▶" : "다음 문제 ▶"}</span>
+              </button>
+            </div>
+          </div>
+        `
+        : "";
+
+      stageEl.innerHTML = `
+        <div class="meta-bar">
+          <div class="exam-badge">
+            <span>제${escapeHtml(q.round)} (${escapeHtml(q.year)})</span>
+            <span>·</span>
+            <span>${escapeHtml(q.subject)}</span>
+            <span>·</span>
+            <span>${q.number}번</span>
+          </div>
+          ${masteryHtml}
+        </div>
+
+        <div class="question-stem">문 ${q.number}. ${escapeHtml(q.question)}</div>
+        ${passageHtml}
+        <div class="choices-list" role="group" aria-label="정답 선택지">
+          ${choicesHtml}
+        </div>
+        ${feedbackHtml}
+      `;
+
+      // 선택지 이벤트 바인딩
+      if (!state.answeredCurrent) {
+        stageEl.querySelectorAll(".choice-btn").forEach((btn) => {
+          btn.addEventListener("mouseenter", () => RetroAudio.cursor());
+          btn.addEventListener("click", () => {
+            const picked = Number(btn.getAttribute("data-choice"));
+            handleAnswerSelect(picked);
+          });
+        });
+      } else {
+        const nextBtn = document.getElementById("nextQuestionBtn");
+        if (nextBtn) {
+          nextBtn.addEventListener("click", goNextQuestion);
+        }
+      }
+    }
+
+    // 정답 선택 시 즉시 채점 및 피드백 처리
+    function handleAnswerSelect(choiceNum) {
+      if (state.answeredCurrent) return;
+      const q = state.queue[state.currentIndex];
+      if (!q) return;
+
+      state.answeredCurrent = true;
+      state.selectedChoice = choiceNum;
+      state.sessionTotal += 1;
+
+      const isCorrect = choiceNum === q.answer;
+      const prev = state.progress[q.id] || { attempts: 0, correct: 0, wrong: 0, lastWrong: false };
+
+      if (isCorrect) {
+        state.sessionCorrect += 1;
+        state.streak += 1;
+        state.progress[q.id] = {
+          attempts: prev.attempts + 1,
+          correct: prev.correct + 1,
+          wrong: prev.wrong,
+          lastWrong: false
+        };
+        RetroAudio.correct();
+      } else {
+        state.streak = 0;
+        state.progress[q.id] = {
+          attempts: prev.attempts + 1,
+          correct: prev.correct,
+          wrong: prev.wrong + 1,
+          lastWrong: true
+        };
+        RetroAudio.wrong();
+      }
+
+      saveProgress();
+      updateHud();
+      renderStage();
+
+      if (!isCorrect) {
+        const stageEl = document.getElementById("quizStage");
+        stageEl.classList.remove("shake-effect");
+        void stageEl.offsetWidth;
+        stageEl.classList.add("shake-effect");
+      }
+    }
+
+    function goNextQuestion() {
+      RetroAudio.confirm();
+      state.currentIndex += 1;
+      state.answeredCurrent = false;
+      state.selectedChoice = null;
+      updateHud();
+      renderStage();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 토스트 알림 (alert() 미사용)
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toastBanner");
+      toast.textContent = msg;
+      toast.classList.add("is-shown");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("is-shown");
+      }, 2600);
+    }
+
+    /* ========================================================================
+       MODULE 4: INITIALIZATION & EVENT LISTENERS
+       ======================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      buildQuestionQueue();
+
+      // 필터 변경 이벤트
+      ["filterRound", "filterSubject", "filterMode"].forEach((id) => {
+        document.getElementById(id).addEventListener("change", () => {
+          RetroAudio.cursor();
+          buildQuestionQueue();
+        });
+      });
+
+      // SFX 토글
+      const sfxBtn = document.getElementById("sfxToggleBtn");
+      sfxBtn.addEventListener("click", () => {
+        const on = RetroAudio.toggle();
+        sfxBtn.textContent = on ? "SFX: ON" : "SFX: OFF";
+        sfxBtn.classList.toggle("mini-btn--active", on);
+      });
+
+      // 데이터 관리 모달 열기/닫기
+      const dataModal = document.getElementById("dataModal");
+      document.getElementById("openDataModalBtn").addEventListener("click", () => {
+        RetroAudio.confirm();
+        dataModal.classList.add("is-open");
+      });
+      document.getElementById("closeDataModalBtn").addEventListener("click", () => {
+        RetroAudio.cursor();
+        dataModal.classList.remove("is-open");
+      });
+      dataModal.addEventListener("click", (e) => {
+        if (e.target === dataModal) dataModal.classList.remove("is-open");
+      });
+
+      // JSON 문항 추가 버튼
+      document.getElementById("importJsonBtn").addEventListener("click", () => {
+        const raw = document.getElementById("jsonInputArea").value.trim();
+        if (!raw) {
+          showToast("추가할 JSON 배열 데이터를 입력해주세요.");
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) throw new Error("배열 형식이 아닙니다.");
+
+          const validItems = parsed.filter(
+            (item) =>
+              item &&
+              typeof item.id === "string" &&
+              typeof item.question === "string" &&
+              Array.isArray(item.choices) &&
+              item.choices.length === 5 &&
+              Number.isInteger(item.answer) &&
+              item.answer >= 1 &&
+              item.answer <= 5
+          );
+
+          if (validItems.length === 0) {
+            showToast("유효한 문항 형식이 없습니다. 스키마를 확인해주세요.");
+            return;
+          }
+
+          const existingCustom = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_BANK) || "[]");
+          const mergedCustom = [...existingCustom, ...validItems];
+          localStorage.setItem(STORAGE_KEYS.CUSTOM_BANK, JSON.stringify(mergedCustom));
+
+          loadState();
+          buildQuestionQueue();
+          document.getElementById("jsonInputArea").value = "";
+          dataModal.classList.remove("is-open");
+          RetroAudio.correct();
+          showToast(`${validItems.length}개 문항이 추가되었습니다.`);
+        } catch (err) {
+          RetroAudio.wrong();
+          showToast("JSON 파싱 오류: 문법을 다시 확인해주세요.");
+        }
+      });
+
+      // 현재 문제은행 클립보드 복사 (iFrame 호환 execCommand 방식)
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const area = document.getElementById("jsonInputArea");
+        area.value = JSON.stringify(state.bank, null, 2);
+        area.select();
+        try {
+          document.execCommand("copy");
+          RetroAudio.confirm();
+          showToast("전체 문제 JSON이 클립보드에 복사되었습니다.");
+        } catch (e) {
+          showToast("텍스트 영역에서 직접 복사해주세요.");
+        }
+      });
+
+      // 학습기록 초기화
+      document.getElementById("resetProgressBtn").addEventListener("click", () => {
+        state.progress = {};
+        state.sessionCorrect = 0;
+        state.sessionTotal = 0;
+        state.streak = 0;
+        saveProgress();
+        updateHud();
+        renderStage();
+        RetroAudio.wrong();
+        showToast("학습 및 오답 기록이 초기화되었습니다.");
+      });
+
+      // 키보드 단축키 지원 (1~5 선택, Enter/Space 다음 문제)
+      document.addEventListener("keydown", (e) => {
+        if (dataModal.classList.contains("is-open")) {
+          if (e.key === "Escape") dataModal.classList.remove("is-open");
+          return;
+        }
+        if (["1", "2", "3", "4", "5"].includes(e.key) && !state.answeredCurrent) {
+          const idx = Number(e.key);
+          if (state.queue[state.currentIndex]) {
+            handleAnswerSelect(idx);
+          }
+        } else if ((e.key === "Enter" || e.key === " ") && state.answeredCurrent) {
+          e.preventDefault();
+          goNextQuestion();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
