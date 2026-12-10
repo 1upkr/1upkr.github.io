@@ -798,20 +798,20 @@
     // =========================================================
     const PALETTE = {
       '.': null, // 완전 투명 배경
-      'K': '#090b14', // 외곽선 블랙
-      'S': '#ffccaa', // 피부색
-      's': '#d99873', // 피부 음영
-      'Y': '#ffd447', // 금발 머리 / 황금 갑옷 / 황금 방패 / 왕관
-      'y': '#d49b27', // 황금 음영
-      'W': '#ffffff', // 머리띠 / 사각팬티 / 눈 / 검날 / 실버 하이라이트
-      'N': '#274c77', // 남색 갑옷 / 남색 방패
-      'n': '#162b4d', // 어두운 남색 음영
-      'L': '#e2e8f0', // 실버 갑옷 / 실버 방패 (밝은 은빛)
+      'K': '#0a0c16', // 외곽선 블랙
+      'S': '#ffccaa', // 피부 밝은톤
+      's': '#e0986c', // 피부 음영
+      'Y': '#ffd447', // 금발 머리 / 황금 갑옷 / 황금 머리띠 / 황금 부츠 / 별 로고
+      'y': '#d4941e', // 황금 음영
+      'W': '#ffffff', // 흰 머리띠 / 사각팬티 / 눈 흰자 / 칼날
+      'M': '#ff3898', // 마젠타 튜닉 / 마젠타 머리띠 / 마젠타 부츠
+      'm': '#b81868', // 마젠타 음영
+      'N': '#264e86', // 남색 머리띠 / 남색 갑옷 / 남색 부츠 / 손잡이
+      'n': '#142a4e', // 남색 음영
+      'L': '#e2e8f0', // 실버 머리띠 / 실버 갑옷 / 실버 부츠
       'l': '#94a3b8', // 실버 음영
-      'M': '#ff4d8d', // 핑크-마젠타 튜닉
-      'm': '#b5179e', // 어두운 마젠타 음영
-      'B': '#4ea8de', // 파란 부츠 / 메카드래곤
-      'b': '#276fbf', // 어두운 파랑 음영
+      'B': '#40a0e8', // 파랑 포인트 / 메카드래곤
+      'b': '#2068b0', // 어두운 파랑 음영
       'R': '#e63946', // 빨간 뱀 / 드래곤 날개 / 불꽃
       'r': '#9e1b24', // 어두운 빨강
       'E': '#38b000', // 그린 드래곤 / 고블린
@@ -821,136 +821,136 @@
       'D': '#adb5bd', // 회색 뼈/방패
       'd': '#495057', // 어두운 회색
       'O': '#f77f00', // 불꽃 오렌지
-      'C': '#5ce6ff'  // 마법 검기 시안
+      'C': '#78ecff'  // 성검 시안 하이라이트
     };
 
-    // 원더보이(북 리 템진) 모티브 20x18 도트 스프라이트 (투구·갑옷·부츠·방패 파츠 구분 & 우측 몬스터 주시)
+    // 최종 확정 원더보이(북 리 템진) 모티브 24x18 도트 스프라이트 (hero_design_draft_v4)
     const HERO_SPRITES = {
-      // Stage 1 (1~10문제): 금발 + 흰 머리띠 + 흰 사각팬티 맨몸 + 맨주먹 (우측 주시)
+      // Stage 1 (1~10문제): 금발 + 흰 머리띠 + 흰 사각팬티 맨몸 + 맨주먹
       0: [
-        "....................",
-        "....................",
-        ".....KKKKKK.........",
-        "....KYYYYYYK........",
-        "...KWWWWWWWWK.......",
-        "...KYYSSSSSSK.......",
-        "...KYSSKSSKSK.......",
-        "....KKSSSSKK........",
-        "...KKSSSSSSKK.......",
-        "..KSSSSSSSSSSK......",
-        "..KSS.SSSS.SSK......",
-        "..KK..SSSS..KK......",
-        ".....KWWWWWK........",
-        ".....KWWRWWK........",
-        ".....KSS.SSK........",
-        ".....Kss.ssK........",
-        "....KKKK.KKKK.......",
-        "...................."
+        "........KKKKK...........",
+        "......KKYYYYYKK.........",
+        ".....KYYYYYYYYYK........",
+        "....KWWWWWWWWWWYK.......",
+        "....KYYSSSSSSWWYK.......",
+        ".....KYSWKSWKSSK........",
+        ".....KYSWKSWKSSK........",
+        "......KSSSSSSSSK........",
+        "....KKSSSSSSSSSSKK......",
+        "...KSSSSSSSSSSSSSSK.....",
+        "..KSSK.SSSSSSSS.KSSK....",
+        "..KKK..SSSSSSSS..KKK....",
+        ".......KWWWWWWK.........",
+        "......KWWWWWWWWK........",
+        "......KWWK..KWWK........",
+        "......KSSK..KSSK........",
+        "......KssK..KssK........",
+        ".....KKKK....KKKK......."
       ],
-      // Stage 2 (11~20문제): 사각팬티 + 파란 부츠 + 글라디우스 단검 (우측 주시)
+      // Stage 2 (11~20문제): 흰 머리띠 + 사각팬티 + 마젠타 부츠 + 글라디우스 단검
       1: [
-        "....................",
-        "....................",
-        ".....KKKKKK.........",
-        "....KYYYYYYK........",
-        "...KWWWWWWWWK.......",
-        "...KYYSSSSSSK.......",
-        "...KYSSKSSKSK....K..",
-        "....KKSSSSKK....KWK.",
-        "...KKSSSSSSKK...KWK.",
-        "..KSSSSSSSSSSK.KKYK.",
-        "..KSS.SSSS.SSKKKYYK.",
-        "..KK..SSSS..KK..KK..",
-        ".....KWWWWWK........",
-        ".....KWWRWWK........",
-        ".....KSS.SSK........",
-        "....KBBK.KBBK.......",
-        "....KKKK.KKKK.......",
-        "...................."
+        "........KKKKK...........",
+        "......KKYYYYYKK.........",
+        ".....KYYYYYYYYYK........",
+        "....KWWWWWWWWWWYK.......",
+        "....KYYSSSSSSWWYK...K...",
+        ".....KYSWKSWKSSK...KWK..",
+        ".....KYSWKSWKSSK...KWK..",
+        "......KSSSSSSSSK...KYK..",
+        "....KKSSSSSSSSSSKK.KYK..",
+        "...KSSSSSSSSSSSSSSKKYK..",
+        "..KSSK.SSSSSSSS.KSSKK...",
+        "..KKK..SSSSSSSS..KK.....",
+        ".......KWWWWWWK.........",
+        "......KWWWWWWWWK........",
+        "......KWWK..KWWK........",
+        "......KMMK..KMMK........",
+        ".....KmmmK..KmmmK.......",
+        ".....KKKKK..KKKKK......."
       ],
-      // Stage 3 (21~40문제): 마젠타 투구·갑옷·부츠 + 마젠타 방패 + 브로드소드
+      // Stage 3 (21~40문제): 마젠타 머리띠 + 마젠타 튜닉(팔 노출) + 마젠타 부츠 + 브로드소드
       2: [
-        "....................",
-        "......KKKK..........",
-        ".....KMMMMK.........",
-        "....KMMmmMMK........",
-        "...KMMKSSSSK........",
-        "...KMMSKSSKSK...K...",
-        "....KKKKKKKK...KWK..",
-        "..KKMMMMMMMMKK.KWK..",
-        ".KmmMMMMMMMMmMKKWK..",
-        "KmMMmMMMMMMmMMKKYK..",
-        "KmmK.KKKKKK.KKKYYK..",
-        "KKK..KmmmmK....KK...",
-        "....KMMMMMMK........",
-        "....KMM..MMK........",
-        "....Kmm..mmK........",
-        "...KMMMK.KMMMK......",
-        "...KKKKK.KKKKK......",
-        "...................."
+        "........KKKKK...........",
+        "......KKYYYYYKK.........",
+        ".....KYYYYYYYYYK........",
+        "....KMMMMMMMMMMYK.......",
+        "....KYYSSSSSSMMYK..K....",
+        ".....KYSWKSWKSSK..KWK...",
+        ".....KYSWKSWKSSK..KWK...",
+        "......KSSSSSSSSK..KWK...",
+        "....KKMMMMMMMMMMKKCYK...",
+        "...KSSmMMMMMMMMmSSKYK...",
+        "..KSSK.MMMMMMMM.KSSK....",
+        "..KKK..mMMMMMMm..KK.....",
+        "......KMMMMMMMMK........",
+        ".....KmmMMMMMMmmK.......",
+        ".....KmmK....KmmK.......",
+        "......KMMK..KMMK........",
+        ".....KmmmK..KmmmK.......",
+        ".....KKKKK..KKKKK......."
       ],
-      // Stage 4 (41~80문제): 황금 투구·갑옷·부츠 + 황금 방패 + 얇고 긴 그레이트 소드
+      // Stage 4 (41~80문제): 황금 머리띠 + 황금 갑옷(팔 노출) + 황금 부츠 + 얇고 긴 그레이트소드
       3: [
-        "................K...",
-        "......KKKK.....KWK..",
-        ".....KYYYYK....KWK..",
-        "....KYYyyYYK...KWK..",
-        "...KYYKSSSSK...KWK..",
-        "...KYYSKSSKSK..KWK..",
-        "....KKKKKKKK...KWK..",
-        "..KKYYYYYYYYKK.KWK..",
-        ".KyyYYYYYYYYyYKKWK..",
-        "KyYYyYYYYYYyYYKKYK..",
-        "KyyK.KKKKKK.KKKYYK..",
-        "KKK..KyyyyK....KK...",
-        "....KYYYYYYK........",
-        "....KYY..YYK........",
-        "....Kyy..yyK........",
-        "...KYYYK.KYYYK......",
-        "...KKKKK.KKKKK......",
-        "...................."
+        "........KKKKK......K....",
+        "......KKYYYYYKK...KWK...",
+        ".....KYYYYYYYYYK..KWK...",
+        "....KYYYYyYYYYYYK.KWK...",
+        "....KYYSSSSSSyYYK.KWK...",
+        ".....KYSWKSWKSSK..KWK...",
+        ".....KYSWKSWKSSK..KWK...",
+        "......KSSSSSSSSK..KWK...",
+        "....KKYYYYYYYYYYKKKWK...",
+        "...KSSyYYYYYYYYySSKYKK..",
+        "..KSSK.YYYYYYYY.KSSYYK..",
+        "..KKK..yYYYYYYy..KKYYK..",
+        "......KYYYYYYYYK...KK...",
+        ".....KyyYYYYYYyyK.......",
+        ".....KyyK....KyyK.......",
+        "......KYYK..KYYK........",
+        ".....KyyyK..KyyyK.......",
+        ".....KKKKK..KKKKK......."
       ],
-      // Stage 5 (81~199문제): 남색 투구·갑옷·부츠 + 남색 방패 + 크고 웅장한 엑스칼리버 (흰 칼날 + 남색 손잡이)
+      // Stage 5 (81~199문제): 남색 머리띠 + 남색 갑옷(팔 노출) + 남색 부츠 + 웅장한 엑스칼리버
       4: [
-        "...............KKK..",
-        "......KKKK....KWWWK.",
-        ".....KNNNNK...KWCWK.",
-        "....KNNnnNNK..KWCWK.",
-        "...KNNKSSSSK..KWCWK.",
-        "...KNNSKSSKSK.KWCWK.",
-        "....KKKKKKKK..KWWWK.",
-        "..KKNNNNNNNNKKKWWWK.",
-        ".KnnNNNNNNNNnNKKNKK.",
-        "KnNNnNNNNNNnNNKNNNK.",
-        "KnnK.KKKKKK.KKKNNNK.",
-        "KKK..KnnnnK....KKK..",
-        "....KNNNNNNK........",
-        "....KNN..NNK........",
-        "....Knn..nnK........",
-        "...KNNNK.KNNNK......",
-        "...KKKKK.KKKKK......",
-        "...................."
+        "........KKKKK.....KKK...",
+        "......KKYYYYYKK..KWWWK..",
+        ".....KYYYYYYYYYK.KWCWK..",
+        "....KNNNNNNNNNNYK.KWCWK..",
+        "....KYYSSSSSSNNYK.KWCWK..",
+        ".....KYSWKSWKSSK..KWCWK..",
+        ".....KYSWKSWKSSK..KWWWK..",
+        "......KSSSSSSSSK..KWWWK..",
+        "....KKNNNNNNNNNNKKKWWWK..",
+        "...KSSnNNNNNNNNnSSKNKK..",
+        "..KSSK.NNNNNNNN.KSSNNK..",
+        "..KKK..nNNNNNNn..KKNNK..",
+        "......KNNNNNNNNK...KKK..",
+        ".....KnnNNNNNNnnK.......",
+        ".....KnnK....KnnK.......",
+        "......KNNK..KNNK........",
+        ".....KnnnK..KnnnK.......",
+        ".....KKKKK..KKKKK......."
       ],
-      // Final Stage (200문제 이상): 실버 투구·갑옷·부츠 + 실버 방패 + 레전드 성검 (엑스칼리버 크기 + 손잡이 노란 별 로고 + 화려한 광채)
+      // Final Stage (200문제 이상): 실버 머리띠 + 실버 갑옷(팔 노출) + 실버 부츠 + 레전드 성검(별 로고)
       5: [
-        "...............KKK..",
-        "......KKKK....KCWCK.",
-        ".....KLLLLK...KWWWK.",
-        "....KLLllLLK..KCWCK.",
-        "...KLLKSSSSK..KWWWK.",
-        "...KLLSKSSKSK.KCWCK.",
-        "....KKKKKKKK..KWWWK.",
-        "..KKLLLLLLLLKKKWWWK.",
-        ".KllLLLLLLLLlLKKYKK.",
-        "KlLLlLLLLLLlLLKYYYK.",
-        "KllK.KKKKKK.KKKYLYK.",
-        "KKK..KllllK....KKK..",
-        "....KLLLLLLK........",
-        "....KLL..LLK........",
-        "....Kll..llK........",
-        "...KLLLK.KLLLK......",
-        "...KKKKK.KKKKK......",
-        "...................."
+        "........KKKKK.....KKK...",
+        "......KKYYYYYKK..KCWCK..",
+        ".....KYYYYYYYYYK.KWWWK..",
+        "....KLLLLLLLLLLYKKCWCK..",
+        "....KYYSSSSSSLLYK.KWWWK..",
+        ".....KYSWKSWKSSK..KCWCK..",
+        ".....KYSWKSWKSSK..KWWWK..",
+        "......KSSSSSSSSK..KWWWK..",
+        "....KKLLLLLLLLLLKKKWWWK..",
+        "...KSSlLLLLLLLLlSSKYKK..",
+        "..KSSK.LLLLLLLL.KSSYYK..",
+        "..KKK..lLLLLLLl..KKYLYK.",
+        "......KLLLLLLLLK...KKK..",
+        ".....KllLLLLLLllK.......",
+        ".....KllK....KllK.......",
+        "......KLLK..KLLK........",
+        ".....KlllK..KlllK.......",
+        ".....KKKKK..KKKKK......."
       ]
     };
 
@@ -1088,7 +1088,7 @@
       {
         idx: 1,
         stageName: "STAGE 2 · 고블린 숲길 (11~20문제)",
-        equipName: "장비: 부츠 + 글라디우스 단검",
+        equipName: "장비: 마젠타 부츠 + 글라디우스 단검",
         enemyName: "곤봉 고블린",
         skyTop: "#1b4332",
         skyBot: "#40916c",
@@ -1100,7 +1100,7 @@
       {
         idx: 2,
         stageName: "STAGE 3 · 저주받은 성채 (21~40문제)",
-        equipName: "장비: 마젠타 투구·갑옷·부츠·방패 + 브로드소드",
+        equipName: "장비: 마젠타 머리띠·튜닉·부츠 + 브로드소드",
         enemyName: "스켈레톤 나이트",
         skyTop: "#1d1e2c",
         skyBot: "#3f3d56",
@@ -1112,7 +1112,7 @@
       {
         idx: 3,
         stageName: "STAGE 4 · 마계의 관문 (41~80문제)",
-        equipName: "장비: 황금 투구·갑옷·부츠·방패 + 그레이트소드",
+        equipName: "장비: 황금 머리띠·갑옷·부츠 + 그레이트소드",
         enemyName: "데몬 가고일",
         skyTop: "#370617",
         skyBot: "#6a040f",
@@ -1124,7 +1124,7 @@
       {
         idx: 4,
         stageName: "STAGE 5 · 화염의 성전 (81~199문제)",
-        equipName: "장비: 남색 투구·갑옷·부츠·방패 + 엑스칼리버",
+        equipName: "장비: 남색 머리띠·갑옷·부츠 + 엑스칼리버",
         enemyName: "그린 드래곤",
         skyTop: "#240046",
         skyBot: "#5a189a",
@@ -1136,7 +1136,7 @@
       {
         idx: 5,
         stageName: "FINAL STAGE · 마왕의 성 (200문제 이상)",
-        equipName: "장비: 실버 투구·갑옷·부츠·방패 + 레전드 성검",
+        equipName: "장비: 실버 머리띠·갑옷·부츠 + 레전드 성검",
         enemyName: "메카 드래곤 (최종보스)",
         skyTop: "#0b090a",
         skyBot: "#3c096c",
@@ -1235,8 +1235,8 @@
         }
       }
 
-      // 5. 원더보이 용자 렌더링 (20x18 소형 픽셀, 우측 몬스터 주시, 진행률에 따라 전진)
-      const heroW = 20 * spriteScale;
+      // 5. 원더보이 용자 렌더링 (24x18 소형 픽셀, 우측 몬스터 주시, 진행률에 따라 전진)
+      const heroW = 24 * spriteScale;
       const heroH = 18 * spriteScale;
       const startX = 6;
       const maxHeroX = Math.max(startX + 8, bossX - heroW - 2);
