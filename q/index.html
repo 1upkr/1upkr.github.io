@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>REALTOR QUEST</title>
+  <title>공인중개사 기출 퀘스트 SFC</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css" />
   <style>
     :root {
@@ -559,7 +559,7 @@
   <div class="app-shell">
     <!-- 상단 헤더 -->
     <header class="sfc-box hud-header">
-      <div class="game-title">REALTOR QUEST</div>
+      <div class="game-title">REALTOR QUEST 16-BIT</div>
       <div class="hud-actions">
         <button id="btn-sfx" class="pixel-btn active" type="button">SFX:ON</button>
         <button id="btn-home" class="pixel-btn" type="button">MENU</button>
@@ -801,12 +801,16 @@
       'K': '#090b14', // 외곽선 블랙
       'S': '#ffccaa', // 피부색
       's': '#d99873', // 피부 음영
-      'Y': '#ffd447', // 금발 머리 / 황금 갑옷 / 왕관
-      'y': '#d49b27', // 금발/황금 음영
-      'W': '#ffffff', // 머리띠 / 사각팬티 / 눈 / 검날
-      'M': '#ff4d8d', // 핑크-마젠타 튜닉 (원더보이 2단계 갑옷)
+      'Y': '#ffd447', // 금발 머리 / 황금 갑옷 / 황금 방패 / 왕관
+      'y': '#d49b27', // 황금 음영
+      'W': '#ffffff', // 머리띠 / 사각팬티 / 눈 / 검날 / 실버 하이라이트
+      'N': '#274c77', // 남색 갑옷 / 남색 방패
+      'n': '#162b4d', // 어두운 남색 음영
+      'L': '#e2e8f0', // 실버 갑옷 / 실버 방패 (밝은 은빛)
+      'l': '#94a3b8', // 실버 음영
+      'M': '#ff4d8d', // 핑크-마젠타 튜닉
       'm': '#b5179e', // 어두운 마젠타 음영
-      'B': '#4ea8de', // 파란 부츠 / 강철 갑옷 / 메카드래곤
+      'B': '#4ea8de', // 파란 부츠 / 메카드래곤
       'b': '#276fbf', // 어두운 파랑 음영
       'R': '#e63946', // 빨간 뱀 / 드래곤 날개 / 불꽃
       'r': '#9e1b24', // 어두운 빨강
@@ -814,7 +818,7 @@
       'e': '#007200', // 어두운 녹색
       'P': '#9d4edd', // 데몬 / 가고일 보라색
       'p': '#5a189a', // 어두운 보라색
-      'D': '#adb5bd', // 은색 기사 갑옷 / 방패
+      'D': '#adb5bd', // 회색 뼈/방패
       'd': '#495057', // 어두운 회색
       'O': '#f77f00', // 불꽃 오렌지
       'C': '#5ce6ff'  // 마법 검기 시안
@@ -860,7 +864,7 @@
         "...KKKK.KKKK....",
         "................"
       ],
-      // Stage 3 (21~40문제): 마젠타 튜닉 + 브로드소드 + 나무방패
+      // Stage 3 (21~40문제): 마젠타 튜닉 + 브로드소드 + 나무방패 (직전 디자인 롤백)
       2: [
         "....KKKKKK......",
         "...KYYYYYYK.....",
@@ -869,8 +873,8 @@
         "..KYSSKSSSYK.KWK",
         "...KKSSSSKK..KWK",
         ".KKMMMMMMMMKKCWK",
-        "KyyMMMMMMMMKKGYK",
-        "KyYMMMMMMMMKKGYK",
+        "KyyMMMMMMMMKKYYK",
+        "KyYMMMMMMMMKKYYK",
         "Kyy.MMMMMM.KK...",
         ".KK.KmmmmK......",
         "....KMMMMK......",
@@ -879,60 +883,60 @@
         "...KKKK.KKKK....",
         "................"
       ],
-      // Stage 4 (41~80문제): 황금 기사갑옷 + 그레이트소드 + 나이트실드
+      // Stage 4 (41~80문제): 황금갑옷 + 황금방패 + 그레이트소드 (정면 시선)
       3: [
         "....KKKKKK....K.",
         "...KYYYYYYK..KWK",
         "..KBBBBBBBBK.KWK",
         "..KYYSSSSYYK.KCW",
         "..KYSSKSSSYK.KCW",
-        "...KKKKKKKKK.KGY",
-        ".KKYYYYYYYYYKKGY",
-        "KDDYYYYyYYYYKK..",
-        "KDGYyYYYYyYYK...",
-        "KDD.YYYYYY.KK...",
+        "...KKSSSSKK..KYY",
+        ".KKYYYYYYYYYKKYY",
+        "KYYyYYYYyYYYKK..",
+        "KyYYyYYYYyYYK...",
+        "KYY.YYYYYY.KK...",
         ".KK.KyyyyK......",
         "....KYYYYK......",
-        "....KBB.BBK.....",
-        "...KBBK.KBBK....",
+        "....KYY.YYK.....",
+        "...KYYK.KYYK....",
         "...KKKK.KKKK....",
         "................"
       ],
-      // Stage 5 (81~199문제): 황금 풀아머 + 엑스칼리버 + 황금방패
+      // Stage 5 (81~199문제): 남색갑옷 + 남색방패 + 엑스칼리버 (정면 시선)
       4: [
         "....KKKKKK....K.",
         "...KYYYYYYK..KCW",
         "..KRRRRRRRRK.KCW",
         "..KYYSSSSYYK.KCW",
         "..KYSSKSSSYK.KCW",
-        "...KKKKKKKKK.KRY",
-        ".KKYYYYYYYYYKKRY",
-        "KGGYYYYyYYYYKK..",
-        "KGRYyYYYYyYYK...",
-        "KGG.YYYYYY.KK...",
-        ".KK.KyyyyK......",
-        "....KYYYYK......",
-        "....KYY.YYK.....",
-        "...KYYK.KYYK....",
+        "...KKSSSSKK..KNN",
+        ".KKNNNNNNNNNKKNN",
+        "KNNnNNNNnNNNKK..",
+        "KnNNnNNNNnNNK...",
+        "KNN.NNNNNN.KK...",
+        ".KK.KnnnnK......",
+        "....KNNNNK......",
+        "....KNN.NNK.....",
+        "...KNNK.KNNK....",
         "...KKKK.KKKK....",
         "................"
       ],
-      // Final Stage (200문제 이상): 전설의 풀장비 (왕관+황금풀아머+레전드성검+방패)
+      // Final Stage (200문제 이상): 실버갑옷 + 실버방패 + 레전드 성검 (정면 시선)
       5: [
         "...KRKKKKRK...K.",
         "..KRKYYYYKRK.KYW",
         "..KBBBBBBBBK.KYW",
         "..KYYSSSSYYK.KCW",
         "..KYSSKSSSYK.KCW",
-        "...KKKKKKKKK.KGY",
-        ".KKYYYYYYYYYKKGY",
-        "KGGYYYYyYYYYKK..",
-        "KGRYyYYYYyYYK...",
-        "KGG.YYYYYY.KK...",
-        ".KK.KyyyyK......",
-        "....KYYYYK......",
-        "....KYY.YYK.....",
-        "...KYYK.KYYK....",
+        "...KKSSSSKK..KLL",
+        ".KKLLLLLLLLLKKLL",
+        "KLLlLLLLlLLLKK..",
+        "KlLLlLLLLlLLK...",
+        "KLL.LLLLLL.KK...",
+        ".KK.KllllK......",
+        "....KLLLLK......",
+        "....KLL.LLK.....",
+        "...KLLK.KLLK....",
         "...KKKK.KKKK....",
         "................"
       ]
@@ -1084,7 +1088,7 @@
       {
         idx: 2,
         stageName: "STAGE 3 · 저주받은 성채 (21~40문제)",
-        equipName: "장비: 마젠타 튜닉 + 브로드소드 + 방패",
+        equipName: "장비: 마젠타 튜닉 + 브로드소드 + 나무방패",
         enemyName: "스켈레톤 나이트",
         skyTop: "#1d1e2c",
         skyBot: "#3f3d56",
@@ -1096,7 +1100,7 @@
       {
         idx: 3,
         stageName: "STAGE 4 · 마계의 관문 (41~80문제)",
-        equipName: "장비: 황금갑옷 + 그레이트소드 + 방패",
+        equipName: "장비: 황금갑옷 + 황금방패 + 그레이트소드",
         enemyName: "데몬 가고일",
         skyTop: "#370617",
         skyBot: "#6a040f",
@@ -1108,7 +1112,7 @@
       {
         idx: 4,
         stageName: "STAGE 5 · 화염의 성전 (81~199문제)",
-        equipName: "장비: 황금 풀아머 + 엑스칼리버 + 방패",
+        equipName: "장비: 남색갑옷 + 남색방패 + 엑스칼리버",
         enemyName: "그린 드래곤",
         skyTop: "#240046",
         skyBot: "#5a189a",
@@ -1120,7 +1124,7 @@
       {
         idx: 5,
         stageName: "FINAL STAGE · 마왕의 성 (200문제 이상)",
-        equipName: "장비: 전설 풀장비 (왕관+황금풀아머+레전드성검)",
+        equipName: "장비: 실버갑옷 + 실버방패 + 레전드 성검",
         enemyName: "메카 드래곤 (최종보스)",
         skyTop: "#0b090a",
         skyBot: "#3c096c",
@@ -1215,10 +1219,6 @@
       if (victoryPhase < 4) {
         const showBoss = victoryPhase === 0 || (victoryPhase % 2 === 1);
         if (showBoss) {
-          if (cfg.bossMode) {
-            ctx.fillStyle = "rgba(255, 212, 71, 0.18)";
-            ctx.fillRect(bossX - 1, bossY - 1, spriteW + 2, spriteH + 1);
-          }
           drawPixelGrid(ctx, BOSS_SPRITES[cfg.idx], bossX, bossY, spriteScale, 0);
         }
       }
@@ -1237,10 +1237,6 @@
         ctx.fillRect(px, groundY - 1, 3, 1);
       }
 
-      if (cfg.idx >= 3) {
-        ctx.fillStyle = "rgba(255, 212, 71, 0.22)";
-        ctx.fillRect(heroX - 1, heroY - 1 + victoryJump, spriteW + 2, spriteH + 1);
-      }
       drawPixelGrid(ctx, HERO_SPRITES[cfg.idx], heroX, heroY, spriteScale, victoryJump);
 
       // 6. 검기/마법 이펙트 (Stage 3 이상)
