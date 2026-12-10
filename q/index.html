@@ -212,7 +212,7 @@
     canvas#stage-canvas {
       display: block;
       width: 100%;
-      height: 56px;
+      height: 62px;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
@@ -597,7 +597,7 @@
         <span class="stage-equip-tag" id="stage-equip">장비: 맨몸 용자 (사각팬티)</span>
       </div>
       <div class="stage-canvas-wrap">
-        <canvas id="stage-canvas" width="320" height="32"></canvas>
+        <canvas id="stage-canvas" width="320" height="36"></canvas>
       </div>
       <div class="stage-gauge-row">
         <span style="color:var(--accent-gold); font-weight:700;" id="stage-enemy-label">VS 코브라 스네이크</span>
@@ -824,121 +824,133 @@
       'C': '#5ce6ff'  // 마법 검기 시안
     };
 
-    // 원더보이(북 리 템진) 모티브 16x16 소형 도트 스프라이트 (6단계 진화)
+    // 원더보이(북 리 템진) 모티브 20x18 도트 스프라이트 (투구·갑옷·부츠·방패 파츠 구분 & 우측 몬스터 주시)
     const HERO_SPRITES = {
-      // Stage 1 (1~10문제): 금발 + 흰 머리띠 + 흰 사각팬티 맨몸 + 맨주먹
+      // Stage 1 (1~10문제): 금발 + 흰 머리띠 + 흰 사각팬티 맨몸 + 맨주먹 (우측 주시)
       0: [
-        "....KKKKKK......",
-        "...KYYYYYYK.....",
-        "..KWWWWWWWWK....",
-        "..KYYSSSSYYK....",
-        "..KYSSKSSSYK....",
-        "...KKSSSSKK.....",
-        "..KKSSSSSSKK....",
-        ".KSSSSSSSSSSK...",
-        ".KSS.SSSS.SSK...",
-        ".KK..SSSS..KK...",
-        "....KWWWWWK.....",
-        "....KWWWWWK.....",
-        "....KSS.SSK.....",
-        "....Kss.ssK.....",
-        "...KKKK.KKKK....",
-        "................"
+        "....................",
+        "....................",
+        ".....KKKKKK.........",
+        "....KYYYYYYK........",
+        "...KWWWWWWWWK.......",
+        "...KYYSSSSSSK.......",
+        "...KYSSKSSKSK.......",
+        "....KKSSSSKK........",
+        "...KKSSSSSSKK.......",
+        "..KSSSSSSSSSSK......",
+        "..KSS.SSSS.SSK......",
+        "..KK..SSSS..KK......",
+        ".....KWWWWWK........",
+        ".....KWWRWWK........",
+        ".....KSS.SSK........",
+        ".....Kss.ssK........",
+        "....KKKK.KKKK.......",
+        "...................."
       ],
-      // Stage 2 (11~20문제): 사각팬티 + 파란 부츠 + 글라디우스 단검
+      // Stage 2 (11~20문제): 사각팬티 + 파란 부츠 + 글라디우스 단검 (우측 주시)
       1: [
-        "....KKKKKK......",
-        "...KYYYYYYK.....",
-        "..KWWWWWWWWK....",
-        "..KYYSSSSYYK....",
-        "..KYSSKSSSYK..K.",
-        "...KKSSSSKK..KWK",
-        "..KKSSSSSSKK.KWK",
-        ".KSSSSSSSSSSKKYK",
-        ".KSS.SSSS.SSKKYK",
-        ".KK..SSSS..KK...",
-        "....KWWWWWK.....",
-        "....KWWWWWK.....",
-        "....KSS.SSK.....",
-        "...KBBK.KBBK....",
-        "...KKKK.KKKK....",
-        "................"
+        "....................",
+        "....................",
+        ".....KKKKKK.........",
+        "....KYYYYYYK........",
+        "...KWWWWWWWWK.......",
+        "...KYYSSSSSSK.......",
+        "...KYSSKSSKSK....K..",
+        "....KKSSSSKK....KWK.",
+        "...KKSSSSSSKK...KWK.",
+        "..KSSSSSSSSSSK.KKYK.",
+        "..KSS.SSSS.SSKKKYYK.",
+        "..KK..SSSS..KK..KK..",
+        ".....KWWWWWK........",
+        ".....KWWRWWK........",
+        ".....KSS.SSK........",
+        "....KBBK.KBBK.......",
+        "....KKKK.KKKK.......",
+        "...................."
       ],
-      // Stage 3 (21~40문제): 마젠타 튜닉 + 브로드소드 + 나무방패 (직전 디자인 롤백)
+      // Stage 3 (21~40문제): 마젠타 투구·갑옷·부츠 + 마젠타 방패 + 브로드소드
       2: [
-        "....KKKKKK......",
-        "...KYYYYYYK.....",
-        "..KMMMMMMMMK....",
-        "..KYYSSSSYYK..K.",
-        "..KYSSKSSSYK.KWK",
-        "...KKSSSSKK..KWK",
-        ".KKMMMMMMMMKKCWK",
-        "KyyMMMMMMMMKKYYK",
-        "KyYMMMMMMMMKKYYK",
-        "Kyy.MMMMMM.KK...",
-        ".KK.KmmmmK......",
-        "....KMMMMK......",
-        "....KSS.SSK.....",
-        "...KBBK.KBBK....",
-        "...KKKK.KKKK....",
-        "................"
+        "....................",
+        "......KKKK..........",
+        ".....KMMMMK.........",
+        "....KMMmmMMK........",
+        "...KMMKSSSSK........",
+        "...KMMSKSSKSK...K...",
+        "....KKKKKKKK...KWK..",
+        "..KKMMMMMMMMKK.KWK..",
+        ".KmmMMMMMMMMmMKKWK..",
+        "KmMMmMMMMMMmMMKKYK..",
+        "KmmK.KKKKKK.KKKYYK..",
+        "KKK..KmmmmK....KK...",
+        "....KMMMMMMK........",
+        "....KMM..MMK........",
+        "....Kmm..mmK........",
+        "...KMMMK.KMMMK......",
+        "...KKKKK.KKKKK......",
+        "...................."
       ],
-      // Stage 4 (41~80문제): 황금갑옷 + 황금방패 + 그레이트소드 (정면 시선)
+      // Stage 4 (41~80문제): 황금 투구·갑옷·부츠 + 황금 방패 + 얇고 긴 그레이트 소드
       3: [
-        "....KKKKKK....K.",
-        "...KYYYYYYK..KWK",
-        "..KBBBBBBBBK.KWK",
-        "..KYYSSSSYYK.KCW",
-        "..KYSSKSSSYK.KCW",
-        "...KKSSSSKK..KYY",
-        ".KKYYYYYYYYYKKYY",
-        "KYYyYYYYyYYYKK..",
-        "KyYYyYYYYyYYK...",
-        "KYY.YYYYYY.KK...",
-        ".KK.KyyyyK......",
-        "....KYYYYK......",
-        "....KYY.YYK.....",
-        "...KYYK.KYYK....",
-        "...KKKK.KKKK....",
-        "................"
+        "................K...",
+        "......KKKK.....KWK..",
+        ".....KYYYYK....KWK..",
+        "....KYYyyYYK...KWK..",
+        "...KYYKSSSSK...KWK..",
+        "...KYYSKSSKSK..KWK..",
+        "....KKKKKKKK...KWK..",
+        "..KKYYYYYYYYKK.KWK..",
+        ".KyyYYYYYYYYyYKKWK..",
+        "KyYYyYYYYYYyYYKKYK..",
+        "KyyK.KKKKKK.KKKYYK..",
+        "KKK..KyyyyK....KK...",
+        "....KYYYYYYK........",
+        "....KYY..YYK........",
+        "....Kyy..yyK........",
+        "...KYYYK.KYYYK......",
+        "...KKKKK.KKKKK......",
+        "...................."
       ],
-      // Stage 5 (81~199문제): 남색갑옷 + 남색방패 + 엑스칼리버 (정면 시선)
+      // Stage 5 (81~199문제): 남색 투구·갑옷·부츠 + 남색 방패 + 크고 웅장한 엑스칼리버 (흰 칼날 + 남색 손잡이)
       4: [
-        "....KKKKKK....K.",
-        "...KYYYYYYK..KCW",
-        "..KRRRRRRRRK.KCW",
-        "..KYYSSSSYYK.KCW",
-        "..KYSSKSSSYK.KCW",
-        "...KKSSSSKK..KNN",
-        ".KKNNNNNNNNNKKNN",
-        "KNNnNNNNnNNNKK..",
-        "KnNNnNNNNnNNK...",
-        "KNN.NNNNNN.KK...",
-        ".KK.KnnnnK......",
-        "....KNNNNK......",
-        "....KNN.NNK.....",
-        "...KNNK.KNNK....",
-        "...KKKK.KKKK....",
-        "................"
+        "...............KKK..",
+        "......KKKK....KWWWK.",
+        ".....KNNNNK...KWCWK.",
+        "....KNNnnNNK..KWCWK.",
+        "...KNNKSSSSK..KWCWK.",
+        "...KNNSKSSKSK.KWCWK.",
+        "....KKKKKKKK..KWWWK.",
+        "..KKNNNNNNNNKKKWWWK.",
+        ".KnnNNNNNNNNnNKKNKK.",
+        "KnNNnNNNNNNnNNKNNNK.",
+        "KnnK.KKKKKK.KKKNNNK.",
+        "KKK..KnnnnK....KKK..",
+        "....KNNNNNNK........",
+        "....KNN..NNK........",
+        "....Knn..nnK........",
+        "...KNNNK.KNNNK......",
+        "...KKKKK.KKKKK......",
+        "...................."
       ],
-      // Final Stage (200문제 이상): 실버갑옷 + 실버방패 + 레전드 성검 (정면 시선)
+      // Final Stage (200문제 이상): 실버 투구·갑옷·부츠 + 실버 방패 + 레전드 성검 (엑스칼리버 크기 + 손잡이 노란 별 로고 + 화려한 광채)
       5: [
-        "...KRKKKKRK...K.",
-        "..KRKYYYYKRK.KYW",
-        "..KBBBBBBBBK.KYW",
-        "..KYYSSSSYYK.KCW",
-        "..KYSSKSSSYK.KCW",
-        "...KKSSSSKK..KLL",
-        ".KKLLLLLLLLLKKLL",
-        "KLLlLLLLlLLLKK..",
-        "KlLLlLLLLlLLK...",
-        "KLL.LLLLLL.KK...",
-        ".KK.KllllK......",
-        "....KLLLLK......",
-        "....KLL.LLK.....",
-        "...KLLK.KLLK....",
-        "...KKKK.KKKK....",
-        "................"
+        "...............KKK..",
+        "......KKKK....KCWCK.",
+        ".....KLLLLK...KWWWK.",
+        "....KLLllLLK..KCWCK.",
+        "...KLLKSSSSK..KWWWK.",
+        "...KLLSKSSKSK.KCWCK.",
+        "....KKKKKKKK..KWWWK.",
+        "..KKLLLLLLLLKKKWWWK.",
+        ".KllLLLLLLLLlLKKYKK.",
+        "KlLLlLLLLLLlLLKYYYK.",
+        "KllK.KKKKKK.KKKYLYK.",
+        "KKK..KllllK....KKK..",
+        "....KLLLLLLK........",
+        "....KLL..LLK........",
+        "....Kll..llK........",
+        "...KLLLK.KLLLK......",
+        "...KKKKK.KKKKK......",
+        "...................."
       ]
     };
 
@@ -1088,7 +1100,7 @@
       {
         idx: 2,
         stageName: "STAGE 3 · 저주받은 성채 (21~40문제)",
-        equipName: "장비: 마젠타 튜닉 + 브로드소드 + 나무방패",
+        equipName: "장비: 마젠타 투구·갑옷·부츠·방패 + 브로드소드",
         enemyName: "스켈레톤 나이트",
         skyTop: "#1d1e2c",
         skyBot: "#3f3d56",
@@ -1100,7 +1112,7 @@
       {
         idx: 3,
         stageName: "STAGE 4 · 마계의 관문 (41~80문제)",
-        equipName: "장비: 황금갑옷 + 황금방패 + 그레이트소드",
+        equipName: "장비: 황금 투구·갑옷·부츠·방패 + 그레이트소드",
         enemyName: "데몬 가고일",
         skyTop: "#370617",
         skyBot: "#6a040f",
@@ -1112,7 +1124,7 @@
       {
         idx: 4,
         stageName: "STAGE 5 · 화염의 성전 (81~199문제)",
-        equipName: "장비: 남색갑옷 + 남색방패 + 엑스칼리버",
+        equipName: "장비: 남색 투구·갑옷·부츠·방패 + 엑스칼리버",
         enemyName: "그린 드래곤",
         skyTop: "#240046",
         skyBot: "#5a189a",
@@ -1124,7 +1136,7 @@
       {
         idx: 5,
         stageName: "FINAL STAGE · 마왕의 성 (200문제 이상)",
-        equipName: "장비: 실버갑옷 + 실버방패 + 레전드 성검",
+        equipName: "장비: 실버 투구·갑옷·부츠·방패 + 레전드 성검",
         enemyName: "메카 드래곤 (최종보스)",
         skyTop: "#0b090a",
         skyBot: "#3c096c",
@@ -1168,7 +1180,7 @@
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
       const W = canvas.width;  // 320
-      const H = canvas.height; // 32 (컴팩트 슬림 프로그레스 높이)
+      const H = canvas.height; // 36 (컴팩트 슬림 프로그레스 높이)
       const groundH = 6;
       const groundY = H - groundH;
 
@@ -1210,11 +1222,11 @@
 
       // 4. 몬스터 / 보스 렌더링 (16x16 소형 픽셀, 우측 고정, 투명 배경)
       const spriteScale = 1;
-      const spriteW = 16 * spriteScale;
-      const spriteH = 16 * spriteScale;
-      const bossX = W - spriteW - 8;
+      const bossW = 16 * spriteScale;
+      const bossH = 16 * spriteScale;
+      const bossX = W - bossW - 8;
       const bossBob = stepIndex % 2 === 0 ? 0 : 1;
-      const bossY = groundY - spriteH + 1 + bossBob;
+      const bossY = groundY - bossH + 2 + bossBob;
 
       if (victoryPhase < 4) {
         const showBoss = victoryPhase === 0 || (victoryPhase % 2 === 1);
@@ -1223,13 +1235,15 @@
         }
       }
 
-      // 5. 원더보이 용자 렌더링 (16x16 소형 픽셀, 진행률에 따라 전진)
-      const startX = 8;
-      const maxHeroX = Math.max(startX + 8, bossX - spriteW - 4);
+      // 5. 원더보이 용자 렌더링 (20x18 소형 픽셀, 우측 몬스터 주시, 진행률에 따라 전진)
+      const heroW = 20 * spriteScale;
+      const heroH = 18 * spriteScale;
+      const startX = 6;
+      const maxHeroX = Math.max(startX + 8, bossX - heroW - 2);
       const clampedRatio = Math.max(0, Math.min(1, ratio));
       const heroX = Math.round(startX + (maxHeroX - startX) * clampedRatio);
       const victoryJump = victoryPhase > 0 ? (victoryPhase % 2 === 1 ? -4 : 0) : (stepIndex % 2 === 0 ? -1 : 0);
-      const heroY = groundY - spriteH + 1;
+      const heroY = groundY - heroH + 1;
 
       // 진행 발자국 게이지 라인
       ctx.fillStyle = cfg.accent;
@@ -1239,12 +1253,16 @@
 
       drawPixelGrid(ctx, HERO_SPRITES[cfg.idx], heroX, heroY, spriteScale, victoryJump);
 
-      // 6. 검기/마법 이펙트 (Stage 3 이상)
-      if (cfg.idx >= 2 && clampedRatio > 0 && victoryPhase < 4) {
-        const spellX = Math.min(bossX - 5, heroX + spriteW);
+      // 6. 성검 광채 및 검기 이펙트 (Stage 4 이상)
+      if (cfg.idx >= 3 && clampedRatio > 0 && victoryPhase < 4) {
+        const spellX = Math.min(bossX - 5, heroX + heroW - 1);
         const spellY = heroY + 6 + (stepIndex % 2 === 0 ? 0 : 1);
-        ctx.fillStyle = cfg.idx >= 4 ? "#ffd447" : "#5ce6ff";
-        ctx.fillRect(spellX, spellY, 5, 2);
+        ctx.fillStyle = cfg.idx === 5 ? "#ffd447" : "#5ce6ff";
+        ctx.fillRect(spellX, spellY, 4, 2);
+        if (cfg.idx === 5) {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(spellX + 1, spellY - 1, 2, 4);
+        }
       }
 
       // 7. 마지막 문제 보스 격파 폭발 및 트로피 연출
