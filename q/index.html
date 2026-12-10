@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>공인중개사 퀘스트</title>
+  <title>공인중개사 기출 퀘스트 SFC</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css" />
   <style>
     :root {
@@ -139,6 +139,12 @@
       border-color: var(--accent-red);
     }
 
+    .pixel-btn.close-menu {
+      background: #4f2a1d;
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
     /* 스테이터스 바 */
     .status-strip {
       display: grid;
@@ -164,6 +170,92 @@
       color: var(--accent-cyan);
       font-weight: 700;
       font-size: 13px;
+    }
+
+    /* 마계촌 & 원더보이 스타일 16-BIT 스테이지 배틀 프로그레스 바 */
+    .quest-stage-box {
+      padding: 8px 10px;
+      background: linear-gradient(180deg, #101736 0%, #070b1c 100%);
+    }
+
+    .stage-hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      margin-bottom: 6px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stage-rank-tag {
+      color: var(--accent-gold);
+      font-weight: 700;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    .stage-equip-tag {
+      color: var(--accent-cyan);
+      font-size: 11px;
+    }
+
+    .stage-canvas-wrap {
+      width: 100%;
+      border: 2px solid var(--border-mid);
+      background: #0a0d1f;
+      box-shadow: inset 0 0 0 2px #03050d;
+      position: relative;
+      overflow: hidden;
+      border-radius: 2px;
+    }
+
+    canvas#stage-canvas {
+      display: block;
+      width: 100%;
+      height: 76px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .stage-gauge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 11px;
+    }
+
+    .pixel-bar-outer {
+      flex: 1;
+      height: 12px;
+      background: #040714;
+      border: 2px solid var(--border-light);
+      box-shadow: inset 0 0 0 1px #000;
+      padding: 1px;
+      position: relative;
+    }
+
+    .pixel-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: repeating-linear-gradient(
+        90deg,
+        #4be382 0px,
+        #4be382 6px,
+        #28a856 6px,
+        #28a856 8px
+      );
+      transition: width 0.35s steps(8, end);
+    }
+
+    .pixel-bar-fill.boss-mode {
+      background: repeating-linear-gradient(
+        90deg,
+        #ffd447 0px,
+        #ffd447 6px,
+        #ff6b35 6px,
+        #ff6b35 8px
+      );
     }
 
     /* 필터 컨트롤 패널 */
@@ -437,7 +529,7 @@
   <div class="app-shell">
     <!-- 상단 헤더 -->
     <header class="sfc-box hud-header">
-      <div class="game-title">REALTOR QUEST</div>
+      <div class="game-title">REALTOR QUEST 16-BIT</div>
       <div class="hud-actions">
         <button id="btn-sfx" class="pixel-btn active" type="button">SFX:ON</button>
         <button id="btn-home" class="pixel-btn" type="button">MENU</button>
@@ -465,10 +557,34 @@
       </div>
     </section>
 
+    <!-- 메인 메뉴일 때만 표시되는 DB 안내 배너 -->
     <div id="load-status" class="banner-msg">기출문제 DB(questions.json) 불러오는 중...</div>
+
+    <!-- 문제 풀이 중 상단 배너 자리에 표시되는 마계촌/원더보이 스타일 도트 진행 게이지 -->
+    <section id="quest-stage-panel" class="sfc-box quest-stage-box hidden" aria-label="퀘스트 진행 게이지">
+      <div class="stage-hud-top">
+        <span class="stage-rank-tag" id="stage-name">STAGE 1 · 공동묘지 입구</span>
+        <span class="stage-equip-tag" id="stage-equip">장비: 사각팬티 (맨주먹)</span>
+      </div>
+      <div class="stage-canvas-wrap">
+        <canvas id="stage-canvas" width="300" height="44"></canvas>
+      </div>
+      <div class="stage-gauge-row">
+        <span style="color:var(--accent-gold); font-weight:700;" id="stage-enemy-label">VS 좀비</span>
+        <div class="pixel-bar-outer">
+          <div class="pixel-bar-fill" id="stage-bar-fill"></div>
+        </div>
+        <span style="color:var(--accent-cyan); font-weight:700;" id="stage-pct-text">0%</span>
+      </div>
+    </section>
 
     <!-- 메인 타이틀 / 필터 설정 화면 -->
     <main id="screen-menu" class="sfc-box">
+      <div id="resume-bar" class="sfc-subbox hidden" style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #1e1507; border-color: var(--accent-gold);">
+        <span style="font-size: 12px; color: var(--accent-gold);">▶ 진행 중인 퀘스트가 있습니다 (<span id="resume-progress-text">1/10</span>)</span>
+        <button id="btn-resume-quiz" class="pixel-btn close-menu" type="button">메뉴 닫기 (풀이 복귀)</button>
+      </div>
+
       <div class="filter-grid">
         <div class="filter-group full">
           <span class="filter-label">[1] 기출 회차 선택</span>
@@ -504,8 +620,9 @@
             <button type="button" class="chip-btn" data-val="20">20문제</button>
             <button type="button" class="chip-btn" data-val="40">40문제 (1과목)</button>
             <button type="button" class="chip-btn" data-val="80">80문제 (1교시)</button>
+            <button type="button" class="chip-btn" data-val="200">200문제 (전과목)</button>
             <button type="button" class="chip-btn selected" data-val="ALL">전체</button>
-            <input type="number" id="custom-count-input" class="custom-count-input" min="1" max="999" placeholder="직접입력" aria-label="출제 문제 수 직접 입력" />
+            <input type="number" id="custom-count-input" class="custom-count-input" min="1" max="1600" placeholder="직접입력" aria-label="출제 문제 수 직접 입력" />
           </div>
         </div>
       </div>
@@ -515,9 +632,14 @@
           대상 풀: <strong id="pool-count" style="color: var(--accent-cyan);">0</strong>문제 중
           실제 출제: <strong id="matched-count" style="color: var(--accent-gold);">0</strong>문제
         </div>
-        <button id="btn-start" class="pixel-btn primary" type="button" style="width: 100%;">
-          QUEST START (출제 시작)
-        </button>
+        <div style="display: flex; gap: 8px;">
+          <button id="btn-cancel-menu" class="pixel-btn close-menu hidden" type="button" style="flex: 1;">
+            ✕ 메뉴 닫기
+          </button>
+          <button id="btn-start" class="pixel-btn primary" type="button" style="flex: 2;">
+            QUEST START (새 출제)
+          </button>
+        </div>
       </div>
     </main>
 
@@ -605,6 +727,443 @@
     let currentIndex = 0;
     let answeredCurrent = false;
     let streak = 0;
+    let isMenuOpenDuringQuiz = false;
+
+    // =========================================================
+    // 16-BIT 도트 그래픽 스프라이트 & 마계촌/원더보이 스테이지 렌더러
+    // =========================================================
+    const PALETTE = {
+      '.': null,
+      'K': '#090b14', // 외곽선 블랙
+      'S': '#ffccaa', // 피부색
+      's': '#d99873', // 피부 음영
+      'W': '#ffffff', // 순백 (사각팬티, 눈, 깃털, 뼈)
+      'R': '#e63946', // 붉은 망토 / 눈 / 하트 / 마왕 망토
+      'r': '#9e1b24', // 어두운 빨강
+      'B': '#4ea8de', // 강철 갑옷 / 창날 / 슬라임
+      'b': '#276fbf', // 어두운 파랑 갑옷
+      'G': '#ffd166', // 황금 갑옷 / 왕관 / 뿔
+      'g': '#d49b27', // 어두운 금색
+      'E': '#52b788', // 좀비 / 고블린 / 오크 녹색 피부
+      'e': '#2d6a4f', // 어두운 녹색
+      'P': '#9d4edd', // 데몬 / 마왕 보라색
+      'p': '#5a189a', // 어두운 보라색
+      'D': '#6c757d', // 회색 철/바위
+      'd': '#343a40', // 어두운 회색
+      'O': '#f77f00', // 불꽃 / 용암 오렌지
+      'Y': '#fcbf49'  // 밝은 노랑 불꽃
+    };
+
+    // 용자 스프라이트 (16x16 픽셀) - 문제 수에 따라 장비 진화
+    const HERO_SPRITES = {
+      // 티어 0 (~15문제): 마계촌 사각팬티 맨몸 + 맨주먹
+      0: [
+        ".....KKKKKK.....",
+        "....KRRRRRRK....",
+        "....KSSSSSSK....",
+        "....KSKSSKSK....",
+        "....KSSSSSSK....",
+        ".....KKKKKK.....",
+        "...KKSSSSSSKK...",
+        "..KSSSSSSSSSSK..",
+        "..KSS.SSSS.SSK..",
+        "..KK..SSSS..KK..",
+        ".....KWWWWWK....",
+        ".....KWWRWWK....",
+        ".....KWWWWWK....",
+        ".....KSS.SSK....",
+        ".....Kss.ssK....",
+        "....KKKK.KKKK..."
+      ],
+      // 티어 1 (16~39문제): 원더보이 가죽 조끼 + 돌도끼/단검
+      1: [
+        ".....KKKKKK.....",
+        "....KGGGGGGK....",
+        "....KSSSSSSK....",
+        "....KSKSSKSK....",
+        "....KSSSSSSK....",
+        ".....KKKKKK.....",
+        "...KKggggggKK...",
+        "..KSSgGGGGgSSK..",
+        "..KSSggggggSSK.K",
+        "..KK.KggggK.KKBK",
+        ".....KbbbbK..KBK",
+        ".....Kb..bK..KDK",
+        ".....KSS.SSK.KK.",
+        ".....Kss.ssK....",
+        "....KggK.KggK...",
+        "....KKKK.KKKK..."
+      ],
+      // 티어 2 (40~79문제): 강철 기사 갑옷 + 방패 + 강철 창
+      2: [
+        ".....KKKKKK....K",
+        "....KBBBBBBK..KB",
+        "....KBKSSKBK..KB",
+        "....KBSKSSBK..KD",
+        "....KBBBBBBK..KD",
+        "...KKKKKKKKKK.KD",
+        "..KBBbBBBBbBBKKD",
+        ".KBBBbgGGgbBBBKd",
+        ".KBBBbBBBBbBBBKD",
+        ".KBBB.BBBB.BBBKd",
+        ".KKKK.KbbK.KKKKD",
+        ".....KBBBBK...KD",
+        ".....KB..BK...KD",
+        ".....Kb..bK...KD",
+        "....KBBK.KBBK.KD",
+        "....KKKK.KKKK..K"
+      ],
+      // 티어 3 (80~199문제): 성기사 풀플레이트 + 붉은 망토 + 성검
+      3: [
+        "....KRRRRRRK...K",
+        "...KRRRRRRRRK.KW",
+        "...KBBBBBBBBK.KB",
+        "...KBKSSSSKBK.KB",
+        "...KBSKSSKBK..KB",
+        "..KKKKKKKKKKK.KB",
+        ".KRBBBBgGGgBBKKB",
+        "KRRBBBBgGGgBBBKb",
+        "KRRBBBBBBBBBBBKB",
+        "KRR.BBBBBBBB.KKG",
+        "KK..KbbbbbbK..KG",
+        "....KBBBBBBK..KK",
+        "....KBB..BBK....",
+        "....Kbb..bbK....",
+        "...KBBBK.KBBBK..",
+        "...KKKKK.KKKKK.."
+      ],
+      // 티어 4 (200문제 이상): 전설의 황금 갑옷 + 불꽃 대검 + 왕관 깃털
+      4: [
+        "...KRRKKKKRRK..K",
+        "..KRRKGGGGKRRKKY",
+        "...KKGGGGGGKK.KO",
+        "...KGKSSSSKGK.KY",
+        "...KGSKSSKSGK.KO",
+        "..KKKKKKKKKKK.KY",
+        ".KRGGGGbBBbGGKKO",
+        "KRRGGGGbBBbGGGKb",
+        "KRRGGGGGGGGGGGKB",
+        "KRR.GGGGGGGG.KKR",
+        "KK..KggggggK..KR",
+        "....KGGGGGGK..KK",
+        "....KGG..GGK....",
+        "....Kgg..ggK....",
+        "...KGGGK.KGGGK..",
+        "...KKKKK.KKKKK.."
+      ]
+    };
+
+    // 몬스터 스프라이트 (16x16 픽셀) - 문제 수에 따라 5단계 보스 진화
+    const MONSTER_SPRITES = {
+      // 티어 0 (~15문제): 공동묘지 좀비 (마계촌 1스테이지)
+      0: [
+        ".....KKKKKK.....",
+        "....KEEEEEEK....",
+        "...KEEeEEeEEK...",
+        "...KEKRKKRKEK...",
+        "...KEEEEEEEEEK..",
+        "....KEKssKEK....",
+        "..KKKeeeeeeKK...",
+        ".KEEePPPPPPeeK..",
+        "KEEe.PPPPPP.eK..",
+        "KKK..PPPPPP..K..",
+        ".....PppppP.....",
+        ".....KbbbbK.....",
+        ".....Kb..bK.....",
+        ".....KE..EK.....",
+        "....KeeK.KeeK...",
+        "....KKKK.KKKK..."
+      ],
+      // 티어 1 (16~39문제): 숲속 오크 전사 (원더보이 몬스터랜드)
+      1: [
+        "....KKKKKKKK....",
+        "...KEEEEEEEEK...",
+        "..KEEeEEEEeEEK..",
+        "..KERKKEEKERKK..",
+        "..KEEWEEEEWEEK..",
+        "...KCCCCCCCCK...",
+        ".KKggggggggggKK.",
+        "KEEgGGGGGGGGgEEK",
+        "KEEg.gggggg.gEEK",
+        "KKK..KbbbbK..KKK",
+        ".....Kb..bK.....",
+        ".....KE..EK.....",
+        "....KeeK.KeeK...",
+        "....KKKK.KKKK...",
+        "................",
+        "................"
+      ],
+      // 티어 2 (40~79문제): 저주받은 스켈레톤 나이트
+      2: [
+        "....KKKKKKKK....",
+        "...KWWWWWWWWK...",
+        "..KWWKWWWWKWWK..",
+        "..KWRKWWWWKRWK..",
+        "...KWWWWWWWWK...",
+        "....KWKWKWKW....",
+        "..KKddddddddKK..",
+        ".KdDWWWWWWWWdDK.",
+        "KdD.dWWWWWWd.dDK",
+        "KK..dWWWWWWd..KK",
+        "....KddddddK....",
+        ".....KW..WK.....",
+        ".....KW..WK.....",
+        "....KddK.KddK...",
+        "....KKKK.KKKK...",
+        "................"
+      ],
+      // 티어 3 (80~199문제): 마계촌 레드 아리마 (가고일)
+      3: [
+        ".KK..........KK.",
+        "KRRK.KKKKKK.KRRK",
+        "KrrRKRRRRRRKRrrK",
+        ".KrrRRYKKYRRrrK.",
+        "..KRRRRRRRRRRK..",
+        "..KRKWWKKWWKRK..",
+        "...KKKKKKKKKK...",
+        "..KRRRRRRRRRRK..",
+        ".KrrRRRRRRRRrrK.",
+        "Krr.KrrrrrrK.rrK",
+        "KK..KRR..RRK..KK",
+        "....Krr..rrK....",
+        "...KRRK..KRRK...",
+        "..KYYYK..KYYYK..",
+        "..KKKKK..KKKKK..",
+        "................"
+      ],
+      // 티어 4 (200문제 이상): 최종 대마왕 아스타로트 / 루시퍼
+      4: [
+        "KGGK..KKKK..KGGK",
+        ".KGGKKPPPPKKGGK.",
+        "..KKPPPPPPPPKK..",
+        ".KPPPYRKKRYPPPK.",
+        ".KPPPPPPPPPPPPK.",
+        ".KPPKWWWWWWKPPK.",
+        "KKppKKKKKKKKppKK",
+        "KRRpPPPPPPPPpRRK",
+        "KRRpPPpGGpPPpRRK",
+        "KRR.PPpGGpPP.RRK",
+        "KK..KppppppK..KK",
+        "....KPP..PPK....",
+        "...KppP..PppK...",
+        "..KGGPK..KPGGK..",
+        ".KGGGGK..KGGGGK.",
+        ".KKKKKK..KKKKKK."
+      ]
+    };
+
+    const STAGE_TIERS = [
+      {
+        tier: 0,
+        min: 1,
+        max: 15,
+        stageName: "STAGE 1 · 공동묘지 입구 (입문)",
+        equipName: "장비: 사각팬티 (맨주먹)",
+        enemyName: "좀비",
+        skyTop: "#0c1438",
+        skyBot: "#1c2b59",
+        groundTop: "#3d6b47",
+        groundBot: "#243b2a",
+        accent: "#52b788"
+      },
+      {
+        tier: 1,
+        min: 16,
+        max: 39,
+        stageName: "STAGE 2 · 몬스터랜드 숲길 (초급)",
+        equipName: "장비: 가죽조끼 + 단검",
+        enemyName: "오크 전사",
+        skyTop: "#0b2545",
+        skyBot: "#1d4e89",
+        groundTop: "#4a7c59",
+        groundBot: "#3a2e25",
+        accent: "#ffd166"
+      },
+      {
+        tier: 2,
+        min: 40,
+        max: 79,
+        stageName: "STAGE 3 · 해골 성채 (1과목 실전)",
+        equipName: "장비: 강철갑옷 + 방패 + 창",
+        enemyName: "스켈레톤 나이트",
+        skyTop: "#1a1423",
+        skyBot: "#3d2645",
+        groundTop: "#6c757d",
+        groundBot: "#343a40",
+        accent: "#5ce6ff"
+      },
+      {
+        tier: 3,
+        min: 80,
+        max: 199,
+        stageName: "STAGE 4 · 붉은 마계 탑 (1교시 돌파)",
+        equipName: "장비: 성기사 갑옷 + 붉은망토 + 성검",
+        enemyName: "레드 아리마",
+        skyTop: "#2b0918",
+        skyBot: "#591127",
+        groundTop: "#7f2537",
+        groundBot: "#3b0d16",
+        accent: "#ff5964"
+      },
+      {
+        tier: 4,
+        min: 200,
+        max: 9999,
+        stageName: "FINAL STAGE · 대마왕의 옥좌 (전과목 정복)",
+        equipName: "장비: 전설의 황금갑옷 + 불꽃대검 + 왕관",
+        enemyName: "대마왕 아스타로트",
+        skyTop: "#19072b",
+        skyBot: "#3c096c",
+        groundTop: "#e85d04",
+        groundBot: "#6a040f",
+        accent: "#ffd447"
+      }
+    ];
+
+    function getStageTier(totalCount) {
+      if (totalCount >= 200) return STAGE_TIERS[4];
+      if (totalCount >= 80) return STAGE_TIERS[3];
+      if (totalCount >= 40) return STAGE_TIERS[2];
+      if (totalCount >= 16) return STAGE_TIERS[1];
+      return STAGE_TIERS[0];
+    }
+
+    function drawPixelSprite(ctx, spriteRows, ox, oy, scale = 1, bobY = 0) {
+      for (let r = 0; r < spriteRows.length; r++) {
+        const row = spriteRows[r];
+        for (let c = 0; c < row.length; c++) {
+          const ch = row[c];
+          const color = PALETTE[ch];
+          if (color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(
+              Math.round(ox + c * scale),
+              Math.round(oy + r * scale + bobY),
+              scale,
+              scale
+            );
+          }
+        }
+      }
+    }
+
+    function renderStageCanvas(ratio, tierObj, stepIndex) {
+      const canvas = document.getElementById("stage-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;  // 300
+      const H = canvas.height; // 44
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 하늘 배경 그라데이션
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H - 10);
+      skyGrad.addColorStop(0, tierObj.skyTop);
+      skyGrad.addColorStop(1, tierObj.skyBot);
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H - 10);
+
+      // 도트 별 / 불씨 / 구름 배경 장식
+      ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+      const starCoords = [[18, 6], [54, 11], [96, 5], [140, 12], [185, 6], [230, 10], [272, 5]];
+      starCoords.forEach(([sx, sy], i) => {
+        const offset = (stepIndex + i) % 2 === 0 ? 0 : 1;
+        ctx.fillRect(sx, sy + offset, 2, 2);
+      });
+
+      // 마계촌 십자가 / 성벽 실루엣 장식
+      ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
+      for (let x = 24; x < W - 30; x += 48) {
+        ctx.fillRect(x, H - 18, 2, 8);
+        ctx.fillRect(x - 2, H - 16, 6, 2);
+      }
+
+      // 땅(바닥 타일) 렌더링
+      ctx.fillStyle = tierObj.groundTop;
+      ctx.fillRect(0, H - 10, W, 3);
+      ctx.fillStyle = tierObj.groundBot;
+      ctx.fillRect(0, H - 7, W, 7);
+
+      // 바닥 도트 벽돌 패턴
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      for (let gx = 0; gx < W; gx += 12) {
+        ctx.fillRect(gx, H - 7, 1, 7);
+        ctx.fillRect(gx + 6, H - 4, 6, 1);
+      }
+
+      // 몬스터 위치 (우측 고정)
+      const monsterX = W - 34;
+      const monsterY = H - 26;
+      const monsterBob = stepIndex % 2 === 0 ? 0 : -1;
+      const monsterSprite = MONSTER_SPRITES[tierObj.tier];
+
+      // 최종 보스 / 고난도 몬스터 오라 효과
+      if (tierObj.tier >= 3) {
+        ctx.fillStyle = tierObj.tier === 4 ? "rgba(255, 212, 71, 0.22)" : "rgba(255, 89, 100, 0.2)";
+        ctx.fillRect(monsterX - 2, monsterY - 2, 20, 20);
+      }
+      drawPixelSprite(ctx, monsterSprite, monsterX, monsterY, 1, monsterBob);
+
+      // 용자 위치 (진행률 ratio에 따라 좌측에서 몬스터 직전까지 전진)
+      const startX = 12;
+      const maxHeroX = monsterX - 20;
+      const clampedRatio = Math.max(0, Math.min(1, ratio));
+      const heroX = Math.round(startX + (maxHeroX - startX) * clampedRatio);
+      const heroY = H - 26;
+      const heroBob = stepIndex % 2 === 0 ? -1 : 0;
+      const heroSprite = HERO_SPRITES[tierObj.tier];
+
+      // 최고 장비 용자 황금 오라
+      if (tierObj.tier === 4) {
+        ctx.fillStyle = "rgba(255, 212, 71, 0.25)";
+        ctx.fillRect(heroX - 2, heroY - 2, 20, 20);
+      }
+      drawPixelSprite(ctx, heroSprite, heroX, heroY, 1, heroBob);
+
+      // 진행 경로 점선 발자국
+      ctx.fillStyle = tierObj.accent;
+      for (let px = startX + 16; px < heroX; px += 6) {
+        ctx.fillRect(px, H - 12, 3, 1);
+      }
+
+      // 마지막 문제(격파 직전) 검기 이펙트
+      if (clampedRatio >= 0.99) {
+        ctx.fillStyle = "#ffd447";
+        ctx.fillRect(heroX + 15, heroY + 4, 6, 2);
+        ctx.fillRect(heroX + 17, heroY + 2, 2, 6);
+      }
+    }
+
+    function updateQuestStageUI() {
+      const stagePanel = document.getElementById("quest-stage-panel");
+      if (!activeQueue || activeQueue.length === 0) {
+        stagePanel.classList.add("hidden");
+        return;
+      }
+
+      const total = activeQueue.length;
+      const currentNum = currentIndex + 1;
+      const solvedInSession = answeredCurrent ? currentNum : currentIndex;
+      const ratio = total > 0 ? solvedInSession / total : 0;
+      const pct = Math.round(ratio * 100);
+
+      const tierObj = getStageTier(total);
+
+      document.getElementById("stage-name").textContent = tierObj.stageName;
+      document.getElementById("stage-equip").textContent = tierObj.equipName;
+      document.getElementById("stage-enemy-label").textContent = `VS ${tierObj.enemyName} (${currentNum}/${total})`;
+      document.getElementById("stage-pct-text").textContent = `${pct}%`;
+
+      const barFill = document.getElementById("stage-bar-fill");
+      barFill.style.width = `${pct}%`;
+      if (tierObj.tier >= 3) {
+        barFill.classList.add("boss-mode");
+      } else {
+        barFill.classList.remove("boss-mode");
+      }
+
+      renderStageCanvas(ratio, tierObj, currentIndex + (answeredCurrent ? 1 : 0));
+    }
 
     // 16비트 Web Audio 합성 효과음
     function playTone(type) {
@@ -769,6 +1328,51 @@
       return copy;
     }
 
+    // 메뉴 열기/닫기 및 화면 전환 관리
+    function showQuizScreen() {
+      isMenuOpenDuringQuiz = false;
+      document.getElementById("screen-menu").classList.add("hidden");
+      document.getElementById("screen-quiz").classList.remove("hidden");
+      document.getElementById("load-status").classList.add("hidden");
+      document.getElementById("quest-stage-panel").classList.remove("hidden");
+
+      const homeBtn = document.getElementById("btn-home");
+      homeBtn.textContent = "MENU";
+      homeBtn.classList.remove("close-menu");
+      updateQuestStageUI();
+    }
+
+    function openMenuScreen(fromQuiz) {
+      document.getElementById("screen-quiz").classList.add("hidden");
+      document.getElementById("screen-menu").classList.remove("hidden");
+
+      const resumeBar = document.getElementById("resume-bar");
+      const cancelBtn = document.getElementById("btn-cancel-menu");
+      const homeBtn = document.getElementById("btn-home");
+
+      if (fromQuiz && activeQueue.length > 0) {
+        isMenuOpenDuringQuiz = true;
+        document.getElementById("resume-progress-text").textContent =
+          `${currentIndex + 1} / ${activeQueue.length}`;
+        resumeBar.classList.remove("hidden");
+        cancelBtn.classList.remove("hidden");
+        homeBtn.textContent = "CLOSE";
+        homeBtn.classList.add("close-menu");
+        // 진행 중인 퀘스트가 있을 때는 상단 배너 대신 스테이지 게이지 유지
+        document.getElementById("load-status").classList.add("hidden");
+        document.getElementById("quest-stage-panel").classList.remove("hidden");
+      } else {
+        isMenuOpenDuringQuiz = false;
+        resumeBar.classList.add("hidden");
+        cancelBtn.classList.add("hidden");
+        homeBtn.textContent = "MENU";
+        homeBtn.classList.remove("close-menu");
+        document.getElementById("load-status").classList.remove("hidden");
+        document.getElementById("quest-stage-panel").classList.add("hidden");
+      }
+      updateMatchedCount();
+    }
+
     function startQuiz() {
       playTone("cursor");
       let basePool = getFilteredQuestions();
@@ -799,7 +1403,6 @@
         ordered = shuffle(basePool);
       }
 
-      // 선택된 문제 수만큼 자르기
       if (selectedLimit !== "ALL") {
         const limitNum = parseInt(selectedLimit, 10);
         if (!isNaN(limitNum) && limitNum > 0) {
@@ -809,8 +1412,7 @@
 
       activeQueue = ordered;
       currentIndex = 0;
-      document.getElementById("screen-menu").classList.add("hidden");
-      document.getElementById("screen-quiz").classList.remove("hidden");
+      showQuizScreen();
       renderQuestion();
     }
 
@@ -852,7 +1454,9 @@
 
       document.getElementById("btn-prev").disabled = currentIndex === 0;
       document.getElementById("btn-next").textContent =
-        currentIndex === activeQueue.length - 1 ? "결과/메뉴로 ▶" : "다음 문제 ▶";
+        currentIndex === activeQueue.length - 1 ? "퀘스트 완료 (메뉴로) ▶" : "다음 문제 ▶";
+
+      updateQuestStageUI();
     }
 
     function handleSelectOption(choiceNum, clickedBtn) {
@@ -877,7 +1481,6 @@
         clickedBtn.classList.add("wrong");
       }
 
-      // 학습 기록 저장
       const prev = progress[q.id] || { attempts: 0, wrongCount: 0, lastCorrect: false };
       progress[q.id] = {
         attempts: prev.attempts + 1,
@@ -893,8 +1496,8 @@
         playTone("ng");
       }
       saveProgress();
+      updateQuestStageUI();
 
-      // 실시간 정답/오답 피드백 표시
       const numLabels = ["①", "②", "③", "④", "⑤"];
       const ansText = correctAnswers.map(n => numLabels[n - 1]).join(", ");
       const fbResult = document.getElementById("fb-result");
@@ -932,7 +1535,6 @@
       });
     });
 
-    // 출제 문제 수 선택 및 직접 입력 바인딩
     const customCountInput = document.getElementById("custom-count-input");
     document.querySelectorAll("#filter-count .chip-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -974,17 +1576,39 @@
         currentIndex++;
         renderQuestion();
       } else {
-        document.getElementById("screen-quiz").classList.add("hidden");
-        document.getElementById("screen-menu").classList.remove("hidden");
-        updateMatchedCount();
+        // 퀘스트 완주 후 메인 메뉴 복귀
+        activeQueue = [];
+        currentIndex = 0;
+        openMenuScreen(false);
       }
     });
 
+    // 상단 MENU / CLOSE 토글 버튼
     document.getElementById("btn-home").addEventListener("click", () => {
       playTone("cursor");
-      document.getElementById("screen-quiz").classList.add("hidden");
-      document.getElementById("screen-menu").classList.remove("hidden");
-      updateMatchedCount();
+      const isQuizVisible = !document.getElementById("screen-quiz").classList.contains("hidden");
+      if (isQuizVisible) {
+        // 풀이 중 MENU 클릭 시 메뉴 열기
+        openMenuScreen(true);
+      } else if (isMenuOpenDuringQuiz && activeQueue.length > 0) {
+        // 풀이 중 열었던 메뉴에서 다시 클릭 시 메뉴 닫기(풀이 복귀)
+        showQuizScreen();
+      }
+    });
+
+    // 메뉴 내 닫기(풀이 복귀) 버튼 2종
+    document.getElementById("btn-resume-quiz").addEventListener("click", () => {
+      playTone("cursor");
+      if (activeQueue.length > 0) {
+        showQuizScreen();
+      }
+    });
+
+    document.getElementById("btn-cancel-menu").addEventListener("click", () => {
+      playTone("cursor");
+      if (activeQueue.length > 0) {
+        showQuizScreen();
+      }
     });
 
     document.getElementById("btn-sfx").addEventListener("click", (e) => {
