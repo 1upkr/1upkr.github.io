@@ -172,9 +172,9 @@
       font-size: 13px;
     }
 
-    /* 독자적 16-BIT 도트 그래픽 스테이지 패널 (초마계촌 실루엣 모티브) */
+    /* 원더보이 인 몬스터랜드 스타일 슬림 도트 그래픽 스테이지 바 */
     .quest-stage-box {
-      padding: 8px 10px;
+      padding: 6px 8px;
       background: linear-gradient(180deg, #101736 0%, #070b1c 100%);
     }
 
@@ -182,8 +182,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11px;
-      margin-bottom: 6px;
+      font-size: 10px;
+      margin-bottom: 4px;
       gap: 6px;
       flex-wrap: wrap;
     }
@@ -196,14 +196,14 @@
 
     .stage-equip-tag {
       color: var(--accent-cyan);
-      font-size: 11px;
+      font-size: 10px;
     }
 
     .stage-canvas-wrap {
       width: 100%;
-      border: 2px solid var(--border-mid);
+      border: 1px solid var(--border-mid);
       background: #0a0d1f;
-      box-shadow: inset 0 0 0 2px #03050d;
+      box-shadow: inset 0 0 0 1px #03050d;
       position: relative;
       overflow: hidden;
       border-radius: 2px;
@@ -212,7 +212,7 @@
     canvas#stage-canvas {
       display: block;
       width: 100%;
-      height: 112px;
+      height: 56px;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
@@ -220,16 +220,16 @@
     .stage-gauge-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-top: 6px;
-      font-size: 11px;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 10px;
     }
 
     .pixel-bar-outer {
       flex: 1;
-      height: 12px;
+      height: 9px;
       background: #040714;
-      border: 2px solid var(--border-light);
+      border: 1px solid var(--border-light);
       box-shadow: inset 0 0 0 1px #000;
       padding: 1px;
       position: relative;
@@ -241,9 +241,9 @@
       background: repeating-linear-gradient(
         90deg,
         #4be382 0px,
-        #4be382 6px,
-        #28a856 6px,
-        #28a856 8px
+        #4be382 5px,
+        #28a856 5px,
+        #28a856 7px
       );
       transition: width 0.35s steps(8, end);
     }
@@ -252,9 +252,9 @@
       background: repeating-linear-gradient(
         90deg,
         #ffd447 0px,
-        #ffd447 6px,
-        #ff6b35 6px,
-        #ff6b35 8px
+        #ffd447 5px,
+        #ff6b35 5px,
+        #ff6b35 7px
       );
     }
 
@@ -474,7 +474,7 @@
       margin-top: 10px;
     }
 
-    /* 스테이지 클리어(보스 격파) 결과 화면 */
+    /* 스테이지 클리어(몬스터 격파) 결과 화면 */
     .clear-banner {
       text-align: center;
       padding: 14px 10px;
@@ -590,17 +590,17 @@
     <!-- 메인 메뉴일 때만 표시되는 DB 안내 배너 -->
     <div id="load-status" class="banner-msg">기출문제 DB(questions.json) 불러오는 중...</div>
 
-    <!-- 문제 풀이 중 상단 배너 자리에 표시되는 독자적 도트 그래픽 배틀 게이지 -->
+    <!-- 문제 풀이 중 상단 배너 자리에 표시되는 원더보이 인 몬스터랜드 스타일 슬림 도트 게이지 -->
     <section id="quest-stage-panel" class="sfc-box quest-stage-box hidden" aria-label="퀘스트 진행 게이지">
       <div class="stage-hud-top">
-        <span class="stage-rank-tag" id="stage-name">STAGE 1 · 처형장의 숲</span>
+        <span class="stage-rank-tag" id="stage-name">STAGE 1 · 몬스터랜드 입구</span>
         <span class="stage-equip-tag" id="stage-equip">장비: 맨몸 용자 (사각팬티)</span>
       </div>
       <div class="stage-canvas-wrap">
-        <canvas id="stage-canvas" width="320" height="56"></canvas>
+        <canvas id="stage-canvas" width="320" height="32"></canvas>
       </div>
       <div class="stage-gauge-row">
-        <span style="color:var(--accent-gold); font-weight:700;" id="stage-enemy-label">VS 외눈박이 유령</span>
+        <span style="color:var(--accent-gold); font-weight:700;" id="stage-enemy-label">VS 코브라 스네이크</span>
         <div class="pixel-bar-outer">
           <div class="pixel-bar-fill" id="stage-bar-fill"></div>
         </div>
@@ -701,7 +701,7 @@
     <section id="screen-clear" class="sfc-box hidden">
       <div class="clear-banner">
         <div class="clear-title" id="clear-title-text">STAGE CLEAR!!</div>
-        <div class="clear-sub" id="clear-enemy-msg">외눈박이 유령을(를) 물리쳤습니다!</div>
+        <div class="clear-sub" id="clear-enemy-msg">코브라 스네이크을(를) 물리쳤습니다!</div>
         <div class="clear-stats-grid">
           <div class="stat-cell">
             <span class="stat-label">출제 문제</span>
@@ -783,7 +783,7 @@
     let selectedLimit = "ALL";
 
     let activeQueue = [];
-    let sessionResults = {}; // 세션 내 문제별 정답 여부 기록
+    let sessionResults = {};
     let currentIndex = 0;
     let answeredCurrent = false;
     let streak = 0;
@@ -793,341 +793,339 @@
     let clearAnimFrame = 0;
 
     // =========================================================
-    // 독자적 단순화 16-BIT 도트 그래픽 (초마계촌 실루엣 & 매직 모티브)
-    // 투명 배경(PALETTE['.'] = null)으로 배경과 깔끔히 분리
+    // 원더보이 인 몬스터랜드(Wonder Boy in Monster Land) 모티브
+    // 독자적 단순화 16x16 소형 도트 그래픽 (배경 완전 투명 처리)
     // =========================================================
     const PALETTE = {
-      '.': null,
+      '.': null, // 완전 투명 배경
       'K': '#090b14', // 외곽선 블랙
       'S': '#ffccaa', // 피부색
       's': '#d99873', // 피부 음영
-      'H': '#b5651d', // 갈색 수염/머리
-      'W': '#ffffff', // 순백 (사각팬티, 해골, 눈)
-      'C': '#5ce6ff', // 시안 하이라이트 / 번개 마법
-      'B': '#4ea8de', // 강철 갑옷 / 창날
-      'b': '#276fbf', // 어두운 강철 음영
-      'M': '#ff5d8f', // 핑크 매직 아머
-      'm': '#b5179e', // 어두운 핑크 음영
-      'G': '#ffd447', // 황금 매직 아머 / 왕관
-      'g': '#d49b27', // 어두운 금색 음영
-      'R': '#e63946', // 붉은 망토 / 눈 / 하트 / 마왕
+      'Y': '#ffd447', // 금발 머리 / 황금 갑옷 / 왕관
+      'y': '#d49b27', // 금발/황금 음영
+      'W': '#ffffff', // 머리띠 / 사각팬티 / 눈 / 검날
+      'M': '#ff4d8d', // 핑크-마젠타 튜닉 (원더보이 2단계 갑옷)
+      'm': '#b5179e', // 어두운 마젠타 음영
+      'B': '#4ea8de', // 파란 부츠 / 강철 갑옷 / 메카드래곤
+      'b': '#276fbf', // 어두운 파랑 음영
+      'R': '#e63946', // 빨간 뱀 / 드래곤 날개 / 불꽃
       'r': '#9e1b24', // 어두운 빨강
-      'E': '#52b788', // 녹색 거인 / 마계 몬스터
-      'e': '#2d6a4f', // 어두운 녹색
-      'P': '#9d4edd', // 보라색 마왕 / 파리대왕
+      'E': '#38b000', // 그린 드래곤 / 고블린
+      'e': '#007200', // 어두운 녹색
+      'P': '#9d4edd', // 데몬 / 가고일 보라색
       'p': '#5a189a', // 어두운 보라색
+      'D': '#adb5bd', // 은색 기사 갑옷 / 방패
+      'd': '#495057', // 어두운 회색
       'O': '#f77f00', // 불꽃 오렌지
-      'Y': '#fcbf49', // 밝은 노랑 불꽃
-      'D': '#adb5bd', // 밝은 회색 뼈/갑옷
-      'd': '#495057'  // 어두운 회색
+      'C': '#5ce6ff'  // 마법 검기 시안
     };
 
-    // 용자 6단계 도트 스프라이트 (20x22 픽셀 그리드, 배경 완전 투명)
+    // 원더보이(북 리 템진) 모티브 16x16 소형 도트 스프라이트 (6단계 진화)
     const HERO_SPRITES = {
-      // Stage 1 (1~10문제): 맨몸 용자 (사각팬티 + 맨주먹)
+      // Stage 1 (1~10문제): 금발 + 흰 머리띠 + 흰 사각팬티 맨몸 + 맨주먹
       0: [
-        "......KKKKKK........",
-        ".....KHHHHHHK.......",
-        "....KHHSSSSHHK......",
-        "....KHSKSSKSHK......",
-        "....KHHHHHHHHK......",
-        ".....KHHHHHHK.......",
-        "...KKSSSSSSSSKK.....",
-        "..KSSSSSSSSSSSSK....",
-        "..KSS.SSSSSS.SSK....",
-        "..KK..SSSSSS..KK....",
-        ".....KWWWWWWK.......",
-        ".....KWWRRWWK.......",
-        ".....KWWWWWWK.......",
-        ".....KSS..SSK.......",
-        ".....Kss..ssK.......",
-        "....KKKK..KKKK......"
+        "....KKKKKK......",
+        "...KYYYYYYK.....",
+        "..KWWWWWWWWK....",
+        "..KYYSSSSYYK....",
+        "..KYSSKSSSYK....",
+        "...KKSSSSKK.....",
+        "..KKSSSSSSKK....",
+        ".KSSSSSSSSSSK...",
+        ".KSS.SSSS.SSK...",
+        ".KK..SSSS..KK...",
+        "....KWWWWWK.....",
+        "....KWWWWWK.....",
+        "....KSS.SSK.....",
+        "....Kss.ssK.....",
+        "...KKKK.KKKK....",
+        "................"
       ],
-      // Stage 2 (11~20문제): 강철 기사 갑옷 + 강철 창
+      // Stage 2 (11~20문제): 사각팬티 + 파란 부츠 + 글라디우스 단검
       1: [
-        "......KKKKKK.....K..",
-        ".....KBBBBBBK...KBK.",
-        "....KBBKSSKBBK..KBK.",
-        "....KBBSKSSBBK..KDK.",
-        "....KBBBBBBBBK..KDK.",
-        "...KKKKKKKKKKKK.KDK.",
-        "..KBBbBBBBBBbBBKKDK.",
-        ".KBBBBbgGGgbBBBBKDK.",
-        ".KBBBBbBBBBbBBBBKDK.",
-        ".KBBB.BBBBBB.BBBKDK.",
-        ".KKKK.KbbbbK.KKKKDK.",
-        ".....KBBBBBBK...KDK.",
-        ".....KBB..BBK...KDK.",
-        ".....Kbb..bbK...KDK.",
-        "....KBBK..KBBK...K..",
-        "....KKKK..KKKK......"
+        "....KKKKKK......",
+        "...KYYYYYYK.....",
+        "..KWWWWWWWWK....",
+        "..KYYSSSSYYK....",
+        "..KYSSKSSSYK..K.",
+        "...KKSSSSKK..KWK",
+        "..KKSSSSSSKK.KWK",
+        ".KSSSSSSSSSSKKYK",
+        ".KSS.SSSS.SSKKYK",
+        ".KK..SSSS..KK...",
+        "....KWWWWWK.....",
+        "....KWWWWWK.....",
+        "....KSS.SSK.....",
+        "...KBBK.KBBK....",
+        "...KKKK.KKKK....",
+        "................"
       ],
-      // Stage 3 (21~40문제): 핑크 매직 아머 + 단검 마법
+      // Stage 3 (21~40문제): 마젠타 튜닉 + 브로드소드 + 나무방패
       2: [
-        "......KKKKKK.....K..",
-        ".....KMMMMMMK...KCK.",
-        "....KMMKSSKMMK..KCK.",
-        "....KMMSKSSMMK..KWK.",
-        "....KMMMMMMMMK..KWK.",
-        "...KKKKKKKKKKKK.KWK.",
-        "..KMMmMMMMMMmMMKKGK.",
-        ".KMMMMmCWWCmMMMMKGK.",
-        ".KMMMMmMMMMmMMMMKK..",
-        ".KMMM.MMMMMM.MMMK...",
-        ".KKKK.KmmmmK.KKKK...",
-        ".....KMMMMMMK.......",
-        ".....KMM..MMK.......",
-        ".....Kmm..mmK.......",
-        "....KMMK..KMMK......",
-        "....KKKK..KKKK......"
+        "....KKKKKK......",
+        "...KYYYYYYK.....",
+        "..KMMMMMMMMK....",
+        "..KYYSSSSYYK..K.",
+        "..KYSSKSSSYK.KWK",
+        "...KKSSSSKK..KWK",
+        ".KKMMMMMMMMKKCWK",
+        "KyyMMMMMMMMKKGYK",
+        "KyYMMMMMMMMKKGYK",
+        "Kyy.MMMMMM.KK...",
+        ".KK.KmmmmK......",
+        "....KMMMMK......",
+        "....KSS.SSK.....",
+        "...KBBK.KBBK....",
+        "...KKKK.KKKK....",
+        "................"
       ],
-      // Stage 4 (41~80문제): 황금 매직 아머 + 붉은 망토 + 마법창
+      // Stage 4 (41~80문제): 황금 기사갑옷 + 그레이트소드 + 나이트실드
       3: [
-        ".....KRRRRRRK....K..",
-        "....KRRRRRRRRK..KYK.",
-        "....KGGGGGGGGK..KYK.",
-        "...KGGKSSSSKGGK.KOK.",
-        "...KGGSKSSKGGK..KOK.",
-        "..KKKKKKKKKKKKK.KOK.",
-        ".KRGGGGbCCbGGGGKKGK.",
-        "KRRGGGGbCCbGGGGKGYGK",
-        "KRRGGGGGGGGGGGGKKGK.",
-        "KRR.GGGGGGGG.KK.....",
-        "KK..KggggggK........",
-        "....KGGGGGGK........",
-        "....KGG..GGK........",
-        "....Kgg..ggK........",
-        "...KGGGK..KGGGK.....",
-        "...KKKKK..KKKKK....."
+        "....KKKKKK....K.",
+        "...KYYYYYYK..KWK",
+        "..KBBBBBBBBK.KWK",
+        "..KYYSSSSYYK.KCW",
+        "..KYSSKSSSYK.KCW",
+        "...KKKKKKKKK.KGY",
+        ".KKYYYYYYYYYKKGY",
+        "KDDYYYYyYYYYKK..",
+        "KDGYyYYYYyYYK...",
+        "KDD.YYYYYY.KK...",
+        ".KK.KyyyyK......",
+        "....KYYYYK......",
+        "....KBB.BBK.....",
+        "...KBBK.KBBK....",
+        "...KKKK.KKKK....",
+        "................"
       ],
-      // Stage 5 (81~199문제): 황금 매직 아머 + 양손 하늘로 마법 영창 포즈
+      // Stage 5 (81~199문제): 황금 풀아머 + 엑스칼리버 + 황금방패
       4: [
-        "..KK..........KK....",
-        ".KGGK.KKKKKK.KGGK...",
-        ".KGGKKGGGGGGKKGGK...",
-        ".KGGKGGKSSKGGKGGK...",
-        "..KKKGGSKSSKGGGKK...",
-        "..KRRKKKKKKKKKKRRK..",
-        ".KRRRGGGbCCbGGGRRRK.",
-        ".KRRRGGGGGGGGGGMRRK.",
-        ".KRR.GGGGGGGGGG.RRK.",
-        ".KK..KggggggggK..KK.",
-        ".....KGGGGGGGGK.....",
-        ".....KGG....GGK.....",
-        ".....Kgg....ggK.....",
-        "....KGGGK..KGGGK....",
-        "....KKKKK..KKKKK....",
-        "...................."
+        "....KKKKKK....K.",
+        "...KYYYYYYK..KCW",
+        "..KRRRRRRRRK.KCW",
+        "..KYYSSSSYYK.KCW",
+        "..KYSSKSSSYK.KCW",
+        "...KKKKKKKKK.KRY",
+        ".KKYYYYYYYYYKKRY",
+        "KGGYYYYyYYYYKK..",
+        "KGRYyYYYYyYYK...",
+        "KGG.YYYYYY.KK...",
+        ".KK.KyyyyK......",
+        "....KYYYYK......",
+        "....KYY.YYK.....",
+        "...KYYK.KYYK....",
+        "...KKKK.KKKK....",
+        "................"
       ],
-      // Final Stage (200문제 이상): 최강 듀얼 매직 아서 (왕관 + 불꽃/번개 영창)
+      // Final Stage (200문제 이상): 전설의 풀장비 (왕관+황금풀아머+레전드성검+방패)
       5: [
-        ".KYYK..KGGK..KCCK...",
-        "KYOYKKGGGGGGKKCWCK..",
-        ".KYYKGGKSSKGGKCCK...",
-        "..KKKGGSKSSKGGGKK...",
-        "..KRRKKKKKKKKKKRRK..",
-        ".KRRRGGGbCCbGGGRRRK.",
-        "KRRRRGGGGGGGGGGMRRRK",
-        "KRRR.GGGGGGGGGG.RRRK",
-        "KRR..KggggggggK..RRK",
-        "KK...KGGGGGGGGK...KK",
-        ".....KGG....GGK.....",
-        ".....Kgg....ggK.....",
-        "....KGGGK..KGGGK....",
-        "....KKKKK..KKKKK....",
-        "....................",
-        "...................."
+        "...KRKKKKRK...K.",
+        "..KRKYYYYKRK.KYW",
+        "..KBBBBBBBBK.KYW",
+        "..KYYSSSSYYK.KCW",
+        "..KYSSKSSSYK.KCW",
+        "...KKKKKKKKK.KGY",
+        ".KKYYYYYYYYYKKGY",
+        "KGGYYYYyYYYYKK..",
+        "KGRYyYYYYyYYK...",
+        "KGG.YYYYYY.KK...",
+        ".KK.KyyyyK......",
+        "....KYYYYK......",
+        "....KYY.YYK.....",
+        "...KYYK.KYYK....",
+        "...KKKK.KKKK....",
+        "................"
       ]
     };
 
-    // 독자적 단순화 6단계 보스 스프라이트 (초마계촌 보스 실루엣 모티브, 투명 배경)
+    // 원더보이 인 몬스터랜드 몬스터/보스 모티브 16x16 소형 도트 스프라이트 (6단계 진화)
     const BOSS_SPRITES = {
-      // Stage 1 (1~10문제): 외눈박이 유령 가스토
+      // Stage 1 (1~10문제): 코브라 스네이크 (원더보이 1스테이지)
       0: [
-        ".....KKKKKKKK.......",
-        "...KKWWWWWWWWKK.....",
-        "..KWWWWWWWWWWWWK....",
-        ".KWWWWOOOOOOWWWWK...",
-        ".KWWWOOKKKKOOWWWK...",
-        ".KWWWOOKWWKOOWWWK...",
-        ".KWWWOOOKKOOOWWWK...",
-        ".KWWWWOOOOOOWWWWK...",
-        "..KWWWWWWWWWWWWK....",
-        "...KKWWWWWWWWKK.....",
-        "....KCCK..KCCK......",
-        "...KCCK....KCCK.....",
-        "....KK......KK......",
-        "....................",
-        "....................",
-        "...................."
+        ".....KKKKK......",
+        "....KRRRRRK.....",
+        "...KRWKRWKRK....",
+        "...KRRRRRRRK....",
+        "....KRRRRRK.....",
+        ".....KRRRK......",
+        "....KRRRRRK.....",
+        "...KRRrRRrRK....",
+        "...KRRRRRRRK....",
+        "....KRRRRRK.....",
+        ".....KRRRRKK....",
+        "....KRRRRRRRK...",
+        "...KRRrRRrRRRK..",
+        "...KKKKKKKKKK...",
+        "................",
+        "................"
       ],
-      // Stage 2 (11~20문제): 방패 거인 실더
+      // Stage 2 (11~20문제): 곤봉 고블린
       1: [
-        "....KKKKKKKK........",
-        "...KEEEEEEEEK.......",
-        "..KEEeEEEEeEEK......",
-        "..KERKKEEKERKK......",
-        "..KEEWEEEEWEEK......",
-        ".KKDDDDDDDDDDKK.....",
-        "KDDdDDDDDDDDdDDK....",
-        "KDDdDGGGGGGDdDDK....",
-        "KDDdDDDDDDDDdDDK....",
-        "KKK.KDDDDDDK.KKK....",
-        "....KDD..DDK........",
-        "....KEE..EEK........",
-        "...KeeK..KeeK.......",
-        "...KKKK..KKKK.......",
-        "....................",
-        "...................."
+        "....KKKKKKKK....",
+        "...KEEEEEEEEK...",
+        "..KEEeEEEEeEEK..",
+        "..KERKKEEKERKK..",
+        "..KEEWEEEEWEEK..",
+        "...KKKKKKKKKK...",
+        ".KKYYYYYYYYYYKK.",
+        "KEEYYYYYYYYYYEEK",
+        "KEEYYYYYYYYYYEEK",
+        "KKK.KBBBBBBK.KKK",
+        "....KBB..BBK....",
+        "....KEE..EEK....",
+        "...KeeK..KeeK...",
+        "...KKKK..KKKK...",
+        "................",
+        "................"
       ],
-      // Stage 3 (21~40문제): 지옥의 화염견 케르베로스
+      // Stage 3 (21~40문제): 스켈레톤 나이트 (중갑 기사)
       2: [
-        "..KKK......KKK......",
-        ".KOYOK....KOYOK.....",
-        "KOOYOOOKKKOOYOOOK...",
-        "KOOOOOYYYYYOOOOOOK..",
-        "KOOOYRKKKKKRYOOOOK..",
-        "KOOOOYYYYYYYOOOOOK..",
-        ".KOOOYWWWWWYOOOOK...",
-        "..KKKOOOOOOOKKK.....",
-        ".KOOOOYYYYYOOOOOK...",
-        "KOOOYOOOOOOOYOOOOK..",
-        "KOO.KOOOOOOOK.OOOK..",
-        "KK..KOO...OOK..KK...",
-        "...KYYK...KYYK......",
-        "...KKKK...KKKK......",
-        "....................",
-        "...................."
+        "....KKKKKKKK....",
+        "...KDDDDDDDDK...",
+        "..KDDKDDDDKDDK..",
+        "..KDRKDDDDKRDK..",
+        "...KDDDDDDDDK...",
+        "..KKDDDDDDDDKK..",
+        ".KdDDDDCCDDDDdK.",
+        "KdDDdDDDDDDdDDdK",
+        "KdD.dDDDDDDd.dDK",
+        "KK..dDDDDDDd..KK",
+        "....KddddddK....",
+        "....KDD..DDK....",
+        "...KddK..KddK...",
+        "...KKKK..KKKK...",
+        "................",
+        "................"
       ],
-      // Stage 4 (41~80문제): 마계 파리대왕 벨제붑
+      // Stage 4 (41~80문제): 데몬 가고일 (날개 악마)
       3: [
-        "KCCCCKK....KKCCCCK..",
-        "KCCWCCCKKKKCCCWCCK..",
-        ".KCCCCPPPPPPCCCCK...",
-        "..KKKPPKCCKPPKKK....",
-        "..KPPPKCCCCKPPPK....",
-        "...KPPPPPPPPPPK.....",
-        "..KppPPPPPPPPppK....",
-        ".KppPPPPGGPPPPppK...",
-        "Kpp.KPPPPPPPPK.ppK..",
-        "KK..KppPPPPppK..KK..",
-        "....Kpp....ppK......",
-        "...KGGK....KGGK.....",
-        "...KKKK....KKKK.....",
-        "....................",
-        "....................",
-        "...................."
+        ".KK..........KK.",
+        "KPPK.KKKKKK.KPPK",
+        "KppPKPPPPPPKPppK",
+        ".KppPPYKKYPPppK.",
+        "..KPPPPPPPPPPK..",
+        "..KPKWWKKWWKPK..",
+        "...KKKKKKKKKK...",
+        "..KPPPPCCPPPPK..",
+        ".KppPPPPPPPPppK.",
+        "Kpp.KppppppK.ppK",
+        "KK..KPP..PPK..KK",
+        "....Kpp..ppK....",
+        "...KPPK..KPPK...",
+        "...KKKK..KKKK...",
+        "................",
+        "................"
       ],
-      // Stage 5 (81~199문제): 대마왕 아스타로트
+      // Stage 5 (81~199문제): 그린 드래곤 (붉은 날개)
       4: [
-        ".KGGK..KKKK..KGGK...",
-        "..KGGKKPPPPKKGGK....",
-        "...KKPPPPPPPPKK.....",
-        "..KPPPYRKKRYPPPK....",
-        "..KPPPPPPPPPPPPK....",
-        ".KRRKKKKKKKKKKRRK...",
-        "KRRRPPPPGGPPPPRRRK..",
-        "KRRRPPPYKKYPPPRRRK..",
-        "KRR.PPPPPPPPPP.RRK..",
-        "KK..KppppppppK..KK..",
-        "....KPP....PPK......",
-        "...KppP....PppK.....",
-        "..KGGPK....KPGGK....",
-        ".KGGGGK....KGGGGK...",
-        ".KKKKKK....KKKKKK...",
-        "...................."
+        "....KKKK........",
+        "...KEEEEK..KKKK.",
+        "..KEKWWEEK.KRRRK",
+        ".KEEEEEEEK.KRRrK",
+        ".KEEEKKKK.KRRRrK",
+        "..KKK....KRRRRrK",
+        "....KEEEEKRRRRK.",
+        "...KEEEECEEEEK..",
+        "..KEEEEEEEEEEEK.",
+        ".KEEE.EEEEEE.EEK",
+        ".KKK..KEEEEK..KK",
+        "......KEE.EEK...",
+        ".....KeeK.KeeK..",
+        ".....KKKK.KKKK..",
+        "................",
+        "................"
       ],
-      // Final Stage (200문제 이상): 최종 진마왕 루시퍼
+      // Final Stage (200문제 이상): 메카 드래곤 (원더보이 최종보스)
       5: [
-        "KYYK..KKKKKK..KYYK..",
-        "KOYOKKRRRRRRKKOYOK..",
-        ".KYYKRRRRRRRRKYYK...",
-        "..KKRRWKKKKWRRKK....",
-        "..KRRRRRRRRRRRRK....",
-        ".KrrKKKKKKKKKKrrK...",
-        "KrrrRRRRYYRRRRrrrK..",
-        "KrrrRRRRYYRRRRrrrK..",
-        "Krr.RRRRRRRRRR.rrK..",
-        "KK..KrrrrrrrrK..KK..",
-        "....KRR....RRK......",
-        "...KrrR....RrrK.....",
-        "..KYYRK....KRYYK....",
-        ".KYYYYK....KYYYYK...",
-        ".KKKKKK....KKKKKK...",
-        "...................."
+        "....KKKK........",
+        "...KBBBBK..KKKK.",
+        "..KBKRWBK.KDDDDK",
+        ".KBBBBBBK.KDDdDK",
+        ".KBBBKKKK.KDDDdK",
+        "..KKK....KDDDDdK",
+        "....KBBBBKDDDDK.",
+        "...KBBBBRBBBBK..",
+        "..KBBBBBBBBBBBK.",
+        ".KBBB.BBBBBB.BBK",
+        ".KKK..KBBBBK..KK",
+        "......KBB.BBK...",
+        ".....KbbK.KbbK..",
+        ".....KKKK.KKKK..",
+        "................",
+        "................"
       ]
     };
 
     const STAGE_CONFIGS = [
       {
         idx: 0,
-        stageName: "STAGE 1 · 처형장의 숲 (1~10문제)",
+        stageName: "STAGE 1 · 몬스터랜드 입구 (1~10문제)",
         equipName: "장비: 맨몸 용자 (사각팬티)",
-        enemyName: "외눈박이 유령",
-        skyTop: "#0e1326",
-        skyBot: "#1f2d4d",
-        groundTop: "#495867",
-        groundBot: "#2b303a",
+        enemyName: "코브라 스네이크",
+        skyTop: "#13294b",
+        skyBot: "#2a6f97",
+        groundTop: "#52b788",
+        groundBot: "#2d6a4f",
         accent: "#5ce6ff",
         bossMode: false
       },
       {
         idx: 1,
-        stageName: "STAGE 2 · 풍차의 언덕 (11~20문제)",
-        equipName: "장비: 강철 갑옷 + 강철 창",
-        enemyName: "방패 거인",
-        skyTop: "#132a13",
-        skyBot: "#31572c",
-        groundTop: "#6a994e",
-        groundBot: "#386641",
-        accent: "#a7c957",
+        stageName: "STAGE 2 · 고블린 숲길 (11~20문제)",
+        equipName: "장비: 부츠 + 글라디우스 단검",
+        enemyName: "곤봉 고블린",
+        skyTop: "#1b4332",
+        skyBot: "#40916c",
+        groundTop: "#74c69d",
+        groundBot: "#4a3525",
+        accent: "#ffd166",
         bossMode: false
       },
       {
         idx: 2,
-        stageName: "STAGE 3 · 지옥의 불길 (21~40문제)",
-        equipName: "장비: 핑크 매직 아머 + 단검 마법",
-        enemyName: "화염견 케르베로스",
-        skyTop: "#2b090c",
-        skyBot: "#641220",
-        groundTop: "#a11d33",
-        groundBot: "#47121b",
-        accent: "#ff8fa3",
+        stageName: "STAGE 3 · 저주받은 성채 (21~40문제)",
+        equipName: "장비: 마젠타 튜닉 + 브로드소드 + 방패",
+        enemyName: "스켈레톤 나이트",
+        skyTop: "#1d1e2c",
+        skyBot: "#3f3d56",
+        groundTop: "#8d99ae",
+        groundBot: "#2b2d42",
+        accent: "#5ce6ff",
         bossMode: false
       },
       {
         idx: 3,
-        stageName: "STAGE 4 · 부패의 미궁 (41~80문제)",
-        equipName: "장비: 황금 매직 아머 + 붉은 망토",
-        enemyName: "파리대왕 벨제붑",
-        skyTop: "#1a1423",
-        skyBot: "#3d314a",
-        groundTop: "#684756",
-        groundBot: "#2f242c",
-        accent: "#ffd166",
+        stageName: "STAGE 4 · 마계의 관문 (41~80문제)",
+        equipName: "장비: 황금갑옷 + 그레이트소드 + 방패",
+        enemyName: "데몬 가고일",
+        skyTop: "#370617",
+        skyBot: "#6a040f",
+        groundTop: "#9d0208",
+        groundBot: "#370617",
+        accent: "#ff9e00",
         bossMode: true
       },
       {
         idx: 4,
-        stageName: "STAGE 5 · 마왕의 성채 (81~199문제)",
-        equipName: "장비: 황금 매직 아머 + 번개 마법 영창",
-        enemyName: "대마왕 아스타로트",
+        stageName: "STAGE 5 · 화염의 성전 (81~199문제)",
+        equipName: "장비: 황금 풀아머 + 엑스칼리버 + 방패",
+        enemyName: "그린 드래곤",
         skyTop: "#240046",
         skyBot: "#5a189a",
-        groundTop: "#9d4edd",
-        groundBot: "#3c096c",
+        groundTop: "#e85d04",
+        groundBot: "#6a040f",
         accent: "#ffd447",
         bossMode: true
       },
       {
         idx: 5,
-        stageName: "FINAL STAGE · 진마왕의 옥좌 (200문제 이상)",
-        equipName: "장비: 최강 듀얼 매직 아서 (왕관+불꽃·번개)",
-        enemyName: "최종 진마왕 루시퍼",
-        skyTop: "#160409",
-        skyBot: "#4a0817",
-        groundTop: "#e85d04",
-        groundBot: "#6a040f",
+        stageName: "FINAL STAGE · 마왕의 성 (200문제 이상)",
+        equipName: "장비: 전설 풀장비 (왕관+황금풀아머+레전드성검)",
+        enemyName: "메카 드래곤 (최종보스)",
+        skyTop: "#0b090a",
+        skyBot: "#3c096c",
+        groundTop: "#adb5bd",
+        groundBot: "#212529",
         accent: "#ffd447",
         bossMode: true
       }
@@ -1166,123 +1164,114 @@
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
       const W = canvas.width;  // 320
-      const H = canvas.height; // 56
-      const groundH = 10;
+      const H = canvas.height; // 32 (컴팩트 슬림 프로그레스 높이)
+      const groundH = 6;
       const groundY = H - groundH;
 
       ctx.clearRect(0, 0, W, H);
 
-      // 1. 밤하늘 / 마계 그라데이션 배경
+      // 1. 하늘 배경
       const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
       skyGrad.addColorStop(0, cfg.skyTop);
       skyGrad.addColorStop(1, cfg.skyBot);
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, W, groundY);
 
-      // 2. 도트 별 & 초마계촌 십자가/묘비 실루엣
+      // 2. 원경 도트 별 & 성벽 실루엣
       ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
-      const stars = [[18, 6], [56, 12], [104, 5], [156, 11], [206, 6], [254, 12], [298, 5]];
+      const stars = [[20, 4], [64, 8], [116, 4], [168, 7], [218, 4], [268, 8], [304, 4]];
       stars.forEach(([sx, sy], i) => {
         const blink = (stepIndex + i) % 2 === 0 ? 0 : 1;
-        ctx.fillRect(sx, sy + blink, 2, 2);
+        ctx.fillRect(sx, sy + blink, 1, 1);
       });
 
-      ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
-      for (let bx = 22; bx < W - 24; bx += 58) {
-        ctx.fillRect(bx + 4, groundY - 12, 2, 12);
-        ctx.fillRect(bx + 1, groundY - 9, 8, 2);
-        ctx.fillRect(bx + 24, groundY - 8, 8, 8);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+      for (let bx = 24; bx < W - 24; bx += 60) {
+        ctx.fillRect(bx, groundY - 7, 10, 7);
+        ctx.fillRect(bx + 1, groundY - 9, 2, 2);
+        ctx.fillRect(bx + 7, groundY - 9, 2, 2);
       }
 
-      // 3. 바닥 타일
+      // 3. 바닥 타일 (원더보이 체크무늬 벽돌)
       ctx.fillStyle = cfg.groundTop;
-      ctx.fillRect(0, groundY, W, 3);
+      ctx.fillRect(0, groundY, W, 2);
       ctx.fillStyle = cfg.groundBot;
-      ctx.fillRect(0, groundY + 3, W, groundH - 3);
+      ctx.fillRect(0, groundY + 2, W, groundH - 2);
 
-      ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
-      for (let gx = 0; gx < W; gx += 12) {
-        ctx.fillRect(gx, groundY + 3, 1, groundH - 3);
-        ctx.fillRect(gx + 6, groundY + 6, 6, 1);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+      for (let gx = 0; gx < W; gx += 10) {
+        ctx.fillRect(gx, groundY + 2, 1, groundH - 2);
+        ctx.fillRect(gx + 5, groundY + 4, 5, 1);
       }
 
-      // 4. 몬스터 / 보스 렌더링 (우측 고정, 격파 연출 시 점멸/폭발 후 소멸)
-      const bossScale = cfg.idx >= 3 ? 2 : 2;
-      const bossW = 20 * bossScale;
-      const bossH = 16 * bossScale;
-      const bossX = W - bossW - 8;
-      const floatY = cfg.idx === 0 ? -5 + (stepIndex % 2 === 0 ? -1 : 1) : (stepIndex % 2 === 0 ? 0 : 1);
-      const bossY = groundY - bossH + floatY;
+      // 4. 몬스터 / 보스 렌더링 (16x16 소형 픽셀, 우측 고정, 투명 배경)
+      const spriteScale = 1;
+      const spriteW = 16 * spriteScale;
+      const spriteH = 16 * spriteScale;
+      const bossX = W - spriteW - 8;
+      const bossBob = stepIndex % 2 === 0 ? 0 : 1;
+      const bossY = groundY - spriteH + 1 + bossBob;
 
       if (victoryPhase < 4) {
-        // 피격 점멸 (victoryPhase 1~3일 때 깜빡임)
         const showBoss = victoryPhase === 0 || (victoryPhase % 2 === 1);
         if (showBoss) {
           if (cfg.bossMode) {
-            ctx.fillStyle = "rgba(255, 212, 71, 0.16)";
-            ctx.fillRect(bossX - 2, bossY - 2, bossW + 4, bossH + 2);
+            ctx.fillStyle = "rgba(255, 212, 71, 0.18)";
+            ctx.fillRect(bossX - 1, bossY - 1, spriteW + 2, spriteH + 1);
           }
-          drawPixelGrid(ctx, BOSS_SPRITES[cfg.idx], bossX, bossY, bossScale, 0);
+          drawPixelGrid(ctx, BOSS_SPRITES[cfg.idx], bossX, bossY, spriteScale, 0);
         }
       }
 
-      // 5. 용자 렌더링 (진행률 ratio에 따라 좌측에서 몬스터 직전까지 전진)
-      const heroScale = 2;
-      const heroW = 20 * heroScale;
-      const heroH = 16 * heroScale;
+      // 5. 원더보이 용자 렌더링 (16x16 소형 픽셀, 진행률에 따라 전진)
       const startX = 8;
-      const maxHeroX = Math.max(startX + 10, bossX - heroW - 4);
+      const maxHeroX = Math.max(startX + 8, bossX - spriteW - 4);
       const clampedRatio = Math.max(0, Math.min(1, ratio));
       const heroX = Math.round(startX + (maxHeroX - startX) * clampedRatio);
-      // 승리 시 점프 세리머니!
-      const victoryJump = victoryPhase > 0 ? (victoryPhase % 2 === 1 ? -6 : 0) : (stepIndex % 2 === 0 ? -1 : 0);
-      const heroY = groundY - heroH;
+      const victoryJump = victoryPhase > 0 ? (victoryPhase % 2 === 1 ? -4 : 0) : (stepIndex % 2 === 0 ? -1 : 0);
+      const heroY = groundY - spriteH + 1;
 
-      // 발자국 게이지 라인
+      // 진행 발자국 게이지 라인
       ctx.fillStyle = cfg.accent;
-      for (let px = startX + 12; px < heroX + 8; px += 6) {
-        ctx.fillRect(px, groundY - 2, 3, 2);
+      for (let px = startX + 8; px < heroX + 4; px += 5) {
+        ctx.fillRect(px, groundY - 1, 3, 1);
       }
 
-      if (cfg.idx >= 2) {
-        ctx.fillStyle = cfg.idx >= 3 ? "rgba(255, 212, 71, 0.2)" : "rgba(255, 93, 143, 0.2)";
-        ctx.fillRect(heroX - 1, heroY - 1 + victoryJump, heroW + 2, heroH + 1);
+      if (cfg.idx >= 3) {
+        ctx.fillStyle = "rgba(255, 212, 71, 0.22)";
+        ctx.fillRect(heroX - 1, heroY - 1 + victoryJump, spriteW + 2, spriteH + 1);
       }
-      drawPixelGrid(ctx, HERO_SPRITES[cfg.idx], heroX, heroY, heroScale, victoryJump);
+      drawPixelGrid(ctx, HERO_SPRITES[cfg.idx], heroX, heroY, spriteScale, victoryJump);
 
-      // 6. 매직 발사 이펙트 (Stage 3 이상)
+      // 6. 검기/마법 이펙트 (Stage 3 이상)
       if (cfg.idx >= 2 && clampedRatio > 0 && victoryPhase < 4) {
-        const spellX = Math.min(bossX - 6, heroX + heroW - 2);
-        const spellY = heroY + 10 + (stepIndex % 2 === 0 ? -1 : 1);
-        ctx.fillStyle = cfg.idx >= 3 ? "#5ce6ff" : "#ff8fa3";
-        ctx.fillRect(spellX, spellY, 8, 3);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(spellX + 2, spellY + 1, 6, 1);
+        const spellX = Math.min(bossX - 5, heroX + spriteW);
+        const spellY = heroY + 6 + (stepIndex % 2 === 0 ? 0 : 1);
+        ctx.fillStyle = cfg.idx >= 4 ? "#ffd447" : "#5ce6ff";
+        ctx.fillRect(spellX, spellY, 5, 2);
       }
 
-      // 7. 마지막 문제 도달 / 몬스터 격파 폭발 & VICTORY 도트 연출
+      // 7. 마지막 문제 보스 격파 폭발 및 트로피 연출
       if (victoryPhase > 0) {
-        const cx = bossX + Math.floor(bossW / 2);
-        const cy = bossY + Math.floor(bossH / 2);
+        const cx = bossX + 8;
+        const cy = bossY + 8;
         if (victoryPhase <= 4) {
-          const radius = victoryPhase * 4;
+          const radius = victoryPhase * 3;
           const colors = ["#ffffff", "#ffd447", "#f77f00", "#e63946"];
           colors.forEach((col, idx) => {
             ctx.fillStyle = col;
-            const r = Math.max(2, radius - idx * 2);
-            ctx.fillRect(cx - r, cy - 2, r * 2, 4);
-            ctx.fillRect(cx - 2, cy - r, 4, r * 2);
-            ctx.fillRect(cx - r + 2, cy - r + 2, 4, 4);
-            ctx.fillRect(cx + r - 6, cy + r - 6, 4, 4);
+            const r = Math.max(1, radius - idx * 2);
+            ctx.fillRect(cx - r, cy - 1, r * 2, 2);
+            ctx.fillRect(cx - 1, cy - r, 2, r * 2);
           });
         } else {
-          // 보스 소멸 후 전리품 황금 트로피/하트 등장
+          // 보스 소멸 후 전리품 황금 트로피
           ctx.fillStyle = "#ffd447";
-          ctx.fillRect(cx - 5, groundY - 12, 10, 8);
-          ctx.fillRect(cx - 2, groundY - 4, 4, 3);
-          ctx.fillRect(cx - 6, groundY - 2, 12, 2);
+          ctx.fillRect(cx - 3, groundY - 8, 6, 5);
+          ctx.fillRect(cx - 1, groundY - 3, 2, 2);
+          ctx.fillRect(cx - 4, groundY - 1, 8, 1);
           ctx.fillStyle = "#ffffff";
-          ctx.fillRect(cx - 3, groundY - 10, 2, 4);
+          ctx.fillRect(cx - 2, groundY - 7, 1, 3);
         }
       }
     }
@@ -1353,7 +1342,6 @@
       document.getElementById("screen-menu").classList.add("hidden");
       document.getElementById("screen-clear").classList.remove("hidden");
 
-      // 보스 폭발 및 용자 점프 승리 애니메이션 루프 시작
       stopClearAnimation();
       clearAnimFrame = 1;
       updateQuestStageUI(clearAnimFrame);
@@ -1399,7 +1387,6 @@
           osc.start(now);
           osc.stop(now + 0.3);
         } else if (type === "victory") {
-          // 스테이지 클리어 팡파레
           const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
           const times = [0, 0.09, 0.18, 0.27, 0.40, 0.50];
           notes.forEach((freq, i) => {
@@ -1715,7 +1702,6 @@
       }
       saveProgress();
 
-      // 마지막 문제인 경우 즉시 보스 피격 연출 시작
       const isLast = currentIndex === activeQueue.length - 1;
       updateQuestStageUI(isLast ? 1 : 0);
 
@@ -1797,12 +1783,10 @@
         currentIndex++;
         renderQuestion();
       } else {
-        // 마지막 문제 완료 시 바로 메뉴로 가지 않고 스테이지 클리어(몬스터 격파) 화면 전환!
         triggerStageClearSequence();
       }
     });
 
-    // 클리어 화면 버튼들
     document.getElementById("btn-retry-same").addEventListener("click", () => {
       startQuiz();
     });
@@ -1812,7 +1796,6 @@
       openMenuScreen(false);
     });
 
-    // 상단 MENU / CLOSE 토글 버튼
     document.getElementById("btn-home").addEventListener("click", () => {
       playTone("cursor");
       const isQuizVisible = !document.getElementById("screen-quiz").classList.contains("hidden");
