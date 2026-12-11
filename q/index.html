@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>공인중개사 기출 퀘스트 SFC</title>
+  <title>Quiz Quest</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css" />
   <style>
     :root {
@@ -559,7 +559,7 @@
   <div class="app-shell">
     <!-- 상단 헤더 -->
     <header class="sfc-box hud-header">
-      <div class="game-title">REALTOR QUEST 16-BIT</div>
+      <div class="game-title">Quiz Quest -REALTOR</div>
       <div class="hud-actions">
         <button id="btn-sfx" class="pixel-btn active" type="button">SFX:ON</button>
         <button id="btn-home" class="pixel-btn" type="button">MENU</button>
@@ -570,7 +570,7 @@
     <!-- 상태 스테이터스 -->
     <section class="sfc-box status-strip" aria-label="학습 통계">
       <div class="stat-cell">
-        <span class="stat-label">DB 수록</span>
+        <span class="stat-label">기출 문항수</span>
         <span class="stat-val" id="stat-total">0</span>
       </div>
       <div class="stat-cell">
@@ -644,14 +644,14 @@
         </div>
 
         <div class="filter-group full">
-          <span class="filter-label">[4] 출제 문제 수 선택 (스테이지 난이도 연동)</span>
+          <span class="filter-label">[4] 출제 문제 수 선택</span>
           <div class="chip-row" id="filter-count">
-            <button type="button" class="chip-btn" data-val="10">10문제 (ST.1)</button>
-            <button type="button" class="chip-btn" data-val="20">20문제 (ST.2)</button>
-            <button type="button" class="chip-btn" data-val="40">40문제 (ST.3)</button>
-            <button type="button" class="chip-btn" data-val="80">80문제 (ST.4)</button>
-            <button type="button" class="chip-btn" data-val="150">150문제 (ST.5)</button>
-            <button type="button" class="chip-btn" data-val="200">200문제 (FINAL)</button>
+            <button type="button" class="chip-btn" data-val="10">10문제 (STAGE.1)</button>
+            <button type="button" class="chip-btn" data-val="20">20문제 (STAGE.2)</button>
+            <button type="button" class="chip-btn" data-val="40">40문제 (STAGE.3)</button>
+            <button type="button" class="chip-btn" data-val="80">80문제 (STAGE.4)</button>
+            <button type="button" class="chip-btn" data-val="150">150문제 (STAGE.5)</button>
+            <button type="button" class="chip-btn" data-val="200">200문제 (FINAL STAGE)</button>
             <button type="button" class="chip-btn selected" data-val="ALL">전체</button>
             <input type="number" id="custom-count-input" class="custom-count-input" min="1" max="1600" placeholder="직접입력" aria-label="출제 문제 수 직접 입력" />
           </div>
@@ -668,7 +668,7 @@
             ✕ 메뉴 닫기
           </button>
           <button id="btn-start" class="pixel-btn primary" type="button" style="flex: 2;">
-            QUEST START (새 출제)
+            ▶ QUEST START !!!!!
           </button>
         </div>
       </div>
