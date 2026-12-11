@@ -771,6 +771,7 @@
 
     const STORAGE_KEY_PROGRESS = "realtor_sfc_progress_v1";
     const STORAGE_KEY_CUSTOM_DB = "realtor_sfc_custom_db_v1";
+    const STORAGE_KEY_SESSION = "realtor_sfc_active_session_v1";
 
     let quizBank = [];
     let progress = loadProgress();
@@ -784,6 +785,7 @@
 
     let activeQueue = [];
     let sessionResults = {};
+    let sessionChoices = {}; // 세션 내 문제별 사용자가 선택한 번호(1~5) 기록
     let currentIndex = 0;
     let answeredCurrent = false;
     let streak = 0;
@@ -1235,9 +1237,10 @@
       clearAnimFrame = 0;
     }
 
-    function triggerStageClearSequence() {
+    function triggerStageClearSequence(isRestoring = false) {
       isStageCleared = true;
-      playTone("victory");
+      if (!isRestoring) playTone("victory");
+      saveActiveSession();
 
       const total = activeQueue.length;
       const cfg = getStageConfig(total);
@@ -1328,6 +1331,108 @@
       updateStats();
     }
 
+    function saveActiveSession() {
+      try {
+        if (!activeQueue || activeQueue.length === 0) {
+          localStorage.removeItem(STORAGE_KEY_SESSION);
+          return;
+        }
+        const payload = {
+          queueIds: activeQueue.map(q => q.id),
+          currentIndex,
+          answeredCurrent,
+          sessionResults,
+          sessionChoices,
+          streak,
+          isMenuOpenDuringQuiz,
+          isStageCleared,
+          selectedRound,
+          selectedSubject,
+          selectedMode,
+          selectedLimit,
+          savedAt: Date.now()
+        };
+        localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function clearActiveSession() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_SESSION);
+      } catch (e) {}
+    }
+
+    function restoreActiveSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SESSION);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (!saved || !Array.isArray(saved.queueIds) || saved.queueIds.length === 0) return false;
+
+        const dbMap = new Map();
+        quizBank.forEach(q => dbMap.set(q.id, q));
+        const restoredQueue = saved.queueIds.map(id => dbMap.get(id)).filter(Boolean);
+        if (restoredQueue.length === 0) {
+          clearActiveSession();
+          return false;
+        }
+
+        activeQueue = restoredQueue;
+        currentIndex = Math.min(Math.max(0, saved.currentIndex || 0), activeQueue.length - 1);
+        sessionResults = saved.sessionResults || {};
+        sessionChoices = saved.sessionChoices || {};
+        streak = saved.streak || 0;
+        isStageCleared = Boolean(saved.isStageCleared);
+        isMenuOpenDuringQuiz = Boolean(saved.isMenuOpenDuringQuiz);
+
+        if (saved.selectedRound) selectedRound = saved.selectedRound;
+        if (saved.selectedSubject) selectedSubject = saved.selectedSubject;
+        if (saved.selectedMode) selectedMode = saved.selectedMode;
+        if (saved.selectedLimit) selectedLimit = saved.selectedLimit;
+
+        syncFilterChipsUI();
+        updateStats();
+        updateMatchedCount();
+
+        if (isStageCleared) {
+          triggerStageClearSequence(true);
+        } else if (isMenuOpenDuringQuiz) {
+          openMenuScreen(true);
+        } else {
+          showQuizScreen();
+          renderQuestion(true);
+        }
+        return true;
+      } catch (e) {
+        clearActiveSession();
+        return false;
+      }
+    }
+
+    function syncFilterChipsUI() {
+      document.querySelectorAll("#filter-round .chip-btn").forEach(b => {
+        b.classList.toggle("selected", String(b.dataset.val) === String(selectedRound));
+      });
+      document.querySelectorAll("#filter-subject .chip-btn").forEach(b => {
+        b.classList.toggle("selected", b.dataset.val === selectedSubject);
+      });
+      document.querySelectorAll("#filter-mode .chip-btn").forEach(b => {
+        b.classList.toggle("selected", b.dataset.val === selectedMode);
+      });
+      const customInput = document.getElementById("custom-count-input");
+      let matchedPreset = false;
+      document.querySelectorAll("#filter-count .chip-btn").forEach(b => {
+        const isMatch = String(b.dataset.val) === String(selectedLimit);
+        b.classList.toggle("selected", isMatch);
+        if (isMatch) matchedPreset = true;
+      });
+      if (!matchedPreset && selectedLimit !== "ALL") {
+        customInput.value = selectedLimit;
+      } else {
+        customInput.value = "";
+      }
+    }
+
     function mergeQuestions(baseList, extraList) {
       const map = new Map();
       baseList.forEach(item => map.set(item.id, item));
@@ -1363,6 +1468,7 @@
       buildRoundChips();
       updateStats();
       updateMatchedCount();
+      restoreActiveSession();
     }
 
     function buildRoundChips() {
@@ -1452,6 +1558,7 @@
       homeBtn.textContent = "MENU";
       homeBtn.classList.remove("close-menu");
       updateQuestStageUI();
+      saveActiveSession();
     }
 
     function openMenuScreen(fromQuiz) {
@@ -1474,10 +1581,14 @@
         homeBtn.classList.add("close-menu");
         document.getElementById("load-status").classList.add("hidden");
         document.getElementById("quest-stage-panel").classList.remove("hidden");
+        saveActiveSession();
       } else {
         isMenuOpenDuringQuiz = false;
         isStageCleared = false;
         activeQueue = [];
+        sessionResults = {};
+        sessionChoices = {};
+        clearActiveSession();
         resumeBar.classList.add("hidden");
         cancelBtn.classList.add("hidden");
         homeBtn.textContent = "MENU";
@@ -1493,6 +1604,7 @@
       stopClearAnimation();
       isStageCleared = false;
       sessionResults = {};
+      sessionChoices = {};
 
       let basePool = getFilteredQuestions();
       if (basePool.length === 0) {
@@ -1535,9 +1647,45 @@
       renderQuestion();
     }
 
+    function applyAnsweredVisuals(q, choiceNum) {
+      const correctAnswers = Array.isArray(q.answer) ? q.answer : [q.answer];
+      const isCorrect = correctAnswers.includes(choiceNum);
+
+      const allBtns = document.querySelectorAll("#q-options .option-item");
+      allBtns.forEach((btn, idx) => {
+        const num = idx + 1;
+        btn.disabled = true;
+        if (correctAnswers.includes(num)) {
+          btn.classList.add("correct");
+        }
+        if (num === choiceNum) {
+          btn.classList.add("picked");
+          if (!isCorrect) {
+            btn.classList.add("wrong");
+          }
+        }
+      });
+
+      const numLabels = ["①", "②", "③", "④", "⑤"];
+      const ansText = correctAnswers.map(n => numLabels[n - 1]).join(", ");
+      const fbResult = document.getElementById("fb-result");
+      const fbNote = document.getElementById("fb-note");
+
+      if (isCorrect) {
+        fbResult.textContent = `▶ 정답입니다! (정답: ${ansText})`;
+        fbResult.className = "fb-result ok";
+      } else {
+        fbResult.textContent = `▶ 오답입니다! (정답: ${ansText})`;
+        fbResult.className = "fb-result ng";
+      }
+      fbNote.textContent = q.note || "";
+      document.getElementById("feedback-panel").classList.add("show");
+    }
+
     function renderQuestion() {
       const q = activeQueue[currentIndex];
-      answeredCurrent = false;
+      const previousChoice = sessionChoices[q.id];
+      answeredCurrent = typeof previousChoice === "number";
 
       document.getElementById("q-badge").textContent =
         `제${q.round}회 (${q.year}) · ${q.session} · ${q.subject} ${q.num}번`;
@@ -1575,7 +1723,13 @@
       document.getElementById("btn-next").textContent =
         currentIndex === activeQueue.length - 1 ? "보스 격파 (결과 보기) ▶" : "다음 문제 ▶";
 
-      updateQuestStageUI();
+      if (answeredCurrent) {
+        applyAnsweredVisuals(q, previousChoice);
+      }
+
+      const isLastAnswered = answeredCurrent && currentIndex === activeQueue.length - 1;
+      updateQuestStageUI(isLastAnswered ? 1 : 0);
+      saveActiveSession();
     }
 
     function handleSelectOption(choiceNum, clickedBtn) {
@@ -1586,20 +1740,9 @@
       const correctAnswers = Array.isArray(q.answer) ? q.answer : [q.answer];
       const isCorrect = correctAnswers.includes(choiceNum);
       sessionResults[q.id] = isCorrect;
+      sessionChoices[q.id] = choiceNum;
 
-      const allBtns = document.querySelectorAll("#q-options .option-item");
-      allBtns.forEach((btn, idx) => {
-        const num = idx + 1;
-        btn.disabled = true;
-        if (correctAnswers.includes(num)) {
-          btn.classList.add("correct");
-        }
-      });
-
-      clickedBtn.classList.add("picked");
-      if (!isCorrect) {
-        clickedBtn.classList.add("wrong");
-      }
+      applyAnsweredVisuals(q, choiceNum);
 
       const prev = progress[q.id] || { attempts: 0, wrongCount: 0, lastCorrect: false };
       progress[q.id] = {
@@ -1616,24 +1759,10 @@
         playTone("ng");
       }
       saveProgress();
+      saveActiveSession();
 
       const isLast = currentIndex === activeQueue.length - 1;
       updateQuestStageUI(isLast ? 1 : 0);
-
-      const numLabels = ["①", "②", "③", "④", "⑤"];
-      const ansText = correctAnswers.map(n => numLabels[n - 1]).join(", ");
-      const fbResult = document.getElementById("fb-result");
-      const fbNote = document.getElementById("fb-note");
-
-      if (isCorrect) {
-        fbResult.textContent = `▶ 정답입니다! (정답: ${ansText})`;
-        fbResult.className = "fb-result ok";
-      } else {
-        fbResult.textContent = `▶ 오답입니다! (정답: ${ansText})`;
-        fbResult.className = "fb-result ng";
-      }
-      fbNote.textContent = q.note || "";
-      document.getElementById("feedback-panel").classList.add("show");
     }
 
     // 이벤트 바인딩
@@ -1815,6 +1944,14 @@
         saveProgress();
         updateMatchedCount();
         alert("학습 기록이 초기화되었습니다.");
+      }
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (activeQueue && activeQueue.length > 0 && !isStageCleared) {
+        saveActiveSession();
+        e.preventDefault();
+        e.returnValue = "";
       }
     });
 
