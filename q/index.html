@@ -804,24 +804,26 @@
       'Y': '#ffd447', // 금발 머리 / 황금 갑옷 / 황금 머리띠 / 황금 부츠 / 별 로고
       'y': '#d4941e', // 황금 음영
       'W': '#ffffff', // 흰 머리띠 / 사각팬티 / 눈 흰자 / 칼날
-      'M': '#ff3898', // 마젠타 튜닉 / 마젠타 머리띠 / 마젠타 부츠
+      'M': '#ff3898', // 마젠타 튜닉 / 비스트 몸통
       'm': '#b81868', // 마젠타 음영
-      'N': '#264e86', // 남색 머리띠 / 남색 갑옷 / 남색 부츠 / 손잡이
+      'N': '#264e86', // 남색 머리띠 / 남색 갑옷 / 피그·데몬 갑옷
       'n': '#142a4e', // 남색 음영
-      'L': '#e2e8f0', // 실버 머리띠 / 실버 갑옷 / 실버 부츠
-      'l': '#94a3b8', // 실버 음영
-      'B': '#40a0e8', // 파랑 포인트 / 메카드래곤
+      'L': '#e2e8f0', // 실버 머리띠 / 실버 갑옷 / 검날 / 메카드래곤
+      'l': '#94a3b8', // 실버 음영 / 스틸 아머 나이트
+      'B': '#40a0e8', // 파랑 포인트 / 청색 사신 고스트
       'b': '#2068b0', // 어두운 파랑 음영
-      'R': '#e63946', // 빨간 뱀 / 드래곤 날개 / 불꽃
+      'R': '#e63946', // 빨간 뱀 / 드래곤 날개 / 붉은 비스트 / 데몬 망토
       'r': '#9e1b24', // 어두운 빨강
-      'E': '#38b000', // 그린 드래곤 / 고블린
+      'E': '#38b000', // 그린 드래곤
       'e': '#007200', // 어두운 녹색
-      'P': '#9d4edd', // 데몬 / 가고일 보라색
-      'p': '#5a189a', // 어두운 보라색
-      'D': '#adb5bd', // 회색 뼈/방패
+      'P': '#ff75b5', // 핑크 아머 나이트
+      'p': '#b5447a', // 어두운 핑크 아머 음영
+      'G': '#c9d665', // 연두빛 사신 고스트 (2행 1열)
+      'g': '#8fa13b', // 연두빛 고스트 음영
+      'D': '#adb5bd', // 회색 뼈/해골/검
       'd': '#495057', // 어두운 회색
       'O': '#f77f00', // 불꽃 오렌지
-      'C': '#78ecff'  // 성검 시안 하이라이트
+      'C': '#5ce6ff'  // 코어 보석 / 성검 시안 하이라이트
     };
 
     // 최종 확정 원더보이(북 리 템진) 모티브 24x18 도트 스프라이트 (hero_design_draft_v4)
@@ -954,130 +956,27 @@
       ]
     };
 
-    // 원더보이 인 몬스터랜드 몬스터/보스 모티브 16x16 소형 도트 스프라이트 (6단계 진화)
-    const BOSS_SPRITES = {
-      // Stage 1 (1~10문제): 코브라 스네이크 (원더보이 1스테이지)
-      0: [
-        ".....KKKKK......",
-        "....KRRRRRK.....",
-        "...KRWKRWKRK....",
-        "...KRRRRRRRK....",
-        "....KRRRRRK.....",
-        ".....KRRRK......",
-        "....KRRRRRK.....",
-        "...KRRrRRrRK....",
-        "...KRRRRRRRK....",
-        "....KRRRRRK.....",
-        ".....KRRRRKK....",
-        "....KRRRRRRRK...",
-        "...KRRrRRrRRRK..",
-        "...KKKKKKKKKK...",
-        "................",
-        "................"
-      ],
-      // Stage 2 (11~20문제): 곤봉 고블린
-      1: [
-        "....KKKKKKKK....",
-        "...KEEEEEEEEK...",
-        "..KEEeEEEEeEEK..",
-        "..KERKKEEKERKK..",
-        "..KEEWEEEEWEEK..",
-        "...KKKKKKKKKK...",
-        ".KKYYYYYYYYYYKK.",
-        "KEEYYYYYYYYYYEEK",
-        "KEEYYYYYYYYYYEEK",
-        "KKK.KBBBBBBK.KKK",
-        "....KBB..BBK....",
-        "....KEE..EEK....",
-        "...KeeK..KeeK...",
-        "...KKKK..KKKK...",
-        "................",
-        "................"
-      ],
-      // Stage 3 (21~40문제): 스켈레톤 나이트 (중갑 기사)
-      2: [
-        "....KKKKKKKK....",
-        "...KDDDDDDDDK...",
-        "..KDDKDDDDKDDK..",
-        "..KDRKDDDDKRDK..",
-        "...KDDDDDDDDK...",
-        "..KKDDDDDDDDKK..",
-        ".KdDDDDCCDDDDdK.",
-        "KdDDdDDDDDDdDDdK",
-        "KdD.dDDDDDDd.dDK",
-        "KK..dDDDDDDd..KK",
-        "....KddddddK....",
-        "....KDD..DDK....",
-        "...KddK..KddK...",
-        "...KKKK..KKKK...",
-        "................",
-        "................"
-      ],
-      // Stage 4 (41~80문제): 데몬 가고일 (날개 악마)
-      3: [
-        ".KK..........KK.",
-        "KPPK.KKKKKK.KPPK",
-        "KppPKPPPPPPKPppK",
-        ".KppPPYKKYPPppK.",
-        "..KPPPPPPPPPPK..",
-        "..KPKWWKKWWKPK..",
-        "...KKKKKKKKKK...",
-        "..KPPPPCCPPPPK..",
-        ".KppPPPPPPPPppK.",
-        "Kpp.KppppppK.ppK",
-        "KK..KPP..PPK..KK",
-        "....Kpp..ppK....",
-        "...KPPK..KPPK...",
-        "...KKKK..KKKK...",
-        "................",
-        "................"
-      ],
-      // Stage 5 (81~199문제): 그린 드래곤 (붉은 날개)
-      4: [
-        "....KKKK........",
-        "...KEEEEK..KKKK.",
-        "..KEKWWEEK.KRRRK",
-        ".KEEEEEEEK.KRRrK",
-        ".KEEEKKKK.KRRRrK",
-        "..KKK....KRRRRrK",
-        "....KEEEEKRRRRK.",
-        "...KEEEECEEEEK..",
-        "..KEEEEEEEEEEEK.",
-        ".KEEE.EEEEEE.EEK",
-        ".KKK..KEEEEK..KK",
-        "......KEE.EEK...",
-        ".....KeeK.KeeK..",
-        ".....KKKK.KKKK..",
-        "................",
-        "................"
-      ],
-      // Final Stage (200문제 이상): 메카 드래곤 (원더보이 최종보스)
-      5: [
-        "....KKKK........",
-        "...KBBBBK..KKKK.",
-        "..KBKRWBK.KDDDDK",
-        ".KBBBBBBK.KDDdDK",
-        ".KBBBKKKK.KDDDdK",
-        "..KKK....KDDDDdK",
-        "....KBBBBKDDDDK.",
-        "...KBBBBRBBBBK..",
-        "..KBBBBBBBBBBBK.",
-        ".KBBB.BBBBBB.BBK",
-        ".KKK..KBBBBK..KK",
-        "......KBB.BBK...",
-        ".....KbbK.KbbK..",
-        ".....KKKK.KKKK..",
-        "................",
-        "................"
-      ]
-    };
+    // 원더보이 인 몬스터랜드 몬스터 시트 축소 간소화 투명 PNG 스프라이트 (용자를 마주보는 왼쪽 방향)
+    // 각 스테이지별 [0]: 전반부(0~50%), [1]: 후반부(51% 이상 진행 시 변신)
+    const BOSS_SPRITES_RAW = {"0": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAUCAYAAABvVQZ0AAAB4ElEQVR42pWUPW7bQBBG38oB0gVyKndjGAt3dGcgjZNiWbKxylSBVbKhTuDkBGLj0kJOIAIBmwDehm06qwtYeE8QxAfQppC4oiTqJ9MQmMW+/Wa+4SgOh+/IKY5NNpCX5ztEorWkczPq2hEP7Nb93i5SA7K2xNoy5Bv409Rsqe7tq2/wJYd3Ce6PMLpfAbUWtJYtYAPz3nvG43Fz4Ef3ljTNAChLSxStgHXtsNYSD6xql9rb1fA0zXh4yENyOJyEnjlXMxy5rYu9pSyV57mvqoosM+GwUZamGY+PdwdtPwF8v9//unjVcXNzxsXFey7PfsPby6AG4HPSB2A+P+HThzk/fv791mlAVVUURYFIRBTJ2otlaTkmAqwoCgAVxyPk1GFMQlmWmGuYfs+QUxea71zdOdBv9r2UfFyVaEyyMbx1pzKVZVmw92lqMCYJrtlf69O/L1RrzpRSyr88L1yz1iKiF0PrZphrQpltdcsRUe2eKaWUbw+giEZrwc3yxW/VUhjfpsxcstuABnR+NVHnV5OQNMbAawmvlnziiG9TAEaZ7IV1bpO6dmgtiGgiqRnnizKb77It/uAKWv7IoT8ies1FEd3unVKHFuMmcBMCBBPUMZu2DeyAhAoV/xd+35b+B4IU2Z1nVqDaAAAAAElFTkSuQmCC", "w": 19, "h": 20}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAUCAYAAACAl21KAAABmUlEQVR42o2UMXKrMBCGP3lc+wpKQYsvgUua0GfmDZRpzElQk9LMO8FzQ2md4HWmpbDadDnBpnCkSAHb0QwzwO7+/P/+yyoeH4nu1a0ktVQkIsoYI/s6DTo3AvC07We18YOIiALwINUfE4L//u6XwALGOgYxxgjAZjNi/+eUZcE4OpybZlIu59oDCqDUFwpVVcnxeAyJp1MXGHgwz8ragV1lE0UrQIwxAeRyrjkcaoZhYLdrAchz/dCRFUDbtgl60/SUZZkkap0lPfrpaNrsjw7nRqb3PCmIpTk3onWeOPm07dXqFtWm6Wma/qEkD7peCr69GU6nK7thsAC8vmQ/ZWHtQFGUADIbyMu5Zpq+Lfe9yTKdsHBuDHlN69Qio7ho6XhmXyMQpEk8ZHEj4x54AGstRVFgrU0MU96tONkXq82VWWccuR4C26V/bXWPuvCsANq9Jsuu1zS52wMZu+ETnRtRHOMVEoPM1skaUNZa0Xr+pc5c3z0XiUN395EcOp38Dt65b4YBRD1abEHGodNhfn4Dcjfw2xXrzyd/aOY5Pw/HNQAAAABJRU5ErkJggg==", "w": 18, "h": 20}], "1": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAWCAYAAAAinad/AAAB40lEQVR42q2VO5KjMBCGP7kmXh9BE5DiSzDhJlB7AnwB+yTMBfARRLIhPsFUTQApgXSEmQv0BnoYbFhvsKpSUTRdrf4fLeDvS8K+j62u3XaVQYQBi0lFLSbGVgu+bBVTHBAGNBk9DRkaTcaV6yaMlzUI/tghBWMhxwTAG2dkBleBeoApG4RosmekyaKYgCh/CiOkLgDe8wOOCU1GhoaQE7c8U9CUyFd7ezY5IgxiMdJSywCLDcjuvkhPQ0sNwI9aVKb9cwk754Oaj5B3CNTFJBGGBG3CUVDw3fo0N0L+7gW5ck1QJ1wSBFA7gK/Wc/RZVun08XRgf4T9EfJGVLREVFaTUVAAJCSEYjKcPDehS2mpE2fxvadZfJvnJDX3xzU75OxrQ2UMnZnQ5JuKVV3y26OaFoOWUvmETgCsIhl3wkWeZr59nE0JswhqFEUnQqlMdzNuJH3Gk1oddIthwqUOrPJFy8rPZFTbMaLJl8TfzWYycnS7Y2Ku4hOjKwXIcLr5KHLiGCn4uYAWO5r7zDHynV84j6Eznd86mq9XqsiJWAxvnLGYxQ3yq71w/Q2MgTtTep/NZ+9ufiVciMmHPY1YjPQ0KTcpEYIJzpGLikkWwyuVmgklsbtZ90/v/NTtP/4f/t/6A0eiItJdQUMZAAAAAElFTkSuQmCC", "w": 19, "h": 22}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAWCAYAAADNX8xBAAABcklEQVR42qWUsXGDQBBF33kU43EFl5BC5gouJUElQANyJbgBVAIkCkULDiAl4CrwyA2sAx03EpIA2TvDALfH5+/+fwvrQyb3q3hZC3KkYKCSIwV/BhqoANCED/dsVoDIHMASkO/DCPIATAA1y0gA60oCsPRXaY/wZLMBaDhMZVNLQErdKceQ3CIsAInQUqcx3S7G0vOVbqfAaglISjL/EhWitKTKODIhmj0ZJZnMqjZQ0WN9c3/2SgCCvMXS02MxJPTYWdW8Z3osJoHX/Jw4lTE6b9GEUwXnVXsvP7xCrVvrdvE9T8nYMDmV5z8fKTCYK9+MHzU0hGjP1tIB8Jbu2dYXjITWNfKThsZ7BolUXfUeoOGApUMTYUgI6sI3W33nlQT+SESOlaGhAVVL4BiMPrJ0hGg04dj0M6NRpZHyWJbB+LULpdBENwb2TyWZOG/4a6ASN4Nucm5GyaNBd+fwtqs2b5ZGqytT8Y+QtWyeGfiL8QuYOKmaFLUzNgAAAABJRU5ErkJggg==", "w": 18, "h": 22}], "2": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA0AAAAXCAYAAADQpsWBAAABuUlEQVR42o2TLZLjMBCFP00FT9WeQANMNWAPMMSBJskRYhgiwz2FRBbaZKsWxkQwIjnCiJroJL0gscbezcxGRH/99F73a8GDQ0TK+ulRzHJ++iRAvnrhH5D07/TmQG8O8ihIcprQlSGlzGeMT+tcRWlTUWmNMZreHP7PFPdeYogAHKyd2b4G1U1NnhIxBmbwHYmyufeSrgxhDFh7RDc/CCEA4M5nQghsAE6nk3y/wOA9AHlKAEw5k7cBA2CSdO12Lc9zIaWMrgx13WDtsTC73pHTxHnnAFSR590buDfcUF3Z0kQYw91CbD6y3SnFKOO3icv+J8Zoml1D3dTEEPndPDP4bi1PMQrA86+M6x26MgB0bUelNUPbXsOWTLa7gE9U9khOE3lKxacXv1dLeQoQ6d+Ba/WWhrreXYPa18Iyy1NAMdMYjZOzsvZIDJGu7eaqyRJUNillUsp0aitTzlRa43pHGAM3NbLKaTk8UfkxSm8O6Gxodk0xvsgbvKduaozReErPqTYNK69uXS/q9vFkLkSbhlXSy/uu7Yq55cAYfbcDVPuKpf7Yn3dO5iZNKeOJ6m/QHBPGgCfyB/yl2c+o+X6wAAAAAElFTkSuQmCC", "w": 13, "h": 23}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAXCAYAAAA7kX6CAAABpUlEQVR42qWUra7bQBCFv7kK7issMd2APkCJA01cWOjAks2TOKTQIeU2MYxJpdICmwbcfYIr9QVOQWLnz4kidaQFHu3ZOXNmjuFx6HRm4+0JkMoXVL7QsztIoq5rhRAkCVW9VPXa5+Vs5bGimqZR/pGQRYeZydZLNusNAPu8fI2qJFPVs6V7yHBxm0icg92gOBzY5yXxMDAMcRTLZivG4cB2+4Pddnv8PoGyPKPyBZe93lHN8oxhiPz5Ai7xlFVJ27S4xBNIp3t2qWr3davEOVyZm9GobuDTzwhAmqV0bceq2QDYVNHM1DYtzicYzZX88TBM4BPl8zjGxLGR3OoGPv86g229BI70Ab0BUtWPCQA2tlL+keB8AsDf8hvlfs9q2D0exzj0ru0mmpvVBkk2xKjY/Z56tFtwCN8nUBECkgzAO8f6VHVx+TqA945DjOd+Cm+jeHMukKpeJycokOo91Mdll3gP9f2ijy4IpLq00AgKpAqkemZYXe+5OCl+aa8rVW3mMTMz/idU+WLWzIvnqJ5b1V/654xWG3f1ZaCtlxxivLMUwD/Y7PRnocfgVAAAAABJRU5ErkJggg==", "w": 14, "h": 23}], "3": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAABbUlEQVR42o2UvXnCQAyG3+NJny4tE0BHS8ME9gjJAudJ7AVYQW5SkoYRzASMQBb4Utz5/HsQNcZCOuneTzLkTSCFZ97ck2RQC+4eXdVq7GZIGFXq/JDc3eH8zayTIT72KYG63vmZWlcKOZ/6A1JsB0JzB4BMgMzCk84L6nRAN8p5c4HDvD3MjOv1CjK4XSf33o8YblYRfhXT3/vtGoc18kgSyCQJ772QifNpeJ+wWcqobtkma74+d/UKu1ny7v/zM8gkCTObS7yYTLd6gOQAfn6dPt6X5HlePlS+PNDlEaHGyhEiL5UwC+S990kBMlfYzKo7IAzQIaI7TBF678ke4JyTmS2R36rEJbeN0epQHWB3HOl6xN0qcT7RNNtXH5BaUKdFCuBqee+jr1aW/rDZ86Dep6dfqfEKr/6f1jvP4LkVReGyEHOUx1ZVVa+SJmMpibZtk7Msy+yI91KXZRmUj6RTVNM02Xmfj3LTNO4PzIAVmMmMuZsAAAAASUVORK5CYII=", "w": 16, "h": 24}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABEAAAAYCAYAAAAcYhYyAAABf0lEQVR42p2UMXbCMBBEv3jcgxOYLq2btGngCM4FpJNYTUpyBLlJSeUjQJuGI5ALTApJYBlMTPY9PVsrabyzmjHMC4EUn7exmHFeNPlsy39AxMHBroODG1Q1M0IIYveaKUiZUszNqiRufN8nQjIGYjXvbzebzRSAgCPwHQIAfd/jG2C9ApxJW8zMxiaAnzYC7L4AZK39+0oOaQAKIYhGglYhhDhPa1N0AEgArMsc4xxgJulUt6BzJHXppzIdJSr5/TBYH82vICOu2p/jyEDWWo18kIEG8qa9DGutJLE/o2GVGWjQ+GFjJfCpASeoavj8wB4rfHVEzd4YY3RPY4syl+6+quHYX9X5UrZ5rJFl6ZeOvj+BOwHgtcIboDnhnJs0XnHFm83GAPgGvPexGoC1v3goJBtMGU7W2uIGYr5NCm3TWnvXxcpfqOv6jkEd222kF9edmayCsXAKHRZCvInlI//k6Lru4d9swRMxZf+nQOq6ZtR4mEMl92VYhfe+OPcLzMPy5iOtHF0AAAAASUVORK5CYII=", "w": 17, "h": 24}], "4": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAYCAYAAAAlBadpAAABtklEQVR42p2UPY7bMBCFvwm23yNIhVu52DaAG59AOoJTpvIFAuQEzAWsI1AXiBsD224htSqoEwQ5wUtBWn+WAyQDEKJAct68x8eBFJKQxP+EvPcCNOXSPOFm1petRJLMzATYvDIz20aeo0xVBIHTM0o2RwNi9lPaWQ9Ak7acH2F/U2rFOSJdnPyxkD8WqYJH3p/mPy1FnNQ/BLDLdlRZC6cs7QhSWCYZkVsKtZ6pgotLqIl7YFZN5CxdHN37DYDiW4PlDn+sAaiup4gQznB1AHTvN/qhn8ouPh+igrkDSsqfrfH1O1COJd4B5pxHFfuhR+GMlBlAVTKq3X3Avj6MB6trt3JZUlYSyAt5gRvH/b7jzTit704tBRk7Xjmkq7wx0AOwp+Ouz75uJnsmB1nTNIIKvTV0H/BaORTiXL/cKBZgC4fFg4lTNSzEUsgj72py5sIkZVnas2dnuaPHA+HxVdmX5Jz6bebnx2h9fkdfNoK7iuCS06K7FKLfV28+IpuZOCmhDlHZClPI48ZMT+icNHp3+jptV7XdUbQay+QjwHLtZdUUtmPRFP4pgpbUVoL9PRqot1f+ACBuReD8sMrUAAAAAElFTkSuQmCC", "w": 15, "h": 24}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAYCAYAAAAYl8YPAAAB4ElEQVR42pWUMY7bMBBFHw3XyRHkYlu5SBvAjU9A9mmUC8QnUS5gNQFSkkVqNwa2dUG3W0gnCHyCn0KULCmS1zuAIGEoPs78mSE8Z5q8Z231HkTS1EHyiY9Yv6mQoFYCSBLe+4/B+sgKCUp1USXQfzCzCDmWhN8VLotQ/ZwsH2b3TjXTDasbluvrGZdFIg6/r/A+A+zDNEb0G1Yn/w2AvfvFp+MOoI3w9AcIg78tsFnOznuvTo8b9i74sZTf54Ky1a5GqlH0JP9yG+iGVSSXjqV0LBXJ06a6h0B7QIIJYD0AGWOMAPOZINVgNl06Fk7jk2NxJv9atBlR4U5XVlPQONYMdBloFbheYOvKWZnWACGEKciYDZKsMQR5n2G/bNqFTQvaVjsiZwBeshfgKvO4ZVOXm2ZG4B/GfEcRl+DhAcb7tghJ8OhRJO8LEwvbj1lXUbMwj601Rl1avfD+QP639V1fz2yrHXAwsxPQfYQQBiDbd/9Q/LfmrRut5cEeDnTbU3V6yr7HYmFTE/M8bARYeL8LG0YD964fHnSPnJkCFEn9qsH7S+92zpmuuYe/hxDkXNMXYD2CVQYoE2B0dz1lq1ElCw2qx7MX6QysEFRNP4OzNGNIMzxMcfE0PRmR5tb/Abp8deP9nkxnAAAAAElFTkSuQmCC", "w": 19, "h": 24}], "5": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAAAaCAYAAABctMd+AAACOUlEQVR42pWVMZLaQBBFX29tbJdPoIQUMkcOtaETcwRxATiBj8BeQBxBJBtCQupMpAqsE7jYC3wH02IGgUBM1ZRmWtKf7t+/e4wRQyAAC1tj5Hi5jXW5Ngcsk4OeApcEoHp5BtUO2PUO2D95QAcqSVAjakQRAHbhEAES6K8/S7eNozUCirXvYwTaOegumeUD8BenI4yfQA3kwPvZaumi9XUOFA8oerGtSZLRQH0IpFa/ofoHrC8/Lv3ZOvctsLkWQZLQub/9JZtlwCrsJ5m7B2p7P2UOnEXvnxv1MuahBFH5LPy5DjnQHe5fh8Bnn76YwqICJkADKmV2NHWy7CLxAOxREV1z6MB8gC1M5SyY36qYA42sUKjg9ANOf5z3Jsqk3EAhWYfa3qH2dcjr9ui771wh7C0obG+mPKGnPyJH6ySyo3NriCqh8cNr4QN2m2huXTU2wLm0lJE7DVMw88Na57wrskl4nycgxSNabGtyzZsktoegiHnqXhZ/3CSge+DtTkItooBZAJ5koKWMfVI5rr1FEWgwsHxEP7c0B/NvkE3huDKRO3CeRHHZ729eIrelWAd+2yM0qVKaQdXZWKOoA5GnL8Hw9fOyFGmDos7kD4Df9rwJQO0xzOpwtw3Z+Du0itKbZbHHVIeeLKc+i+EbyW5S0iShb3q52Lt96jR1hTV/lNAqaVR9BzrgHFg68NyB2ySCeD3e8LxKpLYK7yV12rfuR0lm7ya/XMzv3pjogY6oezz2Gtzdb/4DvaYLcQ+AlGcAAAAASUVORK5CYII=", "w": 23, "h": 26}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAAaCAYAAABCfffNAAACeklEQVR42rWWMWgTURjHfxdcHGLIWNBcl4M0KeloUBzENJmEYkRwK4FmKpQrjWOHrkLTQOmQknKzJFk6vWDpZElGRe1Bl14cHKU9Z59DeY8Xk9omxoMH9967+/7v+3/f9/8eAD0/lBZI/vejgNTo+aHs+eF0gZXhpZInTcBp2I6ol1/A3WQUZ2GGfGGZrh9OzYGIouVNTfDELgLw9NlzsskoEqwpsXRFFaBPny8sA3AZtKYCFDEn2WSUpjgBoLxeHorZpDEaecqYXZQAtpPg0/uqZYHcqAm9/3atYE3siTrxZdAamHf9kLOP3/X456wz07jnhzJmF+VBuy9jdlEulbzpFa0FMpNztfGYXdSAisqJ6VIFCbD2ep50Kq73muKEjvAwqZyYqp4fyvPzcylBNhoNmcm52hPl3biUDaVwNhnFnp0d+Mh2EjTFCcFZn529Ko12n0zOvTXQHXOiivHgw7sr+uKLwGeCsz4A1WqVnb3qAI0TeQLg/7zP/ONXpFNx9ne3AKhv10mn4hrQVIqxi3Gp5Mnjo0NsJ6EN2k6C/d0tLTfquQha1th0ARwfHdIRHiurm3SEB8DK6qam6/TbqVH5rfFlRVW3KZJKw+rb9SFNm3swR+lFwpqoEM0iNAuxUhO6sam928QlMmoxnYpTXi9jOwkug5ZOiJeFRwPfdYRHo92/MQEi120oejZqgq4fchG0rGwyypevP3AWZjSlruvS9cO/toIhkFFN6mEyqtdc16W+XR/IrHxhmUa7zz27yI0UWjCkwJWakKbkVGpiwIgFOj6mqF57GbFAB1cBmFekTM6VSqEV+Kju+ee4ViTVadS6Mqx+Gqcd/waywI+7fxMq+AAAAABJRU5ErkJggg==", "w": 25, "h": 26}]};
+    const BOSS_IMAGES = {};
+    Object.entries(BOSS_SPRITES_RAW).forEach(([stageIdx, pair]) => {
+      BOSS_IMAGES[stageIdx] = pair.map(item => {
+        const img = new Image();
+        img.onload = () => {
+          if (activeQueue && activeQueue.length > 0) updateQuestStageUI(clearAnimFrame);
+        };
+        img.src = item.src;
+        return { img, w: item.w, h: item.h };
+      });
+    });
 
     const STAGE_CONFIGS = [
       {
         idx: 0,
         stageName: "STAGE 1 · 몬스터랜드 입구 (1~10문제)",
         equipName: "장비: 맨몸 용자 (사각팬티)",
-        enemyName: "코브라 스네이크",
+        enemyName: "사신 고스트",
         skyTop: "#13294b",
         skyBot: "#2a6f97",
         groundTop: "#52b788",
@@ -1089,7 +988,7 @@
         idx: 1,
         stageName: "STAGE 2 · 고블린 숲길 (11~20문제)",
         equipName: "장비: 마젠타 부츠 + 글라디우스 단검",
-        enemyName: "곤봉 고블린",
+        enemyName: "핑크 비스트",
         skyTop: "#1b4332",
         skyBot: "#40916c",
         groundTop: "#74c69d",
@@ -1101,7 +1000,7 @@
         idx: 2,
         stageName: "STAGE 3 · 저주받은 성채 (21~40문제)",
         equipName: "장비: 마젠타 머리띠·튜닉·부츠 + 브로드소드",
-        enemyName: "스켈레톤 나이트",
+        enemyName: "아머 나이트",
         skyTop: "#1d1e2c",
         skyBot: "#3f3d56",
         groundTop: "#8d99ae",
@@ -1113,7 +1012,7 @@
         idx: 3,
         stageName: "STAGE 4 · 마계의 관문 (41~80문제)",
         equipName: "장비: 황금 머리띠·갑옷·부츠 + 그레이트소드",
-        enemyName: "데몬 가고일",
+        enemyName: "데몬 워리어",
         skyTop: "#370617",
         skyBot: "#6a040f",
         groundTop: "#9d0208",
@@ -1125,7 +1024,7 @@
         idx: 4,
         stageName: "STAGE 5 · 화염의 성전 (81~199문제)",
         equipName: "장비: 남색 머리띠·갑옷·부츠 + 엑스칼리버",
-        enemyName: "그린 드래곤",
+        enemyName: "피그 워리어",
         skyTop: "#240046",
         skyBot: "#5a189a",
         groundTop: "#e85d04",
@@ -1137,7 +1036,7 @@
         idx: 5,
         stageName: "FINAL STAGE · 마왕의 성 (200문제 이상)",
         equipName: "장비: 실버 머리띠·갑옷·부츠 + 레전드 성검",
-        enemyName: "메카 드래곤 (최종보스)",
+        enemyName: "그린·메카 드래곤 (최종보스)",
         skyTop: "#0b090a",
         skyBot: "#3c096c",
         groundTop: "#adb5bd",
@@ -1220,18 +1119,20 @@
         ctx.fillRect(gx + 5, groundY + 4, 5, 1);
       }
 
-      // 4. 몬스터 / 보스 렌더링 (16x16 소형 픽셀, 우측 고정, 투명 배경)
+      // 4. 몬스터 / 보스 렌더링 (좌측 용자와 마주보는 왼쪽 방향, 진행률 50% 이상 시 2단계 변신)
       const spriteScale = 1;
-      const bossW = 16 * spriteScale;
-      const bossH = 16 * spriteScale;
-      const bossX = W - bossW - 8;
+      const bossPhaseIdx = ratio >= 0.5 ? 1 : 0;
+      const bossEntry = (BOSS_IMAGES[cfg.idx] && BOSS_IMAGES[cfg.idx][bossPhaseIdx]) || { img: null, w: 20, h: 22 };
+      const bossW = bossEntry.w;
+      const bossH = bossEntry.h;
+      const bossX = W - bossW - 6;
       const bossBob = stepIndex % 2 === 0 ? 0 : 1;
-      const bossY = groundY - bossH + 2 + bossBob;
+      const bossY = groundY - bossH + bossBob;
 
       if (victoryPhase < 4) {
         const showBoss = victoryPhase === 0 || (victoryPhase % 2 === 1);
-        if (showBoss) {
-          drawPixelGrid(ctx, BOSS_SPRITES[cfg.idx], bossX, bossY, spriteScale, 0);
+        if (showBoss && bossEntry.img && bossEntry.img.complete && bossEntry.img.naturalWidth > 0) {
+          ctx.drawImage(bossEntry.img, bossX, bossY, bossW, bossH);
         }
       }
 
@@ -1267,8 +1168,8 @@
 
       // 7. 마지막 문제 보스 격파 폭발 및 트로피 연출
       if (victoryPhase > 0) {
-        const cx = bossX + 8;
-        const cy = bossY + 8;
+        const cx = bossX + Math.floor(bossW / 2);
+        const cy = bossY + Math.floor(bossH / 2);
         if (victoryPhase <= 4) {
           const radius = victoryPhase * 3;
           const colors = ["#ffffff", "#ffd447", "#f77f00", "#e63946"];
