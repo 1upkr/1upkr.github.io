@@ -610,9 +610,12 @@
 
     <!-- 메인 타이틀 / 필터 설정 화면 -->
     <main id="screen-menu" class="sfc-box">
-      <div id="resume-bar" class="sfc-subbox hidden" style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #1e1507; border-color: var(--accent-gold);">
-        <span style="font-size: 12px; color: var(--accent-gold);">▶ 진행 중인 퀘스트가 있습니다 (<span id="resume-progress-text">1/10</span>)</span>
-        <button id="btn-resume-quiz" class="pixel-btn close-menu" type="button">메뉴 닫기 (풀이 복귀)</button>
+      <div id="resume-bar" class="sfc-subbox hidden" style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: #1e1507; border-color: var(--accent-gold);">
+        <span style="font-size: 12px; color: var(--accent-gold);">▶ 진행 중인 퀘스트 (<span id="resume-progress-text">1/10</span>)</span>
+        <div style="display: flex; gap: 6px;">
+          <button id="btn-abandon-quiz" class="pixel-btn danger" type="button">퀘스트 초기화</button>
+          <button id="btn-resume-quiz" class="pixel-btn close-menu" type="button">풀이 복귀</button>
+        </div>
       </div>
 
       <div class="filter-grid">
@@ -754,7 +757,7 @@
           <input type="file" id="file-json-input" accept=".json" style="display:none;" />
         </label>
         <button id="btn-export-json" class="pixel-btn" type="button">현재 DB 내보내기</button>
-        <button id="btn-reset-progress" class="pixel-btn danger" type="button">학습기록 초기화</button>
+        <button id="btn-reset-progress" class="pixel-btn danger" type="button">학습기록 전체 초기화</button>
       </div>
       <textarea id="json-paste-area" class="json-input" placeholder='[{"id":"34-1-1-1","round":34,"year":2025,"session":"1차 1교시","subject":"노동법(1)","num":1,"question":"...","box":"","options":["1","2","3","4","5"],"answer":2,"note":"제34회 1차 1교시 1번"}]'></textarea>
       <div style="display:flex; gap:6px; justify-content:flex-end;">
@@ -2029,19 +2032,38 @@
       URL.revokeObjectURL(url);
     });
 
+    function abandonCurrentQuest(skipConfirm = false) {
+      if (!skipConfirm && !confirm("현재 진행 중인 퀘스트를 중단하고 초기화하시겠습니까?\n(누적 학습 통계 및 오답 기록은 유지됩니다.)")) {
+        return;
+      }
+      playTone("cursor");
+      openMenuScreen(false);
+    }
+
+    document.getElementById("btn-abandon-quiz").addEventListener("click", () => {
+      abandonCurrentQuest(false);
+    });
+
     document.getElementById("btn-reset-progress").addEventListener("click", () => {
-      if (confirm("풀이 기록과 오답 통계를 모두 초기화하시겠습니까?")) {
+      if (confirm("누적 풀이 기록, 오답 통계 및 진행 중인 퀘스트를 모두 초기화하시겠습니까?")) {
         progress = {};
         streak = 0;
-        saveProgress();
-        updateMatchedCount();
-        alert("학습 기록이 초기화되었습니다.");
+        localStorage.removeItem(STORAGE_KEY_PROGRESS);
+        clearActiveSession();
+        activeQueue = [];
+        sessionResults = {};
+        sessionChoices = {};
+        isMenuOpenDuringQuiz = false;
+        isStageCleared = false;
+        updateStats();
+        openMenuScreen(false);
+        modalData.classList.remove("open");
+        alert("학습 기록 및 진행 중인 퀘스트가 모두 초기화되었습니다.");
       }
     });
 
     window.addEventListener("beforeunload", (e) => {
       if (activeQueue && activeQueue.length > 0 && !isStageCleared) {
-        saveActiveSession();
         e.preventDefault();
         e.returnValue = "";
       }
