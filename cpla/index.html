@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quiz Quest - CPLA</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css" />
+  <style>
+    :root {
+      --bg-outer: #080a12;
+      --win-top: #182c68;
+      --win-bot: #09112b;
+      --win-panel: #0d193d;
+      --border-light: #e8f0ff;
+      --border-mid: #748ec9;
+      --border-dark: #040714;
+      --text-main: #f4f7ff;
+      --text-dim: #9db2e0;
+      --accent-gold: #ffd447;
+      --accent-cyan: #5ce6ff;
+      --accent-green: #4be382;
+      --accent-red: #ff5964;
+      --btn-bg: #162963;
+      --btn-hover: #233f91;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-outer);
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 16px 16px;
+      color: var(--text-main);
+      font-family: 'Galmuri11', 'Galmuri9', monospace;
+      font-size: 14px;
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 640px;
+      min-height: 100vh;
+      padding: 10px 10px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* 슈퍼패미컴(SFC) JRPG 윈도우 프레임 */
+    .sfc-box {
+      background: linear-gradient(180deg, var(--win-top) 0%, var(--win-bot) 100%);
+      border: 2px solid var(--border-light);
+      border-radius: 4px;
+      box-shadow:
+        0 0 0 2px var(--border-dark),
+        inset 0 0 0 2px var(--border-mid),
+        0 4px 0 rgba(0, 0, 0, 0.65);
+      padding: 12px;
+      position: relative;
+    }
+
+    .sfc-subbox {
+      background: var(--win-panel);
+      border: 2px solid var(--border-mid);
+      box-shadow: inset 0 0 0 1px var(--border-dark);
+      padding: 10px;
+      border-radius: 2px;
+    }
+
+    /* 상단 상태바 */
+    .hud-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+    }
+
+    .game-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      letter-spacing: 0.5px;
+      text-shadow: 2px 2px 0 #040714;
+    }
+
+    .hud-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pixel-btn {
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--text-main);
+      background: var(--btn-bg);
+      border: 2px solid var(--border-light);
+      box-shadow: 2px 2px 0 var(--border-dark);
+      padding: 5px 9px;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: transform 0.05s;
+    }
+
+    .pixel-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 var(--border-dark);
+    }
+
+    .pixel-btn.active {
+      background: #2b4db3;
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .pixel-btn.primary {
+      background: #1f4f38;
+      border-color: var(--accent-green);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+
+    .pixel-btn.danger {
+      background: #4f1d28;
+      border-color: var(--accent-red);
+    }
+
+    .pixel-btn.close-menu {
+      background: #4f2a1d;
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    /* 스테이터스 바 */
+    .status-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .stat-cell {
+      background: rgba(4, 7, 20, 0.55);
+      border: 1px solid var(--border-mid);
+      padding: 5px 4px;
+    }
+
+    .stat-label {
+      color: var(--text-dim);
+      font-size: 10px;
+      display: block;
+    }
+
+    .stat-val {
+      color: var(--accent-cyan);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    /* 원더보이 인 몬스터랜드 스타일 슬림 도트 그래픽 스테이지 바 */
+    .quest-stage-box {
+      padding: 6px 8px;
+      background: linear-gradient(180deg, #101736 0%, #070b1c 100%);
+    }
+
+    .stage-hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      margin-bottom: 4px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stage-rank-tag {
+      color: var(--accent-gold);
+      font-weight: 700;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    .stage-equip-tag {
+      color: var(--accent-cyan);
+      font-size: 10px;
+    }
+
+    .stage-canvas-wrap {
+      width: 100%;
+      border: 1px solid var(--border-mid);
+      background: #0a0d1f;
+      box-shadow: inset 0 0 0 1px #03050d;
+      position: relative;
+      overflow: hidden;
+      border-radius: 2px;
+    }
+
+    canvas#stage-canvas {
+      display: block;
+      width: 100%;
+      height: 62px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .stage-gauge-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 10px;
+    }
+
+    .pixel-bar-outer {
+      flex: 1;
+      height: 9px;
+      background: #040714;
+      border: 1px solid var(--border-light);
+      box-shadow: inset 0 0 0 1px #000;
+      padding: 1px;
+      position: relative;
+    }
+
+    .pixel-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: repeating-linear-gradient(
+        90deg,
+        #4be382 0px,
+        #4be382 5px,
+        #28a856 5px,
+        #28a856 7px
+      );
+      transition: width 0.35s steps(8, end);
+    }
+
+    .pixel-bar-fill.boss-mode {
+      background: repeating-linear-gradient(
+        90deg,
+        #ffd447 0px,
+        #ffd447 5px,
+        #ff6b35 5px,
+        #ff6b35 7px
+      );
+    }
+
+    /* 필터 컨트롤 패널 */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .filter-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .filter-label {
+      font-size: 11px;
+      color: var(--accent-gold);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .chip-btn {
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--text-dim);
+      background: rgba(4, 7, 20, 0.65);
+      border: 1px solid var(--border-mid);
+      padding: 5px 8px;
+      cursor: pointer;
+    }
+
+    .chip-btn.selected {
+      color: var(--accent-gold);
+      border: 2px solid var(--accent-gold);
+      background: #1b3175;
+      font-weight: 700;
+    }
+
+    .custom-count-input {
+      width: 64px;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--accent-gold);
+      background: #040714;
+      border: 1px solid var(--border-mid);
+      padding: 5px 6px;
+      text-align: center;
+      user-select: text;
+    }
+
+    .custom-count-input:focus {
+      outline: none;
+      border: 2px solid var(--accent-gold);
+    }
+
+    /* 문제 카드 영역 */
+    .q-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 2px dashed var(--border-mid);
+    }
+
+    .round-badge {
+      background: #261a04;
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .progress-badge {
+      font-size: 12px;
+      color: var(--accent-cyan);
+    }
+
+    .q-text {
+      font-size: 15px;
+      color: #ffffff;
+      margin-bottom: 12px;
+      word-break: keep-all;
+    }
+
+    .q-box {
+      background: #060c21;
+      border: 1px solid var(--border-mid);
+      padding: 10px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: #dce7ff;
+      white-space: pre-line;
+      word-break: keep-all;
+    }
+
+    /* 선택지 커맨드 메뉴 */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-main);
+      background: rgba(7, 13, 36, 0.85);
+      border: 2px solid var(--border-mid);
+      padding: 10px 10px 10px 26px;
+      cursor: pointer;
+      position: relative;
+      word-break: keep-all;
+    }
+
+    .option-item:hover:not(:disabled),
+    .option-item:focus:not(:disabled) {
+      border-color: var(--border-light);
+      background: #172b6b;
+    }
+
+    /* CSS 순수 픽셀 커서 */
+    .option-item:hover:not(:disabled)::before,
+    .option-item.picked::before {
+      content: "";
+      position: absolute;
+      left: 9px;
+      top: 15px;
+      width: 0;
+      height: 0;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-left: 8px solid var(--accent-gold);
+    }
+
+    .option-item:disabled {
+      cursor: default;
+    }
+
+    .option-item.correct {
+      background: #0f3d26;
+      border-color: var(--accent-green);
+      color: #ffffff;
+    }
+
+    .option-item.wrong {
+      background: #47131e;
+      border-color: var(--accent-red);
+      color: #ffd6da;
+    }
+
+    .opt-num {
+      color: var(--accent-cyan);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* 실시간 피드백 창 */
+    .feedback-panel {
+      margin-top: 12px;
+      padding: 10px;
+      border: 2px solid var(--border-light);
+      background: #050a1c;
+      display: none;
+    }
+
+    .feedback-panel.show {
+      display: block;
+    }
+
+    .fb-result {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .fb-result.ok {
+      color: var(--accent-green);
+    }
+
+    .fb-result.ng {
+      color: var(--accent-red);
+    }
+
+    .fb-note {
+      font-size: 13px;
+      color: #d6e2ff;
+      margin-bottom: 10px;
+      word-break: keep-all;
+    }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* 스테이지 클리어(몬스터 격파) 결과 화면 */
+    .clear-banner {
+      text-align: center;
+      padding: 14px 10px;
+      background: linear-gradient(180deg, #1a1238 0%, #090d24 100%);
+      border: 2px solid var(--accent-gold);
+      margin-bottom: 12px;
+    }
+
+    .clear-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      text-shadow: 2px 2px 0 #000;
+      margin-bottom: 6px;
+    }
+
+    .clear-sub {
+      font-size: 13px;
+      color: var(--accent-cyan);
+      margin-bottom: 10px;
+    }
+
+    .clear-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    /* 데이터 관리 / 로딩 화면 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 12, 0.88);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+      z-index: 100;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    textarea.json-input {
+      width: 100%;
+      height: 150px;
+      background: #040714;
+      color: var(--accent-green);
+      border: 2px solid var(--border-mid);
+      font-family: 'Galmuri11', monospace;
+      font-size: 12px;
+      padding: 8px;
+      margin: 8px 0;
+      resize: vertical;
+      user-select: text;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .banner-msg {
+      font-size: 12px;
+      color: var(--accent-cyan);
+      text-align: center;
+      padding: 6px;
+      background: rgba(4, 7, 20, 0.7);
+      border: 1px solid var(--border-mid);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 상단 헤더 -->
+    <header class="sfc-box hud-header">
+      <div class="game-title">Quiz Quest - CPLA</div>
+      <div class="hud-actions">
+        <button id="btn-sfx" class="pixel-btn active" type="button">SFX:ON</button>
+        <button id="btn-home" class="pixel-btn" type="button">MENU</button>
+        <button id="btn-data" class="pixel-btn" type="button">DATA</button>
+      </div>
+    </header>
+
+    <!-- 상태 스테이터스 -->
+    <section class="sfc-box status-strip" aria-label="학습 통계">
+      <div class="stat-cell">
+        <span class="stat-label">기출 문항수</span>
+        <span class="stat-val" id="stat-total">0</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-label">풀이 완료</span>
+        <span class="stat-val" id="stat-solved">0</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-label">정답률</span>
+        <span class="stat-val" id="stat-rate">0%</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-label">연속 정답</span>
+        <span class="stat-val" id="stat-streak">0</span>
+      </div>
+    </section>
+
+    <!-- 메인 메뉴일 때만 표시되는 DB 안내 배너 -->
+    <div id="load-status" class="banner-msg">기출문제 DB(questions.json) 불러오는 중...</div>
+
+    <!-- 문제 풀이 중 상단 배너 자리에 표시되는 원더보이 인 몬스터랜드 스타일 슬림 도트 게이지 -->
+    <section id="quest-stage-panel" class="sfc-box quest-stage-box hidden" aria-label="퀘스트 진행 게이지">
+      <div class="stage-hud-top">
+        <span class="stage-rank-tag" id="stage-name">STAGE 1 · 몬스터랜드 입구</span>
+        <span class="stage-equip-tag" id="stage-equip">장비: 맨몸 용자 (사각팬티)</span>
+      </div>
+      <div class="stage-canvas-wrap">
+        <canvas id="stage-canvas" width="320" height="36"></canvas>
+      </div>
+      <div class="stage-gauge-row">
+        <span style="color:var(--accent-gold); font-weight:700;" id="stage-enemy-label">VS 코브라 스네이크</span>
+        <div class="pixel-bar-outer">
+          <div class="pixel-bar-fill" id="stage-bar-fill"></div>
+        </div>
+        <span style="color:var(--accent-cyan); font-weight:700;" id="stage-pct-text">0%</span>
+      </div>
+    </section>
+
+    <!-- 메인 타이틀 / 필터 설정 화면 -->
+    <main id="screen-menu" class="sfc-box">
+      <div id="resume-bar" class="sfc-subbox hidden" style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #1e1507; border-color: var(--accent-gold);">
+        <span style="font-size: 12px; color: var(--accent-gold);">▶ 진행 중인 퀘스트가 있습니다 (<span id="resume-progress-text">1/10</span>)</span>
+        <button id="btn-resume-quiz" class="pixel-btn close-menu" type="button">메뉴 닫기 (풀이 복귀)</button>
+      </div>
+
+      <div class="filter-grid">
+        <div class="filter-group full">
+          <span class="filter-label">[1] 기출 회차 선택</span>
+          <div class="chip-row" id="filter-round"></div>
+        </div>
+
+        <div class="filter-group full">
+          <span class="filter-label">[2] 2교시 선택과목 설정 (실전 응시 기준 200문항 세트)</span>
+          <div class="chip-row" id="filter-elective">
+            <button type="button" class="chip-btn selected" data-val="경영학개론">경영학개론 선택 (200문항)</button>
+            <button type="button" class="chip-btn" data-val="경제학원론">경제학원론 선택 (200문항)</button>
+            <button type="button" class="chip-btn" data-val="BOTH">모두 포함 (240문항)</button>
+            <button type="button" class="chip-btn" data-val="ELECTIVE_ONLY">선택과목만 (경영·경제)</button>
+          </div>
+        </div>
+
+        <div class="filter-group full">
+          <span class="filter-label">[3] 시험 과목 선택</span>
+          <div class="chip-row" id="filter-subject">
+            <button type="button" class="chip-btn selected" data-val="ALL" id="chip-subj-all">응시 전체 (5과목)</button>
+            <button type="button" class="chip-btn" data-val="노동법(1)">1교시 노동법(1)</button>
+            <button type="button" class="chip-btn" data-val="노동법(2)">1교시 노동법(2)</button>
+            <button type="button" class="chip-btn" data-val="민법">2교시 민법</button>
+            <button type="button" class="chip-btn" data-val="사회보험법">2교시 사회보험법</button>
+            <button type="button" class="chip-btn" data-val="경영학개론" id="chip-subj-biz">2교시 경영학개론</button>
+            <button type="button" class="chip-btn" data-val="경제학원론" id="chip-subj-econ">2교시 경제학원론</button>
+          </div>
+        </div>
+
+        <div class="filter-group full">
+          <span class="filter-label">[4] 출제 알고리즘</span>
+          <div class="chip-row" id="filter-mode">
+            <button type="button" class="chip-btn selected" data-val="SMART">랜덤 (약점우선)</button>
+            <button type="button" class="chip-btn" data-val="RANDOM">완전 무작위</button>
+            <button type="button" class="chip-btn" data-val="WRONG">오답 집중복습</button>
+            <button type="button" class="chip-btn" data-val="UNSOLVED">미풀이 우선</button>
+          </div>
+        </div>
+
+        <div class="filter-group full">
+          <span class="filter-label">[5] 출제 문제 수 선택</span>
+          <div class="chip-row" id="filter-count">
+            <button type="button" class="chip-btn" data-val="10">10문제 (STAGE.1)</button>
+            <button type="button" class="chip-btn" data-val="20">20문제 (STAGE.2)</button>
+            <button type="button" class="chip-btn" data-val="40">40문제 (STAGE.3)</button>
+            <button type="button" class="chip-btn" data-val="80">80문제 (STAGE.4)</button>
+            <button type="button" class="chip-btn" data-val="150">150문제 (STAGE.5)</button>
+            <button type="button" class="chip-btn" data-val="200">200문제 (FINAL STAGE)</button>
+            <button type="button" class="chip-btn selected" data-val="ALL">전체</button>
+            <input type="number" id="custom-count-input" class="custom-count-input" min="1" max="5000" placeholder="직접입력" aria-label="출제 문제 수 직접 입력" />
+          </div>
+        </div>
+      </div>
+
+      <div class="sfc-subbox" style="margin-top: 12px; text-align: center;">
+        <div style="font-size: 12px; color: var(--text-dim); margin-bottom: 8px;">
+          대상 풀: <strong id="pool-count" style="color: var(--accent-cyan);">0</strong>문제 중
+          실제 출제: <strong id="matched-count" style="color: var(--accent-gold);">0</strong>문제
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button id="btn-cancel-menu" class="pixel-btn close-menu hidden" type="button" style="flex: 1;">
+            ✕ 메뉴 닫기
+          </button>
+          <button id="btn-start" class="pixel-btn primary" type="button" style="flex: 2;">
+            ▶ QUEST START !!!!!
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 퀴즈 진행 화면 -->
+    <section id="screen-quiz" class="sfc-box hidden">
+      <div class="q-meta-bar">
+        <span class="round-badge" id="q-badge">제37회 (2026) · 1차 1교시 · 학개론 1번</span>
+        <span class="progress-badge" id="q-progress">1 / 40</span>
+      </div>
+
+      <div class="q-text" id="q-question"></div>
+      <div class="q-box hidden" id="q-box"></div>
+
+      <div class="options-list" id="q-options"></div>
+
+      <div class="feedback-panel" id="feedback-panel">
+        <div class="fb-result" id="fb-result"></div>
+        <div class="fb-note" id="fb-note"></div>
+      </div>
+
+      <div class="nav-bar">
+        <button id="btn-prev" class="pixel-btn" type="button">◀ 이전</button>
+        <button id="btn-next" class="pixel-btn primary" type="button" style="flex: 1;">다음 문제 ▶</button>
+      </div>
+    </section>
+
+    <!-- 스테이지 클리어(몬스터 격파) 연출 화면 -->
+    <section id="screen-clear" class="sfc-box hidden">
+      <div class="clear-banner">
+        <div class="clear-title" id="clear-title-text">STAGE CLEAR!!</div>
+        <div class="clear-sub" id="clear-enemy-msg">코브라 스네이크을(를) 물리쳤습니다!</div>
+        <div class="clear-stats-grid">
+          <div class="stat-cell">
+            <span class="stat-label">출제 문제</span>
+            <span class="stat-val" id="clear-total">0문제</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">이번 정답</span>
+            <span class="stat-val" style="color:var(--accent-green);" id="clear-correct">0문제</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">획득 정답률</span>
+            <span class="stat-val" style="color:var(--accent-gold);" id="clear-rate">0%</span>
+          </div>
+        </div>
+        <div style="font-size: 12px; color: var(--text-dim); margin-top: 8px;">
+          상단 배틀 화면에서 용자의 보스 격파 세리머니를 확인하세요!
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button id="btn-retry-same" class="pixel-btn" type="button" style="flex: 1;">↻ 같은 조건 재도전</button>
+        <button id="btn-clear-to-menu" class="pixel-btn primary" type="button" style="flex: 2;">메인 메뉴로 돌아가기 ▶</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 데이터 관리 모달 -->
+  <div id="modal-data" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="sfc-box modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="color:var(--accent-gold);">[DATA] 기출 DB 및 학습기록 관리</strong>
+        <button id="btn-close-data" class="pixel-btn" type="button">X</button>
+      </div>
+      <div style="font-size:12px; color:var(--text-dim); margin-bottom:8px;">
+        GitHub Pages 배포 시 같은 폴더의 <strong>questions.json</strong>을 자동 로드합니다. 로컬 테스트 시 아래에서 JSON 파일을 직접 선택하거나 붙여넣어 추가할 수 있습니다.
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+        <label class="pixel-btn" style="cursor:pointer;">
+          JSON 파일 불러오기
+          <input type="file" id="file-json-input" accept=".json" style="display:none;" />
+        </label>
+        <button id="btn-export-json" class="pixel-btn" type="button">현재 DB 내보내기</button>
+        <button id="btn-reset-progress" class="pixel-btn danger" type="button">학습기록 초기화</button>
+      </div>
+      <textarea id="json-paste-area" class="json-input" placeholder='[{"id":"34-1-1-1","round":34,"year":2025,"session":"1차 1교시","subject":"노동법(1)","num":1,"question":"...","box":"","options":["1","2","3","4","5"],"answer":2,"note":"제34회 1차 1교시 1번"}]'></textarea>
+      <div style="display:flex; gap:6px; justify-content:flex-end;">
+        <button id="btn-append-json" class="pixel-btn primary" type="button">JSON 병합 추가</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FALLBACK_QUESTIONS = [
+      {
+        id: "35-1-1-1",
+        round: 35,
+        year: 2026,
+        session: "1차 1교시",
+        subject: "노동법(1)",
+        num: 1,
+        question: "근로기준법령에 관한 설명으로 옳지 않은 것은?",
+        box: "",
+        options: [
+          "누구든지 근로자의 취업을 방해할 목적으로 비밀 기호 또는 명부를 작성·사용하거나 통신을 하여서는 아니 된다.",
+          "사용기간이 3개월 미만인 일용근로자에 대하여는 근로자 명부를 작성하지 아니할 수 있다.",
+          "사용자는 근로자 명부에 적을 사항이 변경된 경우에는 지체 없이 정정하여야 한다.",
+          "사용자는 임금대장의 경우 마지막으로 써 넣은 날부터 기산하여 3년간 보존하여야 한다.",
+          "사용자는 근로자가 퇴직한 후라도 사용 기간, 업무 종류, 지위와 임금, 그 밖에 필요한사항에 관한 증명서를 청구하면 사실대로 적은 증명서를 즉시 내주어야 한다."
+        ],
+        answer: 2,
+        note: "제35회 1차 1교시 1번"
+      }
+    ];
+
+    const STORAGE_KEY_PROGRESS = "cpla_sfc_progress_v1";
+    const STORAGE_KEY_CUSTOM_DB = "cpla_sfc_custom_db_v1";
+    const STORAGE_KEY_SESSION = "cpla_sfc_active_session_v1";
+    const STORAGE_KEY_ELECTIVE = "cpla_sfc_elective_v1";
+
+    let quizBank = [];
+    let progress = loadProgress();
+    let sfxEnabled = true;
+    let audioCtx = null;
+
+    let selectedRound = "ALL";
+    let selectedElective = localStorage.getItem(STORAGE_KEY_ELECTIVE) || "경영학개론";
+    let selectedSubject = "ALL";
+    let selectedMode = "SMART";
+    let selectedLimit = "ALL";
+
+    let activeQueue = [];
+    let sessionResults = {};
+    let sessionChoices = {}; // 세션 내 문제별 사용자가 선택한 번호(1~5) 기록
+    let currentIndex = 0;
+    let answeredCurrent = false;
+    let streak = 0;
+    let isMenuOpenDuringQuiz = false;
+    let isStageCleared = false;
+    let clearAnimTimer = null;
+    let clearAnimFrame = 0;
+
+    // =========================================================
+    // 원더보이 인 몬스터랜드(Wonder Boy in Monster Land) 모티브
+    // 독자적 단순화 16x16 소형 도트 그래픽 (배경 완전 투명 처리)
+    // =========================================================
+    const PALETTE = {
+      '.': null, // 완전 투명 배경
+      'K': '#0a0c16', // 외곽선 블랙
+      'S': '#ffccaa', // 피부 밝은톤
+      's': '#e0986c', // 피부 음영
+      'Y': '#ffd447', // 금발 머리 / 황금 갑옷 / 황금 머리띠 / 황금 부츠 / 별 로고
+      'y': '#d4941e', // 황금 음영
+      'W': '#ffffff', // 흰 머리띠 / 사각팬티 / 눈 흰자 / 칼날
+      'M': '#ff3898', // 마젠타 튜닉 / 비스트 몸통
+      'm': '#b81868', // 마젠타 음영
+      'N': '#264e86', // 남색 머리띠 / 남색 갑옷 / 피그·데몬 갑옷
+      'n': '#142a4e', // 남색 음영
+      'L': '#e2e8f0', // 실버 머리띠 / 실버 갑옷 / 검날 / 메카드래곤
+      'l': '#94a3b8', // 실버 음영 / 스틸 아머 나이트
+      'B': '#40a0e8', // 파랑 포인트 / 청색 사신 고스트
+      'b': '#2068b0', // 어두운 파랑 음영
+      'R': '#e63946', // 빨간 뱀 / 드래곤 날개 / 붉은 비스트 / 데몬 망토
+      'r': '#9e1b24', // 어두운 빨강
+      'E': '#38b000', // 그린 드래곤
+      'e': '#007200', // 어두운 녹색
+      'P': '#ff75b5', // 핑크 아머 나이트
+      'p': '#b5447a', // 어두운 핑크 아머 음영
+      'G': '#c9d665', // 연두빛 사신 고스트 (2행 1열)
+      'g': '#8fa13b', // 연두빛 고스트 음영
+      'D': '#adb5bd', // 회색 뼈/해골/검
+      'd': '#495057', // 어두운 회색
+      'O': '#f77f00', // 불꽃 오렌지
+      'C': '#5ce6ff'  // 코어 보석 / 성검 시안 하이라이트
+    };
+
+    // 최종 확정 원더보이(북 리 템진) 모티브 24x18 도트 스프라이트 (hero_design_draft_v4)
+    const HERO_SPRITES = {
+      // Stage 1 (1~10문제): 금발 + 흰 머리띠 + 흰 사각팬티 맨몸 + 맨주먹
+      0: [
+        "........KKKKK...........",
+        "......KKYYYYYKK.........",
+        ".....KYYYYYYYYYK........",
+        "....KWWWWWWWWWWYK.......",
+        "....KYYSSSSSSWWYK.......",
+        ".....KYSWKSWKSSK........",
+        ".....KYSWKSWKSSK........",
+        "......KSSSSSSSSK........",
+        "....KKSSSSSSSSSSKK......",
+        "...KSSSSSSSSSSSSSSK.....",
+        "..KSSK.SSSSSSSS.KSSK....",
+        "..KKK..SSSSSSSS..KKK....",
+        ".......KWWWWWWK.........",
+        "......KWWWWWWWWK........",
+        "......KWWK..KWWK........",
+        "......KSSK..KSSK........",
+        "......KssK..KssK........",
+        ".....KKKK....KKKK......."
+      ],
+      // Stage 2 (11~20문제): 흰 머리띠 + 사각팬티 + 마젠타 부츠 + 글라디우스 단검
+      1: [
+        "........KKKKK...........",
+        "......KKYYYYYKK.........",
+        ".....KYYYYYYYYYK........",
+        "....KWWWWWWWWWWYK.......",
+        "....KYYSSSSSSWWYK...K...",
+        ".....KYSWKSWKSSK...KWK..",
+        ".....KYSWKSWKSSK...KWK..",
+        "......KSSSSSSSSK...KYK..",
+        "....KKSSSSSSSSSSKK.KYK..",
+        "...KSSSSSSSSSSSSSSKKYK..",
+        "..KSSK.SSSSSSSS.KSSKK...",
+        "..KKK..SSSSSSSS..KK.....",
+        ".......KWWWWWWK.........",
+        "......KWWWWWWWWK........",
+        "......KWWK..KWWK........",
+        "......KMMK..KMMK........",
+        ".....KmmmK..KmmmK.......",
+        ".....KKKKK..KKKKK......."
+      ],
+      // Stage 3 (21~40문제): 마젠타 머리띠 + 마젠타 튜닉(팔 노출) + 마젠타 부츠 + 브로드소드
+      2: [
+        "........KKKKK...........",
+        "......KKYYYYYKK.........",
+        ".....KYYYYYYYYYK........",
+        "....KMMMMMMMMMMYK.......",
+        "....KYYSSSSSSMMYK..K....",
+        ".....KYSWKSWKSSK..KWK...",
+        ".....KYSWKSWKSSK..KWK...",
+        "......KSSSSSSSSK..KWK...",
+        "....KKMMMMMMMMMMKKCYK...",
+        "...KSSmMMMMMMMMmSSKYK...",
+        "..KSSK.MMMMMMMM.KSSK....",
+        "..KKK..mMMMMMMm..KK.....",
+        "......KMMMMMMMMK........",
+        ".....KmmMMMMMMmmK.......",
+        ".....KmmK....KmmK.......",
+        "......KMMK..KMMK........",
+        ".....KmmmK..KmmmK.......",
+        ".....KKKKK..KKKKK......."
+      ],
+      // Stage 4 (41~80문제): 황금 머리띠 + 황금 갑옷(팔 노출) + 황금 부츠 + 얇고 긴 그레이트소드
+      3: [
+        "........KKKKK......K....",
+        "......KKYYYYYKK...KWK...",
+        ".....KYYYYYYYYYK..KWK...",
+        "....KYYYYyYYYYYYK.KWK...",
+        "....KYYSSSSSSyYYK.KWK...",
+        ".....KYSWKSWKSSK..KWK...",
+        ".....KYSWKSWKSSK..KWK...",
+        "......KSSSSSSSSK..KWK...",
+        "....KKYYYYYYYYYYKKKWK...",
+        "...KSSyYYYYYYYYySSKYKK..",
+        "..KSSK.YYYYYYYY.KSSYYK..",
+        "..KKK..yYYYYYYy..KKYYK..",
+        "......KYYYYYYYYK...KK...",
+        ".....KyyYYYYYYyyK.......",
+        ".....KyyK....KyyK.......",
+        "......KYYK..KYYK........",
+        ".....KyyyK..KyyyK.......",
+        ".....KKKKK..KKKKK......."
+      ],
+      // Stage 5 (81~199문제): 남색 머리띠 + 남색 갑옷(팔 노출) + 남색 부츠 + 웅장한 엑스칼리버
+      4: [
+        "........KKKKK.....KKK...",
+        "......KKYYYYYKK..KWWWK..",
+        ".....KYYYYYYYYYK.KWCWK..",
+        "....KNNNNNNNNNNYK.KWCWK..",
+        "....KYYSSSSSSNNYK.KWCWK..",
+        ".....KYSWKSWKSSK..KWCWK..",
+        ".....KYSWKSWKSSK..KWWWK..",
+        "......KSSSSSSSSK..KWWWK..",
+        "....KKNNNNNNNNNNKKKWWWK..",
+        "...KSSnNNNNNNNNnSSKNKK..",
+        "..KSSK.NNNNNNNN.KSSNNK..",
+        "..KKK..nNNNNNNn..KKNNK..",
+        "......KNNNNNNNNK...KKK..",
+        ".....KnnNNNNNNnnK.......",
+        ".....KnnK....KnnK.......",
+        "......KNNK..KNNK........",
+        ".....KnnnK..KnnnK.......",
+        ".....KKKKK..KKKKK......."
+      ],
+      // Final Stage (200문제 이상): 실버 머리띠 + 실버 갑옷(팔 노출) + 실버 부츠 + 레전드 성검(별 로고)
+      5: [
+        "........KKKKK.....KKK...",
+        "......KKYYYYYKK..KCWCK..",
+        ".....KYYYYYYYYYK.KWWWK..",
+        "....KLLLLLLLLLLYKKCWCK..",
+        "....KYYSSSSSSLLYK.KWWWK..",
+        ".....KYSWKSWKSSK..KCWCK..",
+        ".....KYSWKSWKSSK..KWWWK..",
+        "......KSSSSSSSSK..KWWWK..",
+        "....KKLLLLLLLLLLKKKWWWK..",
+        "...KSSlLLLLLLLLlSSKYKK..",
+        "..KSSK.LLLLLLLL.KSSYYK..",
+        "..KKK..lLLLLLLl..KKYLYK.",
+        "......KLLLLLLLLK...KKK..",
+        ".....KllLLLLLLllK.......",
+        ".....KllK....KllK.......",
+        "......KLLK..KLLK........",
+        ".....KlllK..KlllK.......",
+        ".....KKKKK..KKKKK......."
+      ]
+    };
+
+    // 원더보이 인 몬스터랜드 몬스터 시트 축소 간소화 투명 PNG 스프라이트 (용자를 마주보는 왼쪽 방향)
+    // 각 스테이지별 [0]: 전반부(0~50%), [1]: 후반부(51% 이상 진행 시 변신)
+    const BOSS_SPRITES_RAW = {"0": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAUCAYAAABvVQZ0AAAB4ElEQVR42pWUPW7bQBBG38oB0gVyKndjGAt3dGcgjZNiWbKxylSBVbKhTuDkBGLj0kJOIAIBmwDehm06qwtYeE8QxAfQppC4oiTqJ9MQmMW+/Wa+4SgOh+/IKY5NNpCX5ztEorWkczPq2hEP7Nb93i5SA7K2xNoy5Bv409Rsqe7tq2/wJYd3Ce6PMLpfAbUWtJYtYAPz3nvG43Fz4Ef3ljTNAChLSxStgHXtsNYSD6xql9rb1fA0zXh4yENyOJyEnjlXMxy5rYu9pSyV57mvqoosM+GwUZamGY+PdwdtPwF8v9//unjVcXNzxsXFey7PfsPby6AG4HPSB2A+P+HThzk/fv791mlAVVUURYFIRBTJ2otlaTkmAqwoCgAVxyPk1GFMQlmWmGuYfs+QUxea71zdOdBv9r2UfFyVaEyyMbx1pzKVZVmw92lqMCYJrtlf69O/L1RrzpRSyr88L1yz1iKiF0PrZphrQpltdcsRUe2eKaWUbw+giEZrwc3yxW/VUhjfpsxcstuABnR+NVHnV5OQNMbAawmvlnziiG9TAEaZ7IV1bpO6dmgtiGgiqRnnizKb77It/uAKWv7IoT8ies1FEd3unVKHFuMmcBMCBBPUMZu2DeyAhAoV/xd+35b+B4IU2Z1nVqDaAAAAAElFTkSuQmCC", "w": 19, "h": 20}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAUCAYAAACAl21KAAABmUlEQVR42o2UMXKrMBCGP3lc+wpKQYsvgUua0GfmDZRpzElQk9LMO8FzQ2md4HWmpbDadDnBpnCkSAHb0QwzwO7+/P/+yyoeH4nu1a0ktVQkIsoYI/s6DTo3AvC07We18YOIiALwINUfE4L//u6XwALGOgYxxgjAZjNi/+eUZcE4OpybZlIu59oDCqDUFwpVVcnxeAyJp1MXGHgwz8ragV1lE0UrQIwxAeRyrjkcaoZhYLdrAchz/dCRFUDbtgl60/SUZZkkap0lPfrpaNrsjw7nRqb3PCmIpTk3onWeOPm07dXqFtWm6Wma/qEkD7peCr69GU6nK7thsAC8vmQ/ZWHtQFGUADIbyMu5Zpq+Lfe9yTKdsHBuDHlN69Qio7ho6XhmXyMQpEk8ZHEj4x54AGstRVFgrU0MU96tONkXq82VWWccuR4C26V/bXWPuvCsANq9Jsuu1zS52wMZu+ETnRtRHOMVEoPM1skaUNZa0Xr+pc5c3z0XiUN395EcOp38Dt65b4YBRD1abEHGodNhfn4Dcjfw2xXrzyd/aOY5Pw/HNQAAAABJRU5ErkJggg==", "w": 18, "h": 20}], "1": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAWCAYAAAAinad/AAAB40lEQVR42q2VO5KjMBCGP7kmXh9BE5DiSzDhJlB7AnwB+yTMBfARRLIhPsFUTQApgXSEmQv0BnoYbFhvsKpSUTRdrf4fLeDvS8K+j62u3XaVQYQBi0lFLSbGVgu+bBVTHBAGNBk9DRkaTcaV6yaMlzUI/tghBWMhxwTAG2dkBleBeoApG4RosmekyaKYgCh/CiOkLgDe8wOOCU1GhoaQE7c8U9CUyFd7ezY5IgxiMdJSywCLDcjuvkhPQ0sNwI9aVKb9cwk754Oaj5B3CNTFJBGGBG3CUVDw3fo0N0L+7gW5ck1QJ1wSBFA7gK/Wc/RZVun08XRgf4T9EfJGVLREVFaTUVAAJCSEYjKcPDehS2mpE2fxvadZfJvnJDX3xzU75OxrQ2UMnZnQ5JuKVV3y26OaFoOWUvmETgCsIhl3wkWeZr59nE0JswhqFEUnQqlMdzNuJH3Gk1oddIthwqUOrPJFy8rPZFTbMaLJl8TfzWYycnS7Y2Ku4hOjKwXIcLr5KHLiGCn4uYAWO5r7zDHynV84j6Eznd86mq9XqsiJWAxvnLGYxQ3yq71w/Q2MgTtTep/NZ+9ufiVciMmHPY1YjPQ0KTcpEYIJzpGLikkWwyuVmgklsbtZ90/v/NTtP/4f/t/6A0eiItJdQUMZAAAAAElFTkSuQmCC", "w": 19, "h": 22}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAWCAYAAADNX8xBAAABcklEQVR42qWUsXGDQBBF33kU43EFl5BC5gouJUElQANyJbgBVAIkCkULDiAl4CrwyA2sAx03EpIA2TvDALfH5+/+fwvrQyb3q3hZC3KkYKCSIwV/BhqoANCED/dsVoDIHMASkO/DCPIATAA1y0gA60oCsPRXaY/wZLMBaDhMZVNLQErdKceQ3CIsAInQUqcx3S7G0vOVbqfAaglISjL/EhWitKTKODIhmj0ZJZnMqjZQ0WN9c3/2SgCCvMXS02MxJPTYWdW8Z3osJoHX/Jw4lTE6b9GEUwXnVXsvP7xCrVvrdvE9T8nYMDmV5z8fKTCYK9+MHzU0hGjP1tIB8Jbu2dYXjITWNfKThsZ7BolUXfUeoOGApUMTYUgI6sI3W33nlQT+SESOlaGhAVVL4BiMPrJ0hGg04dj0M6NRpZHyWJbB+LULpdBENwb2TyWZOG/4a6ASN4Nucm5GyaNBd+fwtqs2b5ZGqytT8Y+QtWyeGfiL8QuYOKmaFLUzNgAAAABJRU5ErkJggg==", "w": 18, "h": 22}], "2": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA0AAAAXCAYAAADQpsWBAAABuUlEQVR42o2TLZLjMBCFP00FT9WeQANMNWAPMMSBJskRYhgiwz2FRBbaZKsWxkQwIjnCiJroJL0gscbezcxGRH/99F73a8GDQ0TK+ulRzHJ++iRAvnrhH5D07/TmQG8O8ihIcprQlSGlzGeMT+tcRWlTUWmNMZreHP7PFPdeYogAHKyd2b4G1U1NnhIxBmbwHYmyufeSrgxhDFh7RDc/CCEA4M5nQghsAE6nk3y/wOA9AHlKAEw5k7cBA2CSdO12Lc9zIaWMrgx13WDtsTC73pHTxHnnAFSR590buDfcUF3Z0kQYw91CbD6y3SnFKOO3icv+J8Zoml1D3dTEEPndPDP4bi1PMQrA86+M6x26MgB0bUelNUPbXsOWTLa7gE9U9khOE3lKxacXv1dLeQoQ6d+Ba/WWhrreXYPa18Iyy1NAMdMYjZOzsvZIDJGu7eaqyRJUNillUsp0aitTzlRa43pHGAM3NbLKaTk8UfkxSm8O6Gxodk0xvsgbvKduaozReErPqTYNK69uXS/q9vFkLkSbhlXSy/uu7Yq55cAYfbcDVPuKpf7Yn3dO5iZNKeOJ6m/QHBPGgCfyB/yl2c+o+X6wAAAAAElFTkSuQmCC", "w": 13, "h": 23}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAXCAYAAAA7kX6CAAABpUlEQVR42qWUra7bQBCFv7kK7issMd2APkCJA01cWOjAks2TOKTQIeU2MYxJpdICmwbcfYIr9QVOQWLnz4kidaQFHu3ZOXNmjuFx6HRm4+0JkMoXVL7QsztIoq5rhRAkCVW9VPXa5+Vs5bGimqZR/pGQRYeZydZLNusNAPu8fI2qJFPVs6V7yHBxm0icg92gOBzY5yXxMDAMcRTLZivG4cB2+4Pddnv8PoGyPKPyBZe93lHN8oxhiPz5Ai7xlFVJ27S4xBNIp3t2qWr3davEOVyZm9GobuDTzwhAmqV0bceq2QDYVNHM1DYtzicYzZX88TBM4BPl8zjGxLGR3OoGPv86g229BI70Ab0BUtWPCQA2tlL+keB8AsDf8hvlfs9q2D0exzj0ru0mmpvVBkk2xKjY/Z56tFtwCN8nUBECkgzAO8f6VHVx+TqA945DjOd+Cm+jeHMukKpeJycokOo91Mdll3gP9f2ijy4IpLq00AgKpAqkemZYXe+5OCl+aa8rVW3mMTMz/idU+WLWzIvnqJ5b1V/654xWG3f1ZaCtlxxivLMUwD/Y7PRnocfgVAAAAABJRU5ErkJggg==", "w": 14, "h": 23}], "3": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAABbUlEQVR42o2UvXnCQAyG3+NJny4tE0BHS8ME9gjJAudJ7AVYQW5SkoYRzASMQBb4Utz5/HsQNcZCOuneTzLkTSCFZ97ck2RQC+4eXdVq7GZIGFXq/JDc3eH8zayTIT72KYG63vmZWlcKOZ/6A1JsB0JzB4BMgMzCk84L6nRAN8p5c4HDvD3MjOv1CjK4XSf33o8YblYRfhXT3/vtGoc18kgSyCQJ772QifNpeJ+wWcqobtkma74+d/UKu1ny7v/zM8gkCTObS7yYTLd6gOQAfn6dPt6X5HlePlS+PNDlEaHGyhEiL5UwC+S990kBMlfYzKo7IAzQIaI7TBF678ke4JyTmS2R36rEJbeN0epQHWB3HOl6xN0qcT7RNNtXH5BaUKdFCuBqee+jr1aW/rDZ86Dep6dfqfEKr/6f1jvP4LkVReGyEHOUx1ZVVa+SJmMpibZtk7Msy+yI91KXZRmUj6RTVNM02Xmfj3LTNO4PzIAVmMmMuZsAAAAASUVORK5CYII=", "w": 16, "h": 24}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABEAAAAYCAYAAAAcYhYyAAABf0lEQVR42p2UMXbCMBBEv3jcgxOYLq2btGngCM4FpJNYTUpyBLlJSeUjQJuGI5ALTApJYBlMTPY9PVsrabyzmjHMC4EUn7exmHFeNPlsy39AxMHBroODG1Q1M0IIYveaKUiZUszNqiRufN8nQjIGYjXvbzebzRSAgCPwHQIAfd/jG2C9ApxJW8zMxiaAnzYC7L4AZK39+0oOaQAKIYhGglYhhDhPa1N0AEgArMsc4xxgJulUt6BzJHXppzIdJSr5/TBYH82vICOu2p/jyEDWWo18kIEG8qa9DGutJLE/o2GVGWjQ+GFjJfCpASeoavj8wB4rfHVEzd4YY3RPY4syl+6+quHYX9X5UrZ5rJFl6ZeOvj+BOwHgtcIboDnhnJs0XnHFm83GAPgGvPexGoC1v3goJBtMGU7W2uIGYr5NCm3TWnvXxcpfqOv6jkEd222kF9edmayCsXAKHRZCvInlI//k6Lru4d9swRMxZf+nQOq6ZtR4mEMl92VYhfe+OPcLzMPy5iOtHF0AAAAASUVORK5CYII=", "w": 17, "h": 24}], "4": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAYCAYAAAAlBadpAAABtklEQVR42p2UPY7bMBCFvwm23yNIhVu52DaAG59AOoJTpvIFAuQEzAWsI1AXiBsD224htSqoEwQ5wUtBWn+WAyQDEKJAct68x8eBFJKQxP+EvPcCNOXSPOFm1petRJLMzATYvDIz20aeo0xVBIHTM0o2RwNi9lPaWQ9Ak7acH2F/U2rFOSJdnPyxkD8WqYJH3p/mPy1FnNQ/BLDLdlRZC6cs7QhSWCYZkVsKtZ6pgotLqIl7YFZN5CxdHN37DYDiW4PlDn+sAaiup4gQznB1AHTvN/qhn8ouPh+igrkDSsqfrfH1O1COJd4B5pxHFfuhR+GMlBlAVTKq3X3Avj6MB6trt3JZUlYSyAt5gRvH/b7jzTit704tBRk7Xjmkq7wx0AOwp+Ouz75uJnsmB1nTNIIKvTV0H/BaORTiXL/cKBZgC4fFg4lTNSzEUsgj72py5sIkZVnas2dnuaPHA+HxVdmX5Jz6bebnx2h9fkdfNoK7iuCS06K7FKLfV28+IpuZOCmhDlHZClPI48ZMT+icNHp3+jptV7XdUbQay+QjwHLtZdUUtmPRFP4pgpbUVoL9PRqot1f+ACBuReD8sMrUAAAAAElFTkSuQmCC", "w": 15, "h": 24}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAYCAYAAAAYl8YPAAAB4ElEQVR42pWUMY7bMBBFHw3XyRHkYlu5SBvAjU9A9mmUC8QnUS5gNQFSkkVqNwa2dUG3W0gnCHyCn0KULCmS1zuAIGEoPs78mSE8Z5q8Z231HkTS1EHyiY9Yv6mQoFYCSBLe+4/B+sgKCUp1USXQfzCzCDmWhN8VLotQ/ZwsH2b3TjXTDasbluvrGZdFIg6/r/A+A+zDNEb0G1Yn/w2AvfvFp+MOoI3w9AcIg78tsFnOznuvTo8b9i74sZTf54Ky1a5GqlH0JP9yG+iGVSSXjqV0LBXJ06a6h0B7QIIJYD0AGWOMAPOZINVgNl06Fk7jk2NxJv9atBlR4U5XVlPQONYMdBloFbheYOvKWZnWACGEKciYDZKsMQR5n2G/bNqFTQvaVjsiZwBeshfgKvO4ZVOXm2ZG4B/GfEcRl+DhAcb7tghJ8OhRJO8LEwvbj1lXUbMwj601Rl1avfD+QP639V1fz2yrHXAwsxPQfYQQBiDbd/9Q/LfmrRut5cEeDnTbU3V6yr7HYmFTE/M8bARYeL8LG0YD964fHnSPnJkCFEn9qsH7S+92zpmuuYe/hxDkXNMXYD2CVQYoE2B0dz1lq1ElCw2qx7MX6QysEFRNP4OzNGNIMzxMcfE0PRmR5tb/Abp8deP9nkxnAAAAAElFTkSuQmCC", "w": 19, "h": 24}], "5": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAAAaCAYAAABctMd+AAACOUlEQVR42pWVMZLaQBBFX29tbJdPoIQUMkcOtaETcwRxATiBj8BeQBxBJBtCQupMpAqsE7jYC3wH02IGgUBM1ZRmWtKf7t+/e4wRQyAAC1tj5Hi5jXW5Ngcsk4OeApcEoHp5BtUO2PUO2D95QAcqSVAjakQRAHbhEAES6K8/S7eNozUCirXvYwTaOegumeUD8BenI4yfQA3kwPvZaumi9XUOFA8oerGtSZLRQH0IpFa/ofoHrC8/Lv3ZOvctsLkWQZLQub/9JZtlwCrsJ5m7B2p7P2UOnEXvnxv1MuahBFH5LPy5DjnQHe5fh8Bnn76YwqICJkADKmV2NHWy7CLxAOxREV1z6MB8gC1M5SyY36qYA42sUKjg9ANOf5z3Jsqk3EAhWYfa3qH2dcjr9ui771wh7C0obG+mPKGnPyJH6ySyo3NriCqh8cNr4QN2m2huXTU2wLm0lJE7DVMw88Na57wrskl4nycgxSNabGtyzZsktoegiHnqXhZ/3CSge+DtTkItooBZAJ5koKWMfVI5rr1FEWgwsHxEP7c0B/NvkE3huDKRO3CeRHHZ729eIrelWAd+2yM0qVKaQdXZWKOoA5GnL8Hw9fOyFGmDos7kD4Df9rwJQO0xzOpwtw3Z+Du0itKbZbHHVIeeLKc+i+EbyW5S0iShb3q52Lt96jR1hTV/lNAqaVR9BzrgHFg68NyB2ySCeD3e8LxKpLYK7yV12rfuR0lm7ya/XMzv3pjogY6oezz2Gtzdb/4DvaYLcQ+AlGcAAAAASUVORK5CYII=", "w": 23, "h": 26}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAAaCAYAAABCfffNAAACeklEQVR42rWWMWgTURjHfxdcHGLIWNBcl4M0KeloUBzENJmEYkRwK4FmKpQrjWOHrkLTQOmQknKzJFk6vWDpZElGRe1Bl14cHKU9Z59DeY8Xk9omxoMH9967+/7v+3/f9/8eAD0/lBZI/vejgNTo+aHs+eF0gZXhpZInTcBp2I6ol1/A3WQUZ2GGfGGZrh9OzYGIouVNTfDELgLw9NlzsskoEqwpsXRFFaBPny8sA3AZtKYCFDEn2WSUpjgBoLxeHorZpDEaecqYXZQAtpPg0/uqZYHcqAm9/3atYE3siTrxZdAamHf9kLOP3/X456wz07jnhzJmF+VBuy9jdlEulbzpFa0FMpNztfGYXdSAisqJ6VIFCbD2ep50Kq73muKEjvAwqZyYqp4fyvPzcylBNhoNmcm52hPl3biUDaVwNhnFnp0d+Mh2EjTFCcFZn529Ko12n0zOvTXQHXOiivHgw7sr+uKLwGeCsz4A1WqVnb3qAI0TeQLg/7zP/ONXpFNx9ne3AKhv10mn4hrQVIqxi3Gp5Mnjo0NsJ6EN2k6C/d0tLTfquQha1th0ARwfHdIRHiurm3SEB8DK6qam6/TbqVH5rfFlRVW3KZJKw+rb9SFNm3swR+lFwpqoEM0iNAuxUhO6sam928QlMmoxnYpTXi9jOwkug5ZOiJeFRwPfdYRHo92/MQEi120oejZqgq4fchG0rGwyypevP3AWZjSlruvS9cO/toIhkFFN6mEyqtdc16W+XR/IrHxhmUa7zz27yI0UWjCkwJWakKbkVGpiwIgFOj6mqF57GbFAB1cBmFekTM6VSqEV+Kju+ee4ViTVadS6Mqx+Gqcd/waywI+7fxMq+AAAAABJRU5ErkJggg==", "w": 25, "h": 26}]};
+    const BOSS_IMAGES = {};
+    Object.entries(BOSS_SPRITES_RAW).forEach(([stageIdx, pair]) => {
+      BOSS_IMAGES[stageIdx] = pair.map(item => {
+        const img = new Image();
+        img.onload = () => {
+          if (activeQueue && activeQueue.length > 0) updateQuestStageUI(clearAnimFrame);
+        };
+        img.src = item.src;
+        return { img, w: item.w, h: item.h };
+      });
+    });
+
+    const STAGE_CONFIGS = [
+      {
+        idx: 0,
+        stageName: "STAGE 1 · 몬스터랜드 입구 (1~10문제)",
+        equipName: "장비: 맨몸 용자 (사각팬티)",
+        enemyName: "사신 고스트",
+        skyTop: "#13294b",
+        skyBot: "#2a6f97",
+        groundTop: "#52b788",
+        groundBot: "#2d6a4f",
+        accent: "#5ce6ff",
+        bossMode: false
+      },
+      {
+        idx: 1,
+        stageName: "STAGE 2 · 고블린 숲길 (11~20문제)",
+        equipName: "장비: 마젠타 부츠 + 글라디우스 단검",
+        enemyName: "핑크 비스트",
+        skyTop: "#1b4332",
+        skyBot: "#40916c",
+        groundTop: "#74c69d",
+        groundBot: "#4a3525",
+        accent: "#ffd166",
+        bossMode: false
+      },
+      {
+        idx: 2,
+        stageName: "STAGE 3 · 저주받은 성채 (21~40문제)",
+        equipName: "장비: 마젠타 머리띠·튜닉·부츠 + 브로드소드",
+        enemyName: "아머 나이트",
+        skyTop: "#1d1e2c",
+        skyBot: "#3f3d56",
+        groundTop: "#8d99ae",
+        groundBot: "#2b2d42",
+        accent: "#5ce6ff",
+        bossMode: false
+      },
+      {
+        idx: 3,
+        stageName: "STAGE 4 · 마계의 관문 (41~80문제)",
+        equipName: "장비: 황금 머리띠·갑옷·부츠 + 그레이트소드",
+        enemyName: "데몬 워리어",
+        skyTop: "#370617",
+        skyBot: "#6a040f",
+        groundTop: "#9d0208",
+        groundBot: "#370617",
+        accent: "#ff9e00",
+        bossMode: true
+      },
+      {
+        idx: 4,
+        stageName: "STAGE 5 · 화염의 성전 (81~199문제)",
+        equipName: "장비: 남색 머리띠·갑옷·부츠 + 엑스칼리버",
+        enemyName: "피그 워리어",
+        skyTop: "#240046",
+        skyBot: "#5a189a",
+        groundTop: "#e85d04",
+        groundBot: "#6a040f",
+        accent: "#ffd447",
+        bossMode: true
+      },
+      {
+        idx: 5,
+        stageName: "FINAL STAGE · 마왕의 성 (200문제 이상)",
+        equipName: "장비: 실버 머리띠·갑옷·부츠 + 레전드 성검",
+        enemyName: "그린·메카 드래곤 (최종보스)",
+        skyTop: "#0b090a",
+        skyBot: "#3c096c",
+        groundTop: "#adb5bd",
+        groundBot: "#212529",
+        accent: "#ffd447",
+        bossMode: true
+      }
+    ];
+
+    function getStageConfig(totalCount) {
+      if (totalCount >= 200) return STAGE_CONFIGS[5];
+      if (totalCount >= 81) return STAGE_CONFIGS[4];
+      if (totalCount >= 41) return STAGE_CONFIGS[3];
+      if (totalCount >= 21) return STAGE_CONFIGS[2];
+      if (totalCount >= 11) return STAGE_CONFIGS[1];
+      return STAGE_CONFIGS[0];
+    }
+
+    function drawPixelGrid(ctx, rows, ox, oy, scale = 1, bobY = 0) {
+      for (let r = 0; r < rows.length; r++) {
+        const line = rows[r];
+        for (let c = 0; c < line.length; c++) {
+          const ch = line[c];
+          const color = PALETTE[ch];
+          if (color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(
+              Math.round(ox + c * scale),
+              Math.round(oy + r * scale + bobY),
+              scale,
+              scale
+            );
+          }
+        }
+      }
+    }
+
+    function renderStageCanvas(ratio, cfg, stepIndex, victoryPhase = 0) {
+      const canvas = document.getElementById("stage-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;  // 320
+      const H = canvas.height; // 36 (컴팩트 슬림 프로그레스 높이)
+      const groundH = 6;
+      const groundY = H - groundH;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. 하늘 배경
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+      skyGrad.addColorStop(0, cfg.skyTop);
+      skyGrad.addColorStop(1, cfg.skyBot);
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, groundY);
+
+      // 2. 원경 도트 별 & 성벽 실루엣
+      ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+      const stars = [[20, 4], [64, 8], [116, 4], [168, 7], [218, 4], [268, 8], [304, 4]];
+      stars.forEach(([sx, sy], i) => {
+        const blink = (stepIndex + i) % 2 === 0 ? 0 : 1;
+        ctx.fillRect(sx, sy + blink, 1, 1);
+      });
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+      for (let bx = 24; bx < W - 24; bx += 60) {
+        ctx.fillRect(bx, groundY - 7, 10, 7);
+        ctx.fillRect(bx + 1, groundY - 9, 2, 2);
+        ctx.fillRect(bx + 7, groundY - 9, 2, 2);
+      }
+
+      // 3. 바닥 타일 (원더보이 체크무늬 벽돌)
+      ctx.fillStyle = cfg.groundTop;
+      ctx.fillRect(0, groundY, W, 2);
+      ctx.fillStyle = cfg.groundBot;
+      ctx.fillRect(0, groundY + 2, W, groundH - 2);
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+      for (let gx = 0; gx < W; gx += 10) {
+        ctx.fillRect(gx, groundY + 2, 1, groundH - 2);
+        ctx.fillRect(gx + 5, groundY + 4, 5, 1);
+      }
+
+      // 4. 몬스터 / 보스 렌더링 (좌측 용자와 마주보는 왼쪽 방향, 진행률 50% 이상 시 2단계 변신)
+      const spriteScale = 1;
+      const bossPhaseIdx = ratio >= 0.5 ? 1 : 0;
+      const bossEntry = (BOSS_IMAGES[cfg.idx] && BOSS_IMAGES[cfg.idx][bossPhaseIdx]) || { img: null, w: 20, h: 22 };
+      const bossW = bossEntry.w;
+      const bossH = bossEntry.h;
+      const bossX = W - bossW - 6;
+      const bossBob = stepIndex % 2 === 0 ? 0 : 1;
+      const bossY = groundY - bossH + bossBob;
+
+      if (victoryPhase < 4) {
+        const showBoss = victoryPhase === 0 || (victoryPhase % 2 === 1);
+        if (showBoss && bossEntry.img && bossEntry.img.complete && bossEntry.img.naturalWidth > 0) {
+          ctx.drawImage(bossEntry.img, bossX, bossY, bossW, bossH);
+        }
+      }
+
+      // 5. 원더보이 용자 렌더링 (24x18 소형 픽셀, 우측 몬스터 주시, 진행률에 따라 전진)
+      const heroW = 24 * spriteScale;
+      const heroH = 18 * spriteScale;
+      const startX = 6;
+      const maxHeroX = Math.max(startX + 8, bossX - heroW - 2);
+      const clampedRatio = Math.max(0, Math.min(1, ratio));
+      const heroX = Math.round(startX + (maxHeroX - startX) * clampedRatio);
+      const victoryJump = victoryPhase > 0 ? (victoryPhase % 2 === 1 ? -4 : 0) : (stepIndex % 2 === 0 ? -1 : 0);
+      const heroY = groundY - heroH + 1;
+
+      // 진행 발자국 게이지 라인
+      ctx.fillStyle = cfg.accent;
+      for (let px = startX + 8; px < heroX + 4; px += 5) {
+        ctx.fillRect(px, groundY - 1, 3, 1);
+      }
+
+      drawPixelGrid(ctx, HERO_SPRITES[cfg.idx], heroX, heroY, spriteScale, victoryJump);
+
+      // 6. 성검 광채 및 검기 이펙트 (Stage 4 이상)
+      if (cfg.idx >= 3 && clampedRatio > 0 && victoryPhase < 4) {
+        const spellX = Math.min(bossX - 5, heroX + heroW - 1);
+        const spellY = heroY + 6 + (stepIndex % 2 === 0 ? 0 : 1);
+        ctx.fillStyle = cfg.idx === 5 ? "#ffd447" : "#5ce6ff";
+        ctx.fillRect(spellX, spellY, 4, 2);
+        if (cfg.idx === 5) {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(spellX + 1, spellY - 1, 2, 4);
+        }
+      }
+
+      // 7. 마지막 문제 보스 격파 폭발 및 트로피 연출
+      if (victoryPhase > 0) {
+        const cx = bossX + Math.floor(bossW / 2);
+        const cy = bossY + Math.floor(bossH / 2);
+        if (victoryPhase <= 4) {
+          const radius = victoryPhase * 3;
+          const colors = ["#ffffff", "#ffd447", "#f77f00", "#e63946"];
+          colors.forEach((col, idx) => {
+            ctx.fillStyle = col;
+            const r = Math.max(1, radius - idx * 2);
+            ctx.fillRect(cx - r, cy - 1, r * 2, 2);
+            ctx.fillRect(cx - 1, cy - r, 2, r * 2);
+          });
+        } else {
+          // 보스 소멸 후 전리품 황금 트로피
+          ctx.fillStyle = "#ffd447";
+          ctx.fillRect(cx - 3, groundY - 8, 6, 5);
+          ctx.fillRect(cx - 1, groundY - 3, 2, 2);
+          ctx.fillRect(cx - 4, groundY - 1, 8, 1);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(cx - 2, groundY - 7, 1, 3);
+        }
+      }
+    }
+
+    function updateQuestStageUI(victoryPhase = 0) {
+      const stagePanel = document.getElementById("quest-stage-panel");
+      if (!activeQueue || activeQueue.length === 0) {
+        stagePanel.classList.add("hidden");
+        return;
+      }
+
+      const total = activeQueue.length;
+      const currentNum = currentIndex + 1;
+      const solvedInSession = (answeredCurrent || isStageCleared) ? currentNum : currentIndex;
+      const ratio = total > 0 ? solvedInSession / total : 0;
+      const pct = Math.round(ratio * 100);
+
+      const cfg = getStageConfig(total);
+
+      document.getElementById("stage-name").textContent = cfg.stageName;
+      document.getElementById("stage-equip").textContent = cfg.equipName;
+
+      if (isStageCleared) {
+        document.getElementById("stage-enemy-label").textContent = `★ ${cfg.enemyName} 격파!`;
+      } else {
+        document.getElementById("stage-enemy-label").textContent = `VS ${cfg.enemyName} (${currentNum}/${total})`;
+      }
+      document.getElementById("stage-pct-text").textContent = `${pct}%`;
+
+      const barFill = document.getElementById("stage-bar-fill");
+      barFill.style.width = `${pct}%`;
+      if (cfg.bossMode) {
+        barFill.classList.add("boss-mode");
+      } else {
+        barFill.classList.remove("boss-mode");
+      }
+
+      renderStageCanvas(ratio, cfg, currentIndex + (answeredCurrent ? 1 : 0), victoryPhase);
+    }
+
+    function stopClearAnimation() {
+      if (clearAnimTimer) {
+        clearInterval(clearAnimTimer);
+        clearAnimTimer = null;
+      }
+      clearAnimFrame = 0;
+    }
+
+    function triggerStageClearSequence(isRestoring = false) {
+      isStageCleared = true;
+      if (!isRestoring) playTone("victory");
+      saveActiveSession();
+
+      const total = activeQueue.length;
+      const cfg = getStageConfig(total);
+      const values = Object.values(sessionResults);
+      const correctCount = values.filter(v => v === true).length;
+      const rate = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+      document.getElementById("clear-title-text").textContent =
+        cfg.idx === 5 ? "FINAL BOSS DEFEATED!! (전과목 정복)" : "STAGE CLEAR!! (몬스터 격파)";
+      document.getElementById("clear-enemy-msg").textContent =
+        `${cfg.stageName}의 보스 [${cfg.enemyName}]을(를) 물리쳤습니다!`;
+      document.getElementById("clear-total").textContent = `${total}문제`;
+      document.getElementById("clear-correct").textContent = `${correctCount}문제`;
+      document.getElementById("clear-rate").textContent = `${rate}%`;
+
+      document.getElementById("screen-quiz").classList.add("hidden");
+      document.getElementById("screen-menu").classList.add("hidden");
+      document.getElementById("screen-clear").classList.remove("hidden");
+
+      stopClearAnimation();
+      clearAnimFrame = 1;
+      updateQuestStageUI(clearAnimFrame);
+      clearAnimTimer = setInterval(() => {
+        clearAnimFrame = clearAnimFrame >= 6 ? 5 : clearAnimFrame + 1;
+        updateQuestStageUI(clearAnimFrame);
+      }, 280);
+    }
+
+    // 16비트 Web Audio 합성 효과음
+    function playTone(type) {
+      if (!sfxEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "square";
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "cursor") {
+          osc.frequency.setValueAtTime(660, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } else if (type === "ok") {
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.07);
+          osc.frequency.setValueAtTime(783.99, now + 0.14);
+          osc.frequency.setValueAtTime(1046.5, now + 0.21);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === "ng") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.setValueAtTime(155.56, now + 0.12);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === "victory") {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          const times = [0, 0.09, 0.18, 0.27, 0.40, 0.50];
+          notes.forEach((freq, i) => {
+            osc.frequency.setValueAtTime(freq, now + times[i]);
+          });
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+          osc.start(now);
+          osc.stop(now + 0.75);
+        }
+      } catch (e) {}
+    }
+
+    function loadProgress() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_PROGRESS)) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(progress));
+      updateStats();
+    }
+
+    function saveActiveSession() {
+      try {
+        if (!activeQueue || activeQueue.length === 0) {
+          localStorage.removeItem(STORAGE_KEY_SESSION);
+          return;
+        }
+        const payload = {
+          queueIds: activeQueue.map(q => q.id),
+          currentIndex,
+          answeredCurrent,
+          sessionResults,
+          sessionChoices,
+          streak,
+          isMenuOpenDuringQuiz,
+          isStageCleared,
+          selectedRound,
+          selectedElective,
+          selectedSubject,
+          selectedMode,
+          selectedLimit,
+          savedAt: Date.now()
+        };
+        localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function clearActiveSession() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_SESSION);
+      } catch (e) {}
+    }
+
+    function restoreActiveSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SESSION);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (!saved || !Array.isArray(saved.queueIds) || saved.queueIds.length === 0) return false;
+
+        const dbMap = new Map();
+        quizBank.forEach(q => dbMap.set(q.id, q));
+        const restoredQueue = saved.queueIds.map(id => dbMap.get(id)).filter(Boolean);
+        if (restoredQueue.length === 0) {
+          clearActiveSession();
+          return false;
+        }
+
+        activeQueue = restoredQueue;
+        currentIndex = Math.min(Math.max(0, saved.currentIndex || 0), activeQueue.length - 1);
+        sessionResults = saved.sessionResults || {};
+        sessionChoices = saved.sessionChoices || {};
+        streak = saved.streak || 0;
+        isStageCleared = Boolean(saved.isStageCleared);
+        isMenuOpenDuringQuiz = Boolean(saved.isMenuOpenDuringQuiz);
+
+        if (saved.selectedRound) selectedRound = saved.selectedRound;
+        if (saved.selectedElective) {
+          selectedElective = saved.selectedElective;
+          localStorage.setItem(STORAGE_KEY_ELECTIVE, selectedElective);
+        }
+        if (saved.selectedSubject) selectedSubject = saved.selectedSubject;
+        if (saved.selectedMode) selectedMode = saved.selectedMode;
+        if (saved.selectedLimit) selectedLimit = saved.selectedLimit;
+
+        syncElectiveUI();
+        syncFilterChipsUI();
+        updateStats();
+        updateMatchedCount();
+
+        if (isStageCleared) {
+          triggerStageClearSequence(true);
+        } else if (isMenuOpenDuringQuiz) {
+          openMenuScreen(true);
+        } else {
+          showQuizScreen();
+          renderQuestion(true);
+        }
+        return true;
+      } catch (e) {
+        clearActiveSession();
+        return false;
+      }
+    }
+
+    function syncFilterChipsUI() {
+      document.querySelectorAll("#filter-round .chip-btn").forEach(b => {
+        b.classList.toggle("selected", String(b.dataset.val) === String(selectedRound));
+      });
+      document.querySelectorAll("#filter-subject .chip-btn").forEach(b => {
+        b.classList.toggle("selected", b.dataset.val === selectedSubject);
+      });
+      document.querySelectorAll("#filter-mode .chip-btn").forEach(b => {
+        b.classList.toggle("selected", b.dataset.val === selectedMode);
+      });
+      const customInput = document.getElementById("custom-count-input");
+      let matchedPreset = false;
+      document.querySelectorAll("#filter-count .chip-btn").forEach(b => {
+        const isMatch = String(b.dataset.val) === String(selectedLimit);
+        b.classList.toggle("selected", isMatch);
+        if (isMatch) matchedPreset = true;
+      });
+      if (!matchedPreset && selectedLimit !== "ALL") {
+        customInput.value = selectedLimit;
+      } else {
+        customInput.value = "";
+      }
+    }
+
+    function mergeQuestions(baseList, extraList) {
+      const map = new Map();
+      baseList.forEach(item => map.set(item.id, item));
+      extraList.forEach(item => map.set(item.id, item));
+      return Array.from(map.values());
+    }
+
+    async function initDatabase() {
+      const statusEl = document.getElementById("load-status");
+      let loaded = [];
+      try {
+        const res = await fetch("./questions.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        loaded = await res.json();
+        statusEl.textContent = `외부 기출 DB(questions.json) 로드 완료: 총 ${loaded.length}문항`;
+      } catch (err) {
+        loaded = FALLBACK_QUESTIONS;
+        statusEl.textContent = "로컬/단독 실행 모드: [DATA] 버튼에서 questions.json 파일을 불러오세요.";
+      }
+
+      try {
+        const customRaw = localStorage.getItem(STORAGE_KEY_CUSTOM_DB);
+        if (customRaw) {
+          const customList = JSON.parse(customRaw);
+          if (Array.isArray(customList) && customList.length > 0) {
+            loaded = mergeQuestions(loaded, customList);
+            statusEl.textContent = `기출 DB 준비 완료 (총 ${loaded.length}문항 수록)`;
+          }
+        }
+      } catch (e) {}
+
+      quizBank = loaded;
+      buildRoundChips();
+      syncElectiveUI();
+      updateStats();
+      updateMatchedCount();
+      restoreActiveSession();
+    }
+
+    function buildRoundChips() {
+      const container = document.getElementById("filter-round");
+      const rounds = Array.from(new Set(quizBank.map(q => q.round))).sort((a, b) => b - a);
+      let html = `<button type="button" class="chip-btn ${selectedRound === "ALL" ? "selected" : ""}" data-val="ALL">전체 회차</button>`;
+      rounds.forEach(r => {
+        const sample = quizBank.find(q => q.round === r);
+        const yr = sample ? `(${sample.year})` : "";
+        html += `<button type="button" class="chip-btn ${String(selectedRound) === String(r) ? "selected" : ""}" data-val="${r}">제${r}회 ${yr}</button>`;
+      });
+      container.innerHTML = html;
+
+      container.querySelectorAll(".chip-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          playTone("cursor");
+          selectedRound = btn.dataset.val;
+          container.querySelectorAll(".chip-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          updateMatchedCount();
+        });
+      });
+    }
+
+    function isAllowedByElective(q) {
+      const isBiz = q.subject === "경영학개론";
+      const isEcon = q.subject === "경제학원론";
+      if (selectedElective === "경영학개론") {
+        return !isEcon;
+      } else if (selectedElective === "경제학원론") {
+        return !isBiz;
+      } else if (selectedElective === "ELECTIVE_ONLY") {
+        return isBiz || isEcon;
+      }
+      return true;
+    }
+
+    function syncElectiveUI() {
+      document.querySelectorAll("#filter-elective .chip-btn").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.val === selectedElective);
+      });
+
+      const bizBtn = document.getElementById("chip-subj-biz");
+      const econBtn = document.getElementById("chip-subj-econ");
+      const allBtn = document.getElementById("chip-subj-all");
+      const requiredBtns = document.querySelectorAll('#filter-subject .chip-btn[data-val="노동법(1)"], #filter-subject .chip-btn[data-val="노동법(2)"], #filter-subject .chip-btn[data-val="민법"], #filter-subject .chip-btn[data-val="사회보험법"]');
+
+      if (selectedElective === "경영학개론") {
+        bizBtn.classList.remove("hidden");
+        econBtn.classList.add("hidden");
+        requiredBtns.forEach(b => b.classList.remove("hidden"));
+        allBtn.textContent = "응시 전체 (5과목)";
+        if (selectedSubject === "경제학원론") selectedSubject = "ALL";
+      } else if (selectedElective === "경제학원론") {
+        bizBtn.classList.add("hidden");
+        econBtn.classList.remove("hidden");
+        requiredBtns.forEach(b => b.classList.remove("hidden"));
+        allBtn.textContent = "응시 전체 (5과목)";
+        if (selectedSubject === "경영학개론") selectedSubject = "ALL";
+      } else if (selectedElective === "ELECTIVE_ONLY") {
+        bizBtn.classList.remove("hidden");
+        econBtn.classList.remove("hidden");
+        requiredBtns.forEach(b => b.classList.add("hidden"));
+        allBtn.textContent = "선택과목 전체 (경영·경제)";
+        if (["노동법(1)", "노동법(2)", "민법", "사회보험법"].includes(selectedSubject)) {
+          selectedSubject = "ALL";
+        }
+      } else {
+        bizBtn.classList.remove("hidden");
+        econBtn.classList.remove("hidden");
+        requiredBtns.forEach(b => b.classList.remove("hidden"));
+        allBtn.textContent = "전체 과목 (6과목)";
+      }
+
+      document.querySelectorAll("#filter-subject .chip-btn").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.val === selectedSubject);
+      });
+    }
+
+    function getFilteredQuestions() {
+      return quizBank.filter(q => {
+        const roundOk = selectedRound === "ALL" || String(q.round) === String(selectedRound);
+        const electiveOk = isAllowedByElective(q);
+        const subjOk = selectedSubject === "ALL" || q.subject === selectedSubject;
+        return roundOk && electiveOk && subjOk;
+      });
+    }
+
+    function getEffectivePool() {
+      const list = getFilteredQuestions();
+      if (selectedMode === "WRONG") {
+        return list.filter(q => progress[q.id] && !progress[q.id].lastCorrect);
+      }
+      return list;
+    }
+
+    function updateStats() {
+      document.getElementById("stat-total").textContent = quizBank.length;
+      const entries = Object.values(progress);
+      const solved = entries.length;
+      const correctCount = entries.filter(e => e.lastCorrect).length;
+      const rate = solved > 0 ? Math.round((correctCount / solved) * 100) : 0;
+
+      document.getElementById("stat-solved").textContent = solved;
+      document.getElementById("stat-rate").textContent = rate + "%";
+      document.getElementById("stat-streak").textContent = streak;
+    }
+
+    function updateMatchedCount() {
+      const pool = getEffectivePool();
+      const poolTotal = pool.length;
+      document.getElementById("pool-count").textContent = poolTotal;
+
+      let actualCount = poolTotal;
+      if (selectedLimit !== "ALL") {
+        const limitNum = parseInt(selectedLimit, 10);
+        if (!isNaN(limitNum) && limitNum > 0) {
+          actualCount = Math.min(poolTotal, limitNum);
+        }
+      }
+      document.getElementById("matched-count").textContent = actualCount;
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 메뉴 열기/닫기 및 화면 전환 관리
+    function showQuizScreen() {
+      isMenuOpenDuringQuiz = false;
+      document.getElementById("screen-menu").classList.add("hidden");
+      document.getElementById("screen-clear").classList.add("hidden");
+      document.getElementById("screen-quiz").classList.remove("hidden");
+      document.getElementById("load-status").classList.add("hidden");
+      document.getElementById("quest-stage-panel").classList.remove("hidden");
+
+      const homeBtn = document.getElementById("btn-home");
+      homeBtn.textContent = "MENU";
+      homeBtn.classList.remove("close-menu");
+      updateQuestStageUI();
+      saveActiveSession();
+    }
+
+    function openMenuScreen(fromQuiz) {
+      stopClearAnimation();
+      document.getElementById("screen-quiz").classList.add("hidden");
+      document.getElementById("screen-clear").classList.add("hidden");
+      document.getElementById("screen-menu").classList.remove("hidden");
+
+      const resumeBar = document.getElementById("resume-bar");
+      const cancelBtn = document.getElementById("btn-cancel-menu");
+      const homeBtn = document.getElementById("btn-home");
+
+      if (fromQuiz && activeQueue.length > 0 && !isStageCleared) {
+        isMenuOpenDuringQuiz = true;
+        document.getElementById("resume-progress-text").textContent =
+          `${currentIndex + 1} / ${activeQueue.length}`;
+        resumeBar.classList.remove("hidden");
+        cancelBtn.classList.remove("hidden");
+        homeBtn.textContent = "CLOSE";
+        homeBtn.classList.add("close-menu");
+        document.getElementById("load-status").classList.add("hidden");
+        document.getElementById("quest-stage-panel").classList.remove("hidden");
+        saveActiveSession();
+      } else {
+        isMenuOpenDuringQuiz = false;
+        isStageCleared = false;
+        activeQueue = [];
+        sessionResults = {};
+        sessionChoices = {};
+        clearActiveSession();
+        resumeBar.classList.add("hidden");
+        cancelBtn.classList.add("hidden");
+        homeBtn.textContent = "MENU";
+        homeBtn.classList.remove("close-menu");
+        document.getElementById("load-status").classList.remove("hidden");
+        document.getElementById("quest-stage-panel").classList.add("hidden");
+      }
+      updateMatchedCount();
+    }
+
+    function startQuiz() {
+      playTone("cursor");
+      stopClearAnimation();
+      isStageCleared = false;
+      sessionResults = {};
+      sessionChoices = {};
+
+      let basePool = getFilteredQuestions();
+      if (basePool.length === 0) {
+        alert("선택한 조건에 해당하는 문제가 없습니다.");
+        return;
+      }
+
+      let ordered = [];
+      if (selectedMode === "WRONG") {
+        const wrongPool = basePool.filter(q => progress[q.id] && !progress[q.id].lastCorrect);
+        if (wrongPool.length === 0) {
+          alert("현재 틀린 기록이 있는 오답 문항이 없습니다. 전체 랜덤으로 시작합니다.");
+          ordered = shuffle(basePool);
+        } else {
+          ordered = shuffle(wrongPool);
+        }
+      } else if (selectedMode === "UNSOLVED") {
+        const unsolved = shuffle(basePool.filter(q => !progress[q.id]));
+        const solved = shuffle(basePool.filter(q => progress[q.id]));
+        ordered = [...unsolved, ...solved];
+      } else if (selectedMode === "SMART") {
+        const wrong = shuffle(basePool.filter(q => progress[q.id] && !progress[q.id].lastCorrect));
+        const unsolved = shuffle(basePool.filter(q => !progress[q.id]));
+        const right = shuffle(basePool.filter(q => progress[q.id] && progress[q.id].lastCorrect));
+        ordered = [...wrong, ...unsolved, ...right];
+      } else {
+        ordered = shuffle(basePool);
+      }
+
+      if (selectedLimit !== "ALL") {
+        const limitNum = parseInt(selectedLimit, 10);
+        if (!isNaN(limitNum) && limitNum > 0) {
+          ordered = ordered.slice(0, limitNum);
+        }
+      }
+
+      activeQueue = ordered;
+      currentIndex = 0;
+      showQuizScreen();
+      renderQuestion();
+    }
+
+    function applyAnsweredVisuals(q, choiceNum) {
+      const correctAnswers = Array.isArray(q.answer) ? q.answer : [q.answer];
+      const isCorrect = correctAnswers.includes(choiceNum);
+
+      const allBtns = document.querySelectorAll("#q-options .option-item");
+      allBtns.forEach((btn, idx) => {
+        const num = idx + 1;
+        btn.disabled = true;
+        if (correctAnswers.includes(num)) {
+          btn.classList.add("correct");
+        }
+        if (num === choiceNum) {
+          btn.classList.add("picked");
+          if (!isCorrect) {
+            btn.classList.add("wrong");
+          }
+        }
+      });
+
+      const numLabels = ["①", "②", "③", "④", "⑤"];
+      const ansText = correctAnswers.map(n => numLabels[n - 1]).join(", ");
+      const fbResult = document.getElementById("fb-result");
+      const fbNote = document.getElementById("fb-note");
+
+      if (isCorrect) {
+        fbResult.textContent = `▶ 정답입니다! (정답: ${ansText})`;
+        fbResult.className = "fb-result ok";
+      } else {
+        fbResult.textContent = `▶ 오답입니다! (정답: ${ansText})`;
+        fbResult.className = "fb-result ng";
+      }
+      fbNote.textContent = q.note || "";
+      document.getElementById("feedback-panel").classList.add("show");
+    }
+
+    function renderQuestion() {
+      const q = activeQueue[currentIndex];
+      const previousChoice = sessionChoices[q.id];
+      answeredCurrent = typeof previousChoice === "number";
+
+      document.getElementById("q-badge").textContent =
+        `제${q.round}회 (${q.year}) · ${q.session} · ${q.subject} ${q.num}번`;
+      document.getElementById("q-progress").textContent =
+        `${currentIndex + 1} / ${activeQueue.length}`;
+      document.getElementById("q-question").textContent = `${q.num}. ${q.question}`;
+
+      const boxEl = document.getElementById("q-box");
+      if (q.box && q.box.trim() !== "") {
+        boxEl.textContent = q.box;
+        boxEl.classList.remove("hidden");
+      } else {
+        boxEl.textContent = "";
+        boxEl.classList.add("hidden");
+      }
+
+      const fbPanel = document.getElementById("feedback-panel");
+      fbPanel.classList.remove("show");
+
+      const optsEl = document.getElementById("q-options");
+      const numLabels = ["①", "②", "③", "④", "⑤"];
+      optsEl.innerHTML = "";
+
+      q.options.forEach((optText, idx) => {
+        const choiceNum = idx + 1;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-item";
+        btn.innerHTML = `<span class="opt-num">${numLabels[idx]}</span><span>${optText}</span>`;
+        btn.addEventListener("click", () => handleSelectOption(choiceNum, btn));
+        optsEl.appendChild(btn);
+      });
+
+      document.getElementById("btn-prev").disabled = currentIndex === 0;
+      document.getElementById("btn-next").textContent =
+        currentIndex === activeQueue.length - 1 ? "보스 격파 (결과 보기) ▶" : "다음 문제 ▶";
+
+      if (answeredCurrent) {
+        applyAnsweredVisuals(q, previousChoice);
+      }
+
+      const isLastAnswered = answeredCurrent && currentIndex === activeQueue.length - 1;
+      updateQuestStageUI(isLastAnswered ? 1 : 0);
+      saveActiveSession();
+    }
+
+    function handleSelectOption(choiceNum, clickedBtn) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+
+      const q = activeQueue[currentIndex];
+      const correctAnswers = Array.isArray(q.answer) ? q.answer : [q.answer];
+      const isCorrect = correctAnswers.includes(choiceNum);
+      sessionResults[q.id] = isCorrect;
+      sessionChoices[q.id] = choiceNum;
+
+      applyAnsweredVisuals(q, choiceNum);
+
+      const prev = progress[q.id] || { attempts: 0, wrongCount: 0, lastCorrect: false };
+      progress[q.id] = {
+        attempts: prev.attempts + 1,
+        wrongCount: prev.wrongCount + (isCorrect ? 0 : 1),
+        lastCorrect: isCorrect
+      };
+
+      if (isCorrect) {
+        streak += 1;
+        playTone("ok");
+      } else {
+        streak = 0;
+        playTone("ng");
+      }
+      saveProgress();
+      saveActiveSession();
+
+      const isLast = currentIndex === activeQueue.length - 1;
+      updateQuestStageUI(isLast ? 1 : 0);
+    }
+
+    // 이벤트 바인딩
+    document.querySelectorAll("#filter-elective .chip-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        playTone("cursor");
+        selectedElective = btn.dataset.val;
+        localStorage.setItem(STORAGE_KEY_ELECTIVE, selectedElective);
+        syncElectiveUI();
+        updateMatchedCount();
+      });
+    });
+
+    document.querySelectorAll("#filter-subject .chip-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        playTone("cursor");
+        selectedSubject = btn.dataset.val;
+        document.querySelectorAll("#filter-subject .chip-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        updateMatchedCount();
+      });
+    });
+
+    document.querySelectorAll("#filter-mode .chip-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        playTone("cursor");
+        selectedMode = btn.dataset.val;
+        document.querySelectorAll("#filter-mode .chip-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        updateMatchedCount();
+      });
+    });
+
+    const customCountInput = document.getElementById("custom-count-input");
+    document.querySelectorAll("#filter-count .chip-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        playTone("cursor");
+        selectedLimit = btn.dataset.val;
+        customCountInput.value = "";
+        document.querySelectorAll("#filter-count .chip-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        updateMatchedCount();
+      });
+    });
+
+    customCountInput.addEventListener("input", () => {
+      const val = parseInt(customCountInput.value, 10);
+      document.querySelectorAll("#filter-count .chip-btn").forEach(b => b.classList.remove("selected"));
+      if (!isNaN(val) && val > 0) {
+        selectedLimit = String(val);
+      } else {
+        selectedLimit = "ALL";
+        const allBtn = document.querySelector('#filter-count .chip-btn[data-val="ALL"]');
+        if (allBtn) allBtn.classList.add("selected");
+      }
+      updateMatchedCount();
+    });
+
+    document.getElementById("btn-start").addEventListener("click", startQuiz);
+
+    document.getElementById("btn-prev").addEventListener("click", () => {
+      if (currentIndex > 0) {
+        playTone("cursor");
+        currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      if (currentIndex < activeQueue.length - 1) {
+        playTone("cursor");
+        currentIndex++;
+        renderQuestion();
+      } else {
+        triggerStageClearSequence();
+      }
+    });
+
+    document.getElementById("btn-retry-same").addEventListener("click", () => {
+      startQuiz();
+    });
+
+    document.getElementById("btn-clear-to-menu").addEventListener("click", () => {
+      playTone("cursor");
+      openMenuScreen(false);
+    });
+
+    document.getElementById("btn-home").addEventListener("click", () => {
+      playTone("cursor");
+      const isQuizVisible = !document.getElementById("screen-quiz").classList.contains("hidden");
+      const isClearVisible = !document.getElementById("screen-clear").classList.contains("hidden");
+      if (isQuizVisible) {
+        openMenuScreen(true);
+      } else if (isClearVisible) {
+        openMenuScreen(false);
+      } else if (isMenuOpenDuringQuiz && activeQueue.length > 0) {
+        showQuizScreen();
+      }
+    });
+
+    document.getElementById("btn-resume-quiz").addEventListener("click", () => {
+      playTone("cursor");
+      if (activeQueue.length > 0) {
+        showQuizScreen();
+      }
+    });
+
+    document.getElementById("btn-cancel-menu").addEventListener("click", () => {
+      playTone("cursor");
+      if (activeQueue.length > 0) {
+        showQuizScreen();
+      }
+    });
+
+    document.getElementById("btn-sfx").addEventListener("click", (e) => {
+      sfxEnabled = !sfxEnabled;
+      e.target.textContent = sfxEnabled ? "SFX:ON" : "SFX:OFF";
+      e.target.classList.toggle("active", sfxEnabled);
+      if (sfxEnabled) playTone("cursor");
+    });
+
+    // 데이터 관리 모달
+    const modalData = document.getElementById("modal-data");
+    document.getElementById("btn-data").addEventListener("click", () => {
+      playTone("cursor");
+      modalData.classList.add("open");
+    });
+    document.getElementById("btn-close-data").addEventListener("click", () => {
+      playTone("cursor");
+      modalData.classList.remove("open");
+    });
+
+    document.getElementById("file-json-input").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed)) throw new Error("JSON 최상위는 배열이어야 합니다.");
+          quizBank = mergeQuestions(quizBank, parsed);
+          localStorage.setItem(STORAGE_KEY_CUSTOM_DB, JSON.stringify(quizBank));
+          buildRoundChips();
+          updateStats();
+          updateMatchedCount();
+          document.getElementById("load-status").textContent = `파일 로드 완료: 총 ${quizBank.length}문항 수록`;
+          alert(`성공적으로 불러왔습니다! 현재 총 ${quizBank.length}문항이 등록되어 있습니다.`);
+          modalData.classList.remove("open");
+        } catch (err) {
+          alert("JSON 파싱 오류: " + err.message);
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    document.getElementById("btn-append-json").addEventListener("click", () => {
+      const raw = document.getElementById("json-paste-area").value.trim();
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error("JSON 배열 형식([...])으로 입력하세요.");
+        quizBank = mergeQuestions(quizBank, parsed);
+        localStorage.setItem(STORAGE_KEY_CUSTOM_DB, JSON.stringify(quizBank));
+        buildRoundChips();
+        updateStats();
+        updateMatchedCount();
+        document.getElementById("json-paste-area").value = "";
+        alert(`병합 완료! 현재 총 ${quizBank.length}문항입니다.`);
+        modalData.classList.remove("open");
+      } catch (err) {
+        alert("JSON 형식 오류: " + err.message);
+      }
+    });
+
+    document.getElementById("btn-export-json").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(quizBank, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "questions.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("btn-reset-progress").addEventListener("click", () => {
+      if (confirm("풀이 기록과 오답 통계를 모두 초기화하시겠습니까?")) {
+        progress = {};
+        streak = 0;
+        saveProgress();
+        updateMatchedCount();
+        alert("학습 기록이 초기화되었습니다.");
+      }
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (activeQueue && activeQueue.length > 0 && !isStageCleared) {
+        saveActiveSession();
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
+    initDatabase();
+  </script>
+</body>
+</html>
