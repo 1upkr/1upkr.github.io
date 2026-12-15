@@ -347,6 +347,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .filter-sub-hint {
@@ -359,6 +361,12 @@
       flex-wrap: wrap;
       gap: 6px;
       align-items: center;
+    }
+
+    .chip-row.grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
     }
 
     .chip-row.grid-3 {
@@ -729,8 +737,7 @@
     <header class="sfc-box hud-header">
       <div class="game-title">Quiz Quest - REALTOR</div>
       <div class="hud-actions">
-        <button id="btn-sfx" class="pixel-btn active" type="button" title="효과음 켜기/끄기">SFX:ON</button>
-        <button id="btn-home" class="pixel-btn" type="button" title="메인 메뉴">MENU</button>
+        <button id="btn-home" class="pixel-btn hidden" type="button" title="출제 선택(마을) 화면으로 이동">TOWN</button>
         <button id="btn-config" class="pixel-btn" type="button" title="퀴즈 상세 설정 및 초기화">CONFIG</button>
       </div>
     </header>
@@ -755,7 +762,7 @@
       </div>
     </section>
 
-    <!-- DB 로드 실패 시에만 노출되는 경고 배너 -->
+    <!-- DB 로드 오류 시에만 표시되는 경고 배너 -->
     <div id="load-status" class="banner-msg hidden"></div>
 
     <!-- 문제 풀이 중 상단에 표시되는 원더보이 인 몬스터랜드 스타일 슬림 도트 게이지 -->
@@ -775,14 +782,13 @@
         <span style="color:var(--accent-cyan); font-weight:700;" id="stage-pct-text">0%</span>
       </div>
     </section>
-
     <!-- 메인 타이틀 / 간편 + 상세 필터 설정 화면 -->
     <main id="screen-menu" class="sfc-box">
       <div id="resume-bar" class="sfc-subbox hidden" style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: #1e1507; border-color: var(--accent-gold);">
         <span style="font-size: 12px; color: var(--accent-gold);">▶ 진행 중인 퀘스트 (<span id="resume-progress-text">1/20</span>)</span>
         <div style="display: flex; gap: 6px;">
           <button id="btn-abandon-quiz" class="pixel-btn danger" type="button">퀘스트 포기</button>
-          <button id="btn-resume-quiz" class="pixel-btn close-menu" type="button">풀이 복귀</button>
+          <button id="btn-resume-quiz" class="pixel-btn close-menu" type="button">▶ BATTLE 복귀</button>
         </div>
       </div>
 
@@ -859,7 +865,7 @@
         </div>
         <div style="display: flex; gap: 8px;">
           <button id="btn-cancel-menu" class="pixel-btn close-menu hidden" type="button" style="flex: 1;">
-            ✕ 닫기
+            ▶ BATTLE 복귀
           </button>
           <button id="btn-start" class="pixel-btn quest-start-hero" type="button" style="flex: 3;">
             <span>▶ QUEST START !!</span>
@@ -917,12 +923,11 @@
       </div>
       <div style="display: flex; gap: 8px;">
         <button id="btn-retry-same" class="pixel-btn" type="button" style="flex: 1;">↻ 같은 조건 재도전</button>
-        <button id="btn-clear-to-menu" class="pixel-btn primary" type="button" style="flex: 2;">메인 메뉴로 돌아가기 ▶</button>
+        <button id="btn-clear-to-menu" class="pixel-btn primary" type="button" style="flex: 2;">TOWN으로 돌아가기 ▶</button>
       </div>
     </section>
   </div>
-
-  <!-- 신설 [CONFIG] 설정 모달 -->
+  <!-- [CONFIG] 설정 모달 -->
   <div id="modal-config" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="config-modal-title">
     <div class="sfc-box modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -934,6 +939,14 @@
       <div class="sfc-subbox">
         <div style="font-size:12px; color:var(--accent-cyan); font-weight:700; margin-bottom:6px;">
           ■ 퀴즈 풀이 상세 설정
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">효과음 (SFX)</span>
+            <span class="setting-desc">버튼 조작 및 정답·오답·클리어 16비트 효과음을 재생합니다.</span>
+          </div>
+          <button type="button" id="opt-sfx-toggle" class="toggle-pill on">ON</button>
         </div>
 
         <div class="setting-row">
@@ -989,7 +1002,6 @@
       </div>
     </div>
   </div>
-
   <script>
     const FALLBACK_QUESTIONS = [
       {
@@ -1013,6 +1025,7 @@
     const STORAGE_KEY_SETTINGS = "realtor_sfc_settings_v1";
 
     const DEFAULT_SETTINGS = {
+      sfxEnabled: true,
       shuffleOptions: false,
       autoNextOnCorrect: false,
       showBattleStage: true,
@@ -1022,7 +1035,6 @@
     let quizBank = [];
     let progress = loadProgress();
     let settings = loadSettings();
-    let sfxEnabled = true;
     let audioCtx = null;
 
     let selectedRound = "ALL";
@@ -1046,7 +1058,7 @@
     // =========================================================
     // 원더보이 인 몬스터랜드(Wonder Boy in Monster Land) 모티브 도트 그래픽
     // =========================================================
-    const PALETTE = {
+const PALETTE = {
       '.': null, // 완전 투명 배경
       'K': '#0a0c16', // 외곽선 블랙
       'S': '#ffccaa', // 피부 밝은톤
@@ -1076,7 +1088,7 @@
       'C': '#5ce6ff'  // 코어 보석 / 성검 시안 하이라이트
     };
 
-    const HERO_SPRITES = {
+const HERO_SPRITES = {
       // Stage 1 (1~10문제): 금발 + 흰 머리띠 + 흰 사각팬티 맨몸 + 맨주먹
       0: [
         "........KKKKK...........",
@@ -1205,7 +1217,7 @@
       ]
     };
 
-    const BOSS_SPRITES_RAW = {"0": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAUCAYAAABvVQZ0AAAB4ElEQVR42pWUPW7bQBBG38oB0gVyKndjGAt3dGcgjZNiWbKxylSBVbKhTuDkBGLj0kJOIAIBmwDehm06qwtYeE8QxAfQppC4oiTqJ9MQmMW+/Wa+4SgOh+/IKY5NNpCX5ztEorWkczPq2hEP7Nb93i5SA7K2xNoy5Bv409Rsqe7tq2/wJYd3Ce6PMLpfAbUWtJYtYAPz3nvG43Fz4Ef3ljTNAChLSxStgHXtsNYSD6xql9rb1fA0zXh4yENyOJyEnjlXMxy5rYu9pSyV57mvqoosM+GwUZamGY+PdwdtPwF8v9//unjVcXNzxsXFey7PfsPby6AG4HPSB2A+P+HThzk/fv791mlAVVUURYFIRBTJ2otlaTkmAqwoCgAVxyPk1GFMQlmWmGuYfs+QUxea71zdOdBv9r2UfFyVaEyyMbx1pzKVZVmw92lqMCYJrtlf69O/L1RrzpRSyr88L1yz1iKiF0PrZphrQpltdcsRUe2eKaWUbw+giEZrwc3yxW/VUhjfpsxcstuABnR+NVHnV5OQNMbAawmvlnziiG9TAEaZ7IV1bpO6dmgtiGgiqRnnizKb77It/uAKWv7IoT8ies1FEd3unVKHFuMmcBMCBBPUMZu2DeyAhAoV/xd+35b+B4IU2Z1nVqDaAAAAAElFTkSuQmCC", "w": 19, "h": 20}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAUCAYAAACAl21KAAABmUlEQVR42o2UMXKrMBCGP3lc+wpKQYsvgUua0GfmDZRpzElQk9LMO8FzQ2md4HWmpbDadDnBpnCkSAHb0QwzwO7+/P/+yyoeH4nu1a0ktVQkIsoYI/s6DTo3AvC07We18YOIiALwINUfE4L//u6XwALGOgYxxgjAZjNi/+eUZcE4OpybZlIu59oDCqDUFwpVVcnxeAyJp1MXGHgwz8ragV1lE0UrQIwxAeRyrjkcaoZhYLdrAchz/dCRFUDbtgl60/SUZZkkap0lPfrpaNrsjw7nRqb3PCmIpTk3onWeOPm07dXqFtWm6Wma/qEkD7peCr69GU6nK7thsAC8vmQ/ZWHtQFGUADIbyMu5Zpq+Lfe9yTKdsHBuDHlN69Qio7ho6XhmXyMQpEk8ZHEj4x54AGstRVFgrU0MU96tONkXq82VWWccuR4C26V/bXWPuvCsANq9Jsuu1zS52wMZu+ETnRtRHOMVEoPM1skaUNZa0Xr+pc5c3z0XiUN395EcOp38Dt65b4YBRD1abEHGodNhfn4Dcjfw2xXrzyd/aOY5Pw/HNQAAAABJRU5ErkJggg==", "w": 18, "h": 20}], "1": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAWCAYAAAAinad/AAAB40lEQVR42q2VO5KjMBCGP7kmXh9BE5DiSzDhJlB7AnwB+yTMBfARRLIhPsFUTQApgXSEmQv0BnoYbFhvsKpSUTRdrf4fLeDvS8K+j62u3XaVQYQBi0lFLSbGVgu+bBVTHBAGNBk9DRkaTcaV6yaMlzUI/tghBWMhxwTAG2dkBleBeoApG4RosmekyaKYgCh/CiOkLgDe8wOOCU1GhoaQE7c8U9CUyFd7ezY5IgxiMdJSywCLDcjuvkhPQ0sNwI9aVKb9cwk754Oaj5B3CNTFJBGGBG3CUVDw3fo0N0L+7gW5ck1QJ1wSBFA7gK/Wc/RZVun08XRgf4T9EfJGVLREVFaTUVAAJCSEYjKcPDehS2mpE2fxvadZfJvnJDX3xzU75OxrQ2UMnZnQ5JuKVV3y26OaFoOWUvmETgCsIhl3wkWeZr59nE0JswhqFEUnQqlMdzNuJH3Gk1oddIthwqUOrPJFy8rPZFTbMaLJl8TfzWYycnS7Y2Ku4hOjKwXIcLr5KHLiGCn4uYAWO5r7zDHynV84j6Eznd86mq9XqsiJWAxvnLGYxQ3yq71w/Q2MgTtTep/NZ+9ufiVciMmHPY1YjPQ0KTcpEYIJzpGLikkWwyuVmgklsbtZ90/v/NTtP/4f/t/6A0eiItJdQUMZAAAAAElFTkSuQmCC", "w": 19, "h": 22}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAWCAYAAADNX8xBAAABcklEQVR42qWUsXGDQBBF33kU43EFl5BC5gouJUElQANyJbgBVAIkCkULDiAl4CrwyA2sAx03EpIA2TvDALfH5+/+fwvrQyb3q3hZC3KkYKCSIwV/BhqoANCED/dsVoDIHMASkO/DCPIATAA1y0gA60oCsPRXaY/wZLMBaDhMZVNLQErdKceQ3CIsAInQUqcx3S7G0vOVbqfAaglISjL/EhWitKTKODIhmj0ZJZnMqjZQ0WN9c3/2SgCCvMXS02MxJPTYWdW8Z3osJoHX/Jw4lTE6b9GEUwXnVXsvP7xCrVvrdvE9T8nYMDmV5z8fKTCYK9+MHzU0hGjP1tIB8Jbu2dYXjITWNfKThsZ7BolUXfUeoOGApUMTYUgI6sI3W33nlQT+SESOlaGhAVVL4BiMPrJ0hGg04dj0M6NRpZHyWJbB+LULpdBENwb2TyWZOG/4a6ASN4Nucm5GyaNBd+fwtqs2b5ZGqytT8Y+QtWyeGfiL8QuYOKmaFLUzNgAAAABJRU5ErkJggg==", "w": 18, "h": 22}], "2": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA0AAAAXCAYAAADQpsWBAAABuUlEQVR42o2TLZLjMBCFP00FT9WeQANMNWAPMMSBJskRYhgiwz2FRBbaZKsWxkQwIjnCiJroJL0gscbezcxGRH/99F73a8GDQ0TK+ulRzHJ++iRAvnrhH5D07/TmQG8O8ihIcprQlSGlzGeMT+tcRWlTUWmNMZreHP7PFPdeYogAHKyd2b4G1U1NnhIxBmbwHYmyufeSrgxhDFh7RDc/CCEA4M5nQghsAE6nk3y/wOA9AHlKAEw5k7cBA2CSdO12Lc9zIaWMrgx13WDtsTC73pHTxHnnAFSR590buDfcUF3Z0kQYw91CbD6y3SnFKOO3icv+J8Zoml1D3dTEEPndPDP4bi1PMQrA86+M6x26MgB0bUelNUPbXsOWTLa7gE9U9khOE3lKxacXv1dLeQoQ6d+Ba/WWhrreXYPa18Iyy1NAMdMYjZOzsvZIDJGu7eaqyRJUNillUsp0aitTzlRa43pHGAM3NbLKaTk8UfkxSm8O6Gxodk0xvsgbvKduaozReErPqTYNK69uXS/q9vFkLkSbhlXSy/uu7Yq55cAYfbcDVPuKpf7Yn3dO5iZNKeOJ6m/QHBPGgCfyB/yl2c+o+X6wAAAAAElFTkSuQmCC", "w": 13, "h": 23}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAXCAYAAAA7kX6CAAABpUlEQVR42qWUra7bQBCFv7kK7issMd2APkCJA01cWOjAks2TOKTQIeU2MYxJpdICmwbcfYIr9QVOQWLnz4kidaQFHu3ZOXNmjuFx6HRm4+0JkMoXVL7QsztIoq5rhRAkCVW9VPXa5+Vs5bGimqZR/pGQRYeZydZLNusNAPu8fI2qJFPVs6V7yHBxm0icg92gOBzY5yXxMDAMcRTLZivG4cB2+4Pddnv8PoGyPKPyBZe93lHN8oxhiPz5Ai7xlFVJ27S4xBNIp3t2qWr3davEOVyZm9GobuDTzwhAmqV0bceq2QDYVNHM1DYtzicYzZX88TBM4BPl8zjGxLGR3OoGPv86g229BI70Ab0BUtWPCQA2tlL+keB8AsDf8hvlfs9q2D0exzj0ru0mmpvVBkk2xKjY/Z56tFtwCN8nUBECkgzAO8f6VHVx+TqA945DjOd+Cm+jeHMukKpeJycokOo91Mdll3gP9f2ijy4IpLq00AgKpAqkemZYXe+5OCl+aa8rVW3mMTMz/idU+WLWzIvnqJ5b1V/654xWG3f1ZaCtlxxivLMUwD/Y7PRnocfgVAAAAABJRU5ErkJggg==", "w": 14, "h": 23}], "3": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAABbUlEQVR42o2UvXnCQAyG3+NJny4tE0BHS8ME9gjJAudJ7AVYQW5SkoYRzASMQBb4Utz5/HsQNcZCOuneTzLkTSCFZ97ck2RQC+4eXdVq7GZIGFXq/JDc3eH8zayTIT72KYG63vmZWlcKOZ/6A1JsB0JzB4BMgMzCk84L6nRAN8p5c4HDvD3MjOv1CjK4XSf33o8YblYRfhXT3/vtGoc18kgSyCQJ772QifNpeJ+wWcqobtkma74+d/UKu1ny7v/zM8gkCTObS7yYTLd6gOQAfn6dPt6X5HlePlS+PNDlEaHGyhEiL5UwC+S990kBMlfYzKo7IAzQIaI7TBF678ke4JyTmS2R36rEJbeN0epQHWB3HOl6xN0qcT7RNNtXH5BaUKdFCuBqee+jr1aW/rDZ86Dep6dfqfEKr/6f1jvP4LkVReGyEHOUx1ZVVa+SJmMpibZtk7Msy+yI91KXZRmUj6RTVNM02Xmfj3LTNO4PzIAVmMmMuZsAAAAASUVORK5CYII=", "w": 16, "h": 24}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABEAAAAYCAYAAAAcYhYyAAABf0lEQVR42p2UMXbCMBBEv3jcgxOYLq2btGngCM4FpJNYTUpyBLlJSeUjQJuGI5ALTApJYBlMTPY9PVsrabyzmjHMC4EUn7exmHFeNPlsy39AxMHBroODG1Q1M0IIYveaKUiZUszNqiRufN8nQjIGYjXvbzebzRSAgCPwHQIAfd/jG2C9ApxJW8zMxiaAnzYC7L4AZK39+0oOaQAKIYhGglYhhDhPa1N0AEgArMsc4xxgJulUt6BzJHXppzIdJSr5/TBYH82vICOu2p/jyEDWWo18kIEG8qa9DGutJLE/o2GVGWjQ+GFjJfCpASeoavj8wB4rfHVEzd4YY3RPY4syl+6+quHYX9X5UrZ5rJFl6ZeOvj+BOwHgtcIboDnhnJs0XnHFm83GAPgGvPexGoC1v3goJBtMGU7W2uIGYr5NCm3TWnvXxcpfqOv6jkEd222kF9edmayCsXAKHRZCvInlI//k6Lru4d9swRMxZf+nQOq6ZtR4mEMl92VYhfe+OPcLzMPy5iOtHF0AAAAASUVORK5CYII=", "w": 17, "h": 24}], "4": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAYCAYAAAAlBadpAAABtklEQVR42p2UPY7bMBCFvwm23yNIhVu52DaAG59AOoJTpvIFAuQEzAWsI1AXiBsD224htSqoEwQ5wUtBWn+WAyQDEKJAct68x8eBFJKQxP+EvPcCNOXSPOFm1petRJLMzATYvDIz20aeo0xVBIHTM0o2RwNi9lPaWQ9Ak7acH2F/U2rFOSJdnPyxkD8WqYJH3p/mPy1FnNQ/BLDLdlRZC6cs7QhSWCYZkVsKtZ6pgotLqIl7YFZN5CxdHN37DYDiW4PlDn+sAaiup4gQznB1AHTvN/qhn8ouPh+igrkDSsqfrfH1O1COJd4B5pxHFfuhR+GMlBlAVTKq3X3Avj6MB6trt3JZUlYSyAt5gRvH/b7jzTit704tBRk7Xjmkq7wx0AOwp+Ouz75uJnsmB1nTNIIKvTV0H/BaORTiXL/cKBZgC4fFg4lTNSzEUsgj72py5sIkZVnas2dnuaPHA+HxVdmX5Jz6bebnx2h9fkdfNoK7iuCS06K7FKLfV28+IpuZOCmhDlHZClPI48ZMT+icNHp3+jptV7XdUbQay+QjwHLtZdUUtmPRFP4pgpbUVoL9PRqot1f+ACBuReD8sMrUAAAAAElFTkSuQmCC", "w": 15, "h": 24}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAYCAYAAAAYl8YPAAAB4ElEQVR42pWUMY7bMBBFHw3XyRHkYlu5SBvAjU9A9mmUC8QnUS5gNQFSkkVqNwa2dUG3W0gnCHyCn0KULCmS1zuAIGEoPs78mSE8Z5q8Z231HkTS1EHyiY9Yv6mQoFYCSBLe+4/B+sgKCUp1USXQfzCzCDmWhN8VLotQ/ZwsH2b3TjXTDasbluvrGZdFIg6/r/A+A+zDNEb0G1Yn/w2AvfvFp+MOoI3w9AcIg78tsFnOznuvTo8b9i74sZTf54Ky1a5GqlH0JP9yG+iGVSSXjqV0LBXJ06a6h0B7QIIJYD0AGWOMAPOZINVgNl06Fk7jk2NxJv9atBlR4U5XVlPQONYMdBloFbheYOvKWZnWACGEKciYDZKsMQR5n2G/bNqFTQvaVjsiZwBeshfgKvO4ZVOXm2ZG4B/GfEcRl+DhAcb7tghJ8OhRJO8LEwvbj1lXUbMwj601Rl1avfD+QP639V1fz2yrHXAwsxPQfYQQBiDbd/9Q/LfmrRut5cEeDnTbU3V6yr7HYmFTE/M8bARYeL8LG0YD964fHnSPnJkCFEn9qsH7S+92zpmuuYe/hxDkXNMXYD2CVQYoE2B0dz1lq1ElCw2qx7MX6QysEFRNP4OzNGNIMzxMcfE0PRmR5tb/Abp8deP9nkxnAAAAAElFTkSuQmCC", "w": 19, "h": 24}], "5": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAAAaCAYAAABctMd+AAACOUlEQVR42pWVMZLaQBBFX29tbJdPoIQUMkcOtaETcwRxATiBj8BeQBxBJBtCQupMpAqsE7jYC3wH02IGgUBM1ZRmWtKf7t+/e4wRQyAAC1tj5Hi5jXW5Ngcsk4OeApcEoHp5BtUO2PUO2D95QAcqSVAjakQRAHbhEAES6K8/S7eNozUCirXvYwTaOegumeUD8BenI4yfQA3kwPvZaumi9XUOFA8oerGtSZLRQH0IpFa/ofoHrC8/Lv3ZOvctsLkWQZLQub/9JZtlwCrsJ5m7B2p7P2UOnEXvnxv1MuahBFH5LPy5DjnQHe5fh8Bnn76YwqICJkADKmV2NHWy7CLxAOxREV1z6MB8gC1M5SyY36qYA42sUKjg9ANOf5z3Jsqk3EAhWYfa3qH2dcjr9ui771wh7C0obG+mPKGnPyJH6ySyo3NriCqh8cNr4QN2m2huXTU2wLm0lJE7DVMw88Na57wrskl4nycgxSNabGtyzZsktoegiHnqXhZ/3CSge+DtTkItooBZAJ5koKWMfVI5rr1FEWgwsHxEP7c0B/NvkE3huDKRO3CeRHHZ729eIrelWAd+2yM0qVKaQdXZWKOoA5GnL8Hw9fOyFGmDos7kD4Df9rwJQO0xzOpwtw3Z+Du0itKbZbHHVIeeLKc+i+EbyW5S0iShb3q52Lt96jR1hTV/lNAqaVR9BzrgHFg68NyB2ySCeD3e8LxKpLYK7yV12rfuR0lm7ya/XMzv3pjogY6oezz2Gtzdb/4DvaYLcQ+AlGcAAAAASUVORK5CYII=", "w": 23, "h": 26}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAAaCAYAAABCfffNAAACeklEQVR42rWWMWgTURjHfxdcHGLIWNBcl4M0KeloUBzENJmEYkRwK4FmKpQrjWOHrkLTQOmQknKzJFk6vWDpZElGRe1Bl14cHKU9Z59DeY8Xk9omxoMH9967+/7v+3/f9/8eAD0/lBZI/vejgNTo+aHs+eF0gZXhpZInTcBp2I6ol1/A3WQUZ2GGfGGZrh9OzYGIouVNTfDELgLw9NlzsskoEqwpsXRFFaBPny8sA3AZtKYCFDEn2WSUpjgBoLxeHorZpDEaecqYXZQAtpPg0/uqZYHcqAm9/3atYE3siTrxZdAamHf9kLOP3/X456wz07jnhzJmF+VBuy9jdlEulbzpFa0FMpNztfGYXdSAisqJ6VIFCbD2ep50Kq73muKEjvAwqZyYqp4fyvPzcylBNhoNmcm52hPl3biUDaVwNhnFnp0d+Mh2EjTFCcFZn529Ko12n0zOvTXQHXOiivHgw7sr+uKLwGeCsz4A1WqVnb3qAI0TeQLg/7zP/ONXpFNx9ne3AKhv10mn4hrQVIqxi3Gp5Mnjo0NsJ6EN2k6C/d0tLTfquQha1th0ARwfHdIRHiurm3SEB8DK6qam6/TbqVH5rfFlRVW3KZJKw+rb9SFNm3swR+lFwpqoEM0iNAuxUhO6sam928QlMmoxnYpTXi9jOwkug5ZOiJeFRwPfdYRHo92/MQEi120oejZqgq4fchG0rGwyypevP3AWZjSlruvS9cO/toIhkFFN6mEyqtdc16W+XR/IrHxhmUa7zz27yI0UWjCkwJWakKbkVGpiwIgFOj6mqF57GbFAB1cBmFekTM6VSqEV+Kju+ee4ViTVadS6Mqx+Gqcd/waywI+7fxMq+AAAAABJRU5ErkJggg==", "w": 25, "h": 26}]};
+const BOSS_SPRITES_RAW = {"0": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAUCAYAAABvVQZ0AAAB4ElEQVR42pWUPW7bQBBG38oB0gVyKndjGAt3dGcgjZNiWbKxylSBVbKhTuDkBGLj0kJOIAIBmwDehm06qwtYeE8QxAfQppC4oiTqJ9MQmMW+/Wa+4SgOh+/IKY5NNpCX5ztEorWkczPq2hEP7Nb93i5SA7K2xNoy5Bv409Rsqe7tq2/wJYd3Ce6PMLpfAbUWtJYtYAPz3nvG43Fz4Ef3ljTNAChLSxStgHXtsNYSD6xql9rb1fA0zXh4yENyOJyEnjlXMxy5rYu9pSyV57mvqoosM+GwUZamGY+PdwdtPwF8v9//unjVcXNzxsXFey7PfsPby6AG4HPSB2A+P+HThzk/fv791mlAVVUURYFIRBTJ2otlaTkmAqwoCgAVxyPk1GFMQlmWmGuYfs+QUxea71zdOdBv9r2UfFyVaEyyMbx1pzKVZVmw92lqMCYJrtlf69O/L1RrzpRSyr88L1yz1iKiF0PrZphrQpltdcsRUe2eKaWUbw+giEZrwc3yxW/VUhjfpsxcstuABnR+NVHnV5OQNMbAawmvlnziiG9TAEaZ7IV1bpO6dmgtiGgiqRnnizKb77It/uAKWv7IoT8ies1FEd3unVKHFuMmcBMCBBPUMZu2DeyAhAoV/xd+35b+B4IU2Z1nVqDaAAAAAElFTkSuQmCC", "w": 19, "h": 20}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAUCAYAAACAl21KAAABmUlEQVR42o2UMXKrMBCGP3lc+wpKQYsvgUua0GfmDZRpzElQk9LMO8FzQ2md4HWmpbDadDnBpnCkSAHb0QwzwO7+/P/+yyoeH4nu1a0ktVQkIsoYI/s6DTo3AvC07We18YOIiALwINUfE4L//u6XwALGOgYxxgjAZjNi/+eUZcE4OpybZlIu59oDCqDUFwpVVcnxeAyJp1MXGHgwz8ragV1lE0UrQIwxAeRyrjkcaoZhYLdrAchz/dCRFUDbtgl60/SUZZkkap0lPfrpaNrsjw7nRqb3PCmIpTk3onWeOPm07dXqFtWm6Wma/qEkD7peCr69GU6nK7thsAC8vmQ/ZWHtQFGUADIbyMu5Zpq+Lfe9yTKdsHBuDHlN69Qio7ho6XhmXyMQpEk8ZHEj4x54AGstRVFgrU0MU96tONkXq82VWWccuR4C26V/bXWPuvCsANq9Jsuu1zS52wMZu+ETnRtRHOMVEoPM1skaUNZa0Xr+pc5c3z0XiUN395EcOp38Dt65b4YBRD1abEHGodNhfn4Dcjfw2xXrzyd/aOY5Pw/HNQAAAABJRU5ErkJggg==", "w": 18, "h": 20}], "1": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAWCAYAAAAinad/AAAB40lEQVR42q2VO5KjMBCGP7kmXh9BE5DiSzDhJlB7AnwB+yTMBfARRLIhPsFUTQApgXSEmQv0BnoYbFhvsKpSUTRdrf4fLeDvS8K+j62u3XaVQYQBi0lFLSbGVgu+bBVTHBAGNBk9DRkaTcaV6yaMlzUI/tghBWMhxwTAG2dkBleBeoApG4RosmekyaKYgCh/CiOkLgDe8wOOCU1GhoaQE7c8U9CUyFd7ezY5IgxiMdJSywCLDcjuvkhPQ0sNwI9aVKb9cwk754Oaj5B3CNTFJBGGBG3CUVDw3fo0N0L+7gW5ck1QJ1wSBFA7gK/Wc/RZVun08XRgf4T9EfJGVLREVFaTUVAAJCSEYjKcPDehS2mpE2fxvadZfJvnJDX3xzU75OxrQ2UMnZnQ5JuKVV3y26OaFoOWUvmETgCsIhl3wkWeZr59nE0JswhqFEUnQqlMdzNuJH3Gk1oddIthwqUOrPJFy8rPZFTbMaLJl8TfzWYycnS7Y2Ku4hOjKwXIcLr5KHLiGCn4uYAWO5r7zDHynV84j6Eznd86mq9XqsiJWAxvnLGYxQ3yq71w/Q2MgTtTep/NZ+9ufiVciMmHPY1YjPQ0KTcpEYIJzpGLikkWwyuVmgklsbtZ90/v/NTtP/4f/t/6A0eiItJdQUMZAAAAAElFTkSuQmCC", "w": 19, "h": 22}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAWCAYAAADNX8xBAAABcklEQVR42qWUsXGDQBBF33kU43EFl5BC5gouJUElQANyJbgBVAIkCkULDiAl4CrwyA2sAx03EpIA2TvDALfH5+/+fwvrQyb3q3hZC3KkYKCSIwV/BhqoANCED/dsVoDIHMASkO/DCPIATAA1y0gA60oCsPRXaY/wZLMBaDhMZVNLQErdKceQ3CIsAInQUqcx3S7G0vOVbqfAaglISjL/EhWitKTKODIhmj0ZJZnMqjZQ0WN9c3/2SgCCvMXS02MxJPTYWdW8Z3osJoHX/Jw4lTE6b9GEUwXnVXsvP7xCrVvrdvE9T8nYMDmV5z8fKTCYK9+MHzU0hGjP1tIB8Jbu2dYXjITWNfKThsZ7BolUXfUeoOGApUMTYUgI6sI3W33nlQT+SESOlaGhAVVL4BiMPrJ0hGg04dj0M6NRpZHyWJbB+LULpdBENwb2TyWZOG/4a6ASN4Nucm5GyaNBd+fwtqs2b5ZGqytT8Y+QtWyeGfiL8QuYOKmaFLUzNgAAAABJRU5ErkJggg==", "w": 18, "h": 22}], "2": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA0AAAAXCAYAAADQpsWBAAABuUlEQVR42o2TLZLjMBCFP00FT9WeQANMNWAPMMSBJskRYhgiwz2FRBbaZKsWxkQwIjnCiJroJL0gscbezcxGRH/99F73a8GDQ0TK+ulRzHJ++iRAvnrhH5D07/TmQG8O8ihIcprQlSGlzGeMT+tcRWlTUWmNMZreHP7PFPdeYogAHKyd2b4G1U1NnhIxBmbwHYmyufeSrgxhDFh7RDc/CCEA4M5nQghsAE6nk3y/wOA9AHlKAEw5k7cBA2CSdO12Lc9zIaWMrgx13WDtsTC73pHTxHnnAFSR590buDfcUF3Z0kQYw91CbD6y3SnFKOO3icv+J8Zoml1D3dTEEPndPDP4bi1PMQrA86+M6x26MgB0bUelNUPbXsOWTLa7gE9U9khOE3lKxacXv1dLeQoQ6d+Ba/WWhrreXYPa18Iyy1NAMdMYjZOzsvZIDJGu7eaqyRJUNillUsp0aitTzlRa43pHGAM3NbLKaTk8UfkxSm8O6Gxodk0xvsgbvKduaozReErPqTYNK69uXS/q9vFkLkSbhlXSy/uu7Yq55cAYfbcDVPuKpf7Yn3dO5iZNKeOJ6m/QHBPGgCfyB/yl2c+o+X6wAAAAAElFTkSuQmCC", "w": 13, "h": 23}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAXCAYAAAA7kX6CAAABpUlEQVR42qWUra7bQBCFv7kK7issMd2APkCJA01cWOjAks2TOKTQIeU2MYxJpdICmwbcfYIr9QVOQWLnz4kidaQFHu3ZOXNmjuFx6HRm4+0JkMoXVL7QsztIoq5rhRAkCVW9VPXa5+Vs5bGimqZR/pGQRYeZydZLNusNAPu8fI2qJFPVs6V7yHBxm0icg92gOBzY5yXxMDAMcRTLZivG4cB2+4Pddnv8PoGyPKPyBZe93lHN8oxhiPz5Ai7xlFVJ27S4xBNIp3t2qWr3davEOVyZm9GobuDTzwhAmqV0bceq2QDYVNHM1DYtzicYzZX88TBM4BPl8zjGxLGR3OoGPv86g229BI70Ab0BUtWPCQA2tlL+keB8AsDf8hvlfs9q2D0exzj0ru0mmpvVBkk2xKjY/Z56tFtwCN8nUBECkgzAO8f6VHVx+TqA945DjOd+Cm+jeHMukKpeJycokOo91Mdll3gP9f2ijy4IpLq00AgKpAqkemZYXe+5OCl+aa8rVW3mMTMz/idU+WLWzIvnqJ5b1V/654xWG3f1ZaCtlxxivLMUwD/Y7PRnocfgVAAAAABJRU5ErkJggg==", "w": 14, "h": 23}], "3": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAABbUlEQVR42o2UvXnCQAyG3+NJny4tE0BHS8ME9gjJAudJ7AVYQW5SkoYRzASMQBb4Utz5/HsQNcZCOuneTzLkTSCFZ97ck2RQC+4eXdVq7GZIGFXq/JDc3eH8zayTIT72KYG63vmZWlcKOZ/6A1JsB0JzB4BMgMzCk84L6nRAN8p5c4HDvD3MjOv1CjK4XSf33o8YblYRfhXT3/vtGoc18kgSyCQJ772QifNpeJ+wWcqobtkma74+d/UKu1ny7v/zM8gkCTObS7yYTLd6gOQAfn6dPt6X5HlePlS+PNDlEaHGyhEiL5UwC+S990kBMlfYzKo7IAzQIaI7TBF678ke4JyTmS2R36rEJbeN0epQHWB3HOl6xN0qcT7RNNtXH5BaUKdFCuBqee+jr1aW/rDZ86Dep6dfqfEKr/6f1jvP4LkVReGyEHOUx1ZVVa+SJmMpibZtk7Msy+yI91KXZRmUj6RTVNM02Xmfj3LTNO4PzIAVmMmMuZsAAAAASUVORK5CYII=", "w": 16, "h": 24}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABEAAAAYCAYAAAAcYhYyAAABf0lEQVR42p2UMXbCMBBEv3jcgxOYLq2btGngCM4FpJNYTUpyBLlJSeUjQJuGI5ALTApJYBlMTPY9PVsrabyzmjHMC4EUn7exmHFeNPlsy39AxMHBroODG1Q1M0IIYveaKUiZUszNqiRufN8nQjIGYjXvbzebzRSAgCPwHQIAfd/jG2C9ApxJW8zMxiaAnzYC7L4AZK39+0oOaQAKIYhGglYhhDhPa1N0AEgArMsc4xxgJulUt6BzJHXppzIdJSr5/TBYH82vICOu2p/jyEDWWo18kIEG8qa9DGutJLE/o2GVGWjQ+GFjJfCpASeoavj8wB4rfHVEzd4YY3RPY4syl+6+quHYX9X5UrZ5rJFl6ZeOvj+BOwHgtcIboDnhnJs0XnHFm83GAPgGvPexGoC1v3goJBtMGU7W2uIGYr5NCm3TWnvXxcpfqOv6jkEd222kF9edmayCsXAKHRZCvInlI//k6Lru4d9swRMxZf+nQOq6ZtR4mEMl92VYhfe+OPcLzMPy5iOtHF0AAAAASUVORK5CYII=", "w": 17, "h": 24}], "4": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAYCAYAAAAlBadpAAABtklEQVR42p2UPY7bMBCFvwm23yNIhVu52DaAG59AOoJTpvIFAuQEzAWsI1AXiBsD224htSqoEwQ5wUtBWn+WAyQDEKJAct68x8eBFJKQxP+EvPcCNOXSPOFm1petRJLMzATYvDIz20aeo0xVBIHTM0o2RwNi9lPaWQ9Ak7acH2F/U2rFOSJdnPyxkD8WqYJH3p/mPy1FnNQ/BLDLdlRZC6cs7QhSWCYZkVsKtZ6pgotLqIl7YFZN5CxdHN37DYDiW4PlDn+sAaiup4gQznB1AHTvN/qhn8ouPh+igrkDSsqfrfH1O1COJd4B5pxHFfuhR+GMlBlAVTKq3X3Avj6MB6trt3JZUlYSyAt5gRvH/b7jzTit704tBRk7Xjmkq7wx0AOwp+Ouz75uJnsmB1nTNIIKvTV0H/BaORTiXL/cKBZgC4fFg4lTNSzEUsgj72py5sIkZVnas2dnuaPHA+HxVdmX5Jz6bebnx2h9fkdfNoK7iuCS06K7FKLfV28+IpuZOCmhDlHZClPI48ZMT+icNHp3+jptV7XdUbQay+QjwHLtZdUUtmPRFP4pgpbUVoL9PRqot1f+ACBuReD8sMrUAAAAAElFTkSuQmCC", "w": 15, "h": 24}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAYCAYAAAAYl8YPAAAB4ElEQVR42pWUMY7bMBBFHw3XyRHkYlu5SBvAjU9A9mmUC8QnUS5gNQFSkkVqNwa2dUG3W0gnCHyCn0KULCmS1zuAIGEoPs78mSE8Z5q8Z231HkTS1EHyiY9Yv6mQoFYCSBLe+4/B+sgKCUp1USXQfzCzCDmWhN8VLotQ/ZwsH2b3TjXTDasbluvrGZdFIg6/r/A+A+zDNEb0G1Yn/w2AvfvFp+MOoI3w9AcIg78tsFnOznuvTo8b9i74sZTf54Ky1a5GqlH0JP9yG+iGVSSXjqV0LBXJ06a6h0B7QIIJYD0AGWOMAPOZINVgNl06Fk7jk2NxJv9atBlR4U5XVlPQONYMdBloFbheYOvKWZnWACGEKciYDZKsMQR5n2G/bNqFTQvaVjsiZwBeshfgKvO4ZVOXm2ZG4B/GfEcRl+DhAcb7tghJ8OhRJO8LEwvbj1lXUbMwj601Rl1avfD+QP639V1fz2yrHXAwsxPQfYQQBiDbd/9Q/LfmrRut5cEeDnTbU3V6yr7HYmFTE/M8bARYeL8LG0YD964fHnSPnJkCFEn9qsH7S+92zpmuuYe/hxDkXNMXYD2CVQYoE2B0dz1lq1ElCw2qx7MX6QysEFRNP4OzNGNIMzxMcfE0PRmR5tb/Abp8deP9nkxnAAAAAElFTkSuQmCC", "w": 19, "h": 24}], "5": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAAAaCAYAAABctMd+AAACOUlEQVR42pWVMZLaQBBFX29tbJdPoIQUMkcOtaETcwRxATiBj8BeQBxBJBtCQupMpAqsE7jYC3wH02IGgUBM1ZRmWtKf7t+/e4wRQyAAC1tj5Hi5jXW5Ngcsk4OeApcEoHp5BtUO2PUO2D95QAcqSVAjakQRAHbhEAES6K8/S7eNozUCirXvYwTaOegumeUD8BenI4yfQA3kwPvZaumi9XUOFA8oerGtSZLRQH0IpFa/ofoHrC8/Lv3ZOvctsLkWQZLQub/9JZtlwCrsJ5m7B2p7P2UOnEXvnxv1MuahBFH5LPy5DjnQHe5fh8Bnn76YwqICJkADKmV2NHWy7CLxAOxREV1z6MB8gC1M5SyY36qYA42sUKjg9ANOf5z3Jsqk3EAhWYfa3qH2dcjr9ui771wh7C0obG+mPKGnPyJH6ySyo3NriCqh8cNr4QN2m2huXTU2wLm0lJE7DVMw88Na57wrskl4nycgxSNabGtyzZsktoegiHnqXhZ/3CSge+DtTkItooBZAJ5koKWMfVI5rr1FEWgwsHxEP7c0B/NvkE3huDKRO3CeRHHZ729eIrelWAd+2yM0qVKaQdXZWKOoA5GnL8Hw9fOyFGmDos7kD4Df9rwJQO0xzOpwtw3Z+Du0itKbZbHHVIeeLKc+i+EbyW5S0iShb3q52Lt96jR1hTV/lNAqaVR9BzrgHFg68NyB2ySCeD3e8LxKpLYK7yV12rfuR0lm7ya/XMzv3pjogY6oezz2Gtzdb/4DvaYLcQ+AlGcAAAAASUVORK5CYII=", "w": 23, "h": 26}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAAaCAYAAABCfffNAAACeklEQVR42rWWMWgTURjHfxdcHGLIWNBcl4M0KeloUBzENJmEYkRwK4FmKpQrjWOHrkLTQOmQknKzJFk6vWDpZElGRe1Bl14cHKU9Z59DeY8Xk9omxoMH9967+/7v+3/f9/8eAD0/lBZI/vejgNTo+aHs+eF0gZXhpZInTcBp2I6ol1/A3WQUZ2GGfGGZrh9OzYGIouVNTfDELgLw9NlzsskoEqwpsXRFFaBPny8sA3AZtKYCFDEn2WSUpjgBoLxeHorZpDEaecqYXZQAtpPg0/uqZYHcqAm9/3atYE3siTrxZdAamHf9kLOP3/X456wz07jnhzJmF+VBuy9jdlEulbzpFa0FMpNztfGYXdSAisqJ6VIFCbD2ep50Kq73muKEjvAwqZyYqp4fyvPzcylBNhoNmcm52hPl3biUDaVwNhnFnp0d+Mh2EjTFCcFZn529Ko12n0zOvTXQHXOiivHgw7sr+uKLwGeCsz4A1WqVnb3qAI0TeQLg/7zP/ONXpFNx9ne3AKhv10mn4hrQVIqxi3Gp5Mnjo0NsJ6EN2k6C/d0tLTfquQha1th0ARwfHdIRHiurm3SEB8DK6qam6/TbqVH5rfFlRVW3KZJKw+rb9SFNm3swR+lFwpqoEM0iNAuxUhO6sam928QlMmoxnYpTXi9jOwkug5ZOiJeFRwPfdYRHo92/MQEi120oejZqgq4fchG0rGwyypevP3AWZjSlruvS9cO/toIhkFFN6mEyqtdc16W+XR/IrHxhmUa7zz27yI0UWjCkwJWakKbkVGpiwIgFOj6mqF57GbFAB1cBmFekTM6VSqEV+Kju+ee4ViTVadS6Mqx+Gqcd/waywI+7fxMq+AAAAABJRU5ErkJggg==", "w": 25, "h": 26}]};
     const BOSS_IMAGES = {};
     Object.entries(BOSS_SPRITES_RAW).forEach(([stageIdx, pair]) => {
       BOSS_IMAGES[stageIdx] = pair.map(item => {
@@ -1522,6 +1534,12 @@
       document.getElementById("screen-menu").classList.add("hidden");
       document.getElementById("screen-clear").classList.remove("hidden");
 
+      const homeBtn = document.getElementById("btn-home");
+      homeBtn.textContent = "TOWN";
+      homeBtn.title = "출제 선택(마을) 화면으로 이동";
+      homeBtn.classList.remove("close-menu");
+      homeBtn.classList.remove("hidden");
+
       stopClearAnimation();
       clearAnimFrame = 1;
       updateQuestStageUI(clearAnimFrame);
@@ -1533,7 +1551,7 @@
 
     // 16비트 Web Audio 합성 효과음
     function playTone(type) {
-      if (!sfxEnabled) return;
+      if (!settings.sfxEnabled) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const now = audioCtx.currentTime;
@@ -1717,6 +1735,10 @@
     }
 
     function syncSettingsUI() {
+      const sfxBtn = document.getElementById("opt-sfx-toggle");
+      sfxBtn.textContent = settings.sfxEnabled ? "ON" : "OFF";
+      sfxBtn.classList.toggle("on", settings.sfxEnabled);
+
       const shuffleBtn = document.getElementById("opt-shuffle-toggle");
       shuffleBtn.textContent = settings.shuffleOptions ? "ON" : "OFF";
       shuffleBtn.classList.toggle("on", settings.shuffleOptions);
@@ -1882,7 +1904,9 @@
       document.getElementById("screen-quiz").classList.remove("hidden");
 
       const homeBtn = document.getElementById("btn-home");
-      homeBtn.textContent = "MENU";
+      homeBtn.textContent = "TOWN";
+      homeBtn.title = "출제 선택(마을) 화면으로 이동";
+      homeBtn.classList.remove("hidden");
       homeBtn.classList.remove("close-menu");
       updateQuestStageUI();
       saveActiveSession();
@@ -1905,7 +1929,9 @@
           `${currentIndex + 1} / ${activeQueue.length}`;
         resumeBar.classList.remove("hidden");
         cancelBtn.classList.remove("hidden");
-        homeBtn.textContent = "CLOSE";
+        homeBtn.textContent = "BATTLE";
+        homeBtn.title = "문제 풀이(전투) 화면으로 복귀";
+        homeBtn.classList.remove("hidden");
         homeBtn.classList.add("close-menu");
         updateQuestStageUI();
         saveActiveSession();
@@ -1919,8 +1945,10 @@
         clearActiveSession();
         resumeBar.classList.add("hidden");
         cancelBtn.classList.add("hidden");
-        homeBtn.textContent = "MENU";
+        homeBtn.textContent = "TOWN";
+        homeBtn.title = "출제 선택(마을) 화면으로 이동";
         homeBtn.classList.remove("close-menu");
+        homeBtn.classList.add("hidden");
         document.getElementById("quest-stage-panel").classList.add("hidden");
       }
       updateMatchedCount();
@@ -2052,11 +2080,9 @@
         if (colonIdx !== -1) {
           const head = replaceCircled(note.slice(0, colonIdx + 1));
           const body = note.slice(colonIdx + 1);
-          return `${head}${body}
-(※ 다항목 열거 ①~⑥ 해설은 원문 번호 기준)`;
+          return `${head}${body}\n(※ 다항목 열거 ①~⑥ 해설은 원문 번호 기준)`;
         }
-        return `${note}
-(※ 다항목 열거 ①~⑥ 해설은 원문 번호 기준)`;
+        return `${note}\n(※ 다항목 열거 ①~⑥ 해설은 원문 번호 기준)`;
       }
 
       return replaceCircled(note);
@@ -2282,15 +2308,8 @@
       }
     });
 
-    document.getElementById("btn-sfx").addEventListener("click", (e) => {
-      sfxEnabled = !sfxEnabled;
-      e.target.textContent = sfxEnabled ? "SFX:ON" : "SFX:OFF";
-      e.target.classList.toggle("active", sfxEnabled);
-      if (sfxEnabled) playTone("cursor");
-    });
-
     // =========================================================
-    // 신설 [CONFIG] 설정 모달 이벤트
+    // [CONFIG] 설정 모달 이벤트
     // =========================================================
     const modalConfig = document.getElementById("modal-config");
 
@@ -2310,6 +2329,13 @@
         playTone("cursor");
         modalConfig.classList.remove("open");
       }
+    });
+
+    document.getElementById("opt-sfx-toggle").addEventListener("click", () => {
+      settings.sfxEnabled = !settings.sfxEnabled;
+      saveSettings();
+      syncSettingsUI();
+      if (settings.sfxEnabled) playTone("cursor");
     });
 
     document.getElementById("opt-shuffle-toggle").addEventListener("click", () => {
