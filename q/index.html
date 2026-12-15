@@ -590,6 +590,7 @@
       font-size: 13px;
       color: #d6e2ff;
       margin-bottom: 4px;
+      white-space: pre-line;
       word-break: keep-all;
     }
 
@@ -726,7 +727,7 @@
   <div class="app-shell">
     <!-- 상단 헤더 -->
     <header class="sfc-box hud-header">
-      <div class="game-title">Quiz Quest -REALTOR</div>
+      <div class="game-title">Quiz Quest - REALTOR</div>
       <div class="hud-actions">
         <button id="btn-sfx" class="pixel-btn active" type="button" title="효과음 켜기/끄기">SFX:ON</button>
         <button id="btn-home" class="pixel-btn" type="button" title="메인 메뉴">MENU</button>
@@ -1002,7 +1003,7 @@
         box: "○ 자연적·인문적 조건에 따라 다른 토지와 구별되는 가격(가치)수준이 비슷한 일단의 토지는 (ㄱ)이다.\n○ 하천 양쪽에 연속적으로 설치한 제방으로부터 하천 쪽에 있는 토지는 (ㄴ)이다.",
         options: ["ㄱ: 획지, ㄴ: 제내지", "ㄱ: 획지, ㄴ: 제외지", "ㄱ: 단지, ㄴ: 제내지", "ㄱ: 단지, ㄴ: 제외지", "ㄱ: 필지, ㄴ: 제외지"],
         answer: 2,
-        note: "제37회 1차 1교시 1번 | [해설] 제방으로부터 하천 쪽에 있는 토지는 제외지이다."
+        note: "제37회 1차 1교시 1번 | [해설] ① 획지(ㄱ)는 인위적·자연적·행정적 조건에 따라 다른 토지와 구별되는 가격 수준이 비슷한 일단의 토지(경제적 개념)이며, 필지는 하나의 지번이 붙는 토지의 등록 단위(법률적 개념)이다. ② 제외지(ㄴ)는 제방으로부터 하천 쪽(물이 흐르는 쪽)에 있는 토지이며, 제내지는 제방으로부터 주거지·농경지 쪽(안쪽)에 있는 토지이다."
       }
     ];
 
@@ -1043,7 +1044,7 @@
     let autoNextTimer = null;
 
     // =========================================================
-    // 원더보이 인 몬스터랜드 모티브 도트 그래픽
+    // 원더보이 인 몬스터랜드(Wonder Boy in Monster Land) 모티브 도트 그래픽
     // =========================================================
     const PALETTE = {
       '.': null, // 완전 투명 배경
@@ -1076,6 +1077,7 @@
     };
 
     const HERO_SPRITES = {
+      // Stage 1 (1~10문제): 금발 + 흰 머리띠 + 흰 사각팬티 맨몸 + 맨주먹
       0: [
         "........KKKKK...........",
         "......KKYYYYYKK.........",
@@ -1096,6 +1098,7 @@
         "......KssK..KssK........",
         ".....KKKK....KKKK......."
       ],
+      // Stage 2 (11~20문제): 흰 머리띠 + 사각팬티 + 마젠타 부츠 + 글라디우스 단검
       1: [
         "........KKKKK...........",
         "......KKYYYYYKK.........",
@@ -1116,6 +1119,7 @@
         ".....KmmmK..KmmmK.......",
         ".....KKKKK..KKKKK......."
       ],
+      // Stage 3 (21~40문제): 마젠타 머리띠 + 마젠타 튜닉(팔 노출) + 마젠타 부츠 + 브로드소드
       2: [
         "........KKKKK...........",
         "......KKYYYYYKK.........",
@@ -1136,6 +1140,7 @@
         ".....KmmmK..KmmmK.......",
         ".....KKKKK..KKKKK......."
       ],
+      // Stage 4 (41~80문제): 황금 머리띠 + 황금 갑옷(팔 노출) + 황금 부츠 + 얇고 긴 그레이트소드
       3: [
         "........KKKKK......K....",
         "......KKYYYYYKK...KWK...",
@@ -1156,6 +1161,7 @@
         ".....KyyyK..KyyyK.......",
         ".....KKKKK..KKKKK......."
       ],
+      // Stage 5 (81~199문제): 남색 머리띠 + 남색 갑옷(팔 노출) + 남색 부츠 + 웅장한 엑스칼리버
       4: [
         "........KKKKK.....KKK...",
         "......KKYYYYYKK..KWWWK..",
@@ -1176,6 +1182,7 @@
         ".....KnnnK..KnnnK.......",
         ".....KKKKK..KKKKK......."
       ],
+      // Final Stage (200문제 이상): 실버 머리띠 + 실버 갑옷(팔 노출) + 실버 부츠 + 레전드 성검(별 로고)
       5: [
         "........KKKKK.....KKK...",
         "......KKYYYYYKK..KCWCK..",
@@ -2017,8 +2024,42 @@
         fbResult.textContent = `▶ 오답입니다! (정답: ${ansText})`;
         fbResult.className = "fb-result ng";
       }
-      fbNote.textContent = q.note || "";
+      fbNote.textContent = formatNoteForDisplay(q.note || "", optionOrder);
       document.getElementById("feedback-panel").classList.add("show");
+    }
+
+    function formatNoteForDisplay(note, optionOrder) {
+      if (!note || !Array.isArray(optionOrder)) return note;
+      const isShuffled = optionOrder.some((origIdx, dispIdx) => origIdx !== dispIdx);
+      if (!isShuffled) return note;
+
+      const circledNums = ["①", "②", "③", "④", "⑤"];
+      const origToDisp = {};
+      optionOrder.forEach((origIdx, dispIdx) => {
+        origToDisp[origIdx + 1] = dispIdx + 1;
+      });
+
+      const replaceCircled = (str) =>
+        str.replace(/[①②③④⑤]/g, (ch) => {
+          const origNum = circledNums.indexOf(ch) + 1;
+          const dispNum = origToDisp[origNum];
+          return dispNum ? circledNums[dispNum - 1] : ch;
+        });
+
+      // ⑥ 이상 번호가 포함된 다항목 열거형 해설은 앞부분('정답 ①~⑤')만 치환하고 본문 열거 번호는 보존
+      if (/[⑥⑦⑧⑨⑩]/.test(note)) {
+        const colonIdx = note.indexOf(":");
+        if (colonIdx !== -1) {
+          const head = replaceCircled(note.slice(0, colonIdx + 1));
+          const body = note.slice(colonIdx + 1);
+          return `${head}${body}
+(※ 다항목 열거 ①~⑥ 해설은 원문 번호 기준)`;
+        }
+        return `${note}
+(※ 다항목 열거 ①~⑥ 해설은 원문 번호 기준)`;
+      }
+
+      return replaceCircled(note);
     }
 
     function renderQuestion() {
@@ -2056,7 +2097,13 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "option-item";
-        btn.innerHTML = `<span class="opt-num">${numLabels[dispIdx]}</span><span>${optText}</span>`;
+        const numSpan = document.createElement("span");
+        numSpan.className = "opt-num";
+        numSpan.textContent = numLabels[dispIdx];
+        const textSpan = document.createElement("span");
+        textSpan.textContent = optText;
+        btn.appendChild(numSpan);
+        btn.appendChild(textSpan);
         btn.addEventListener("click", () => handleSelectOption(dispNum));
         optsEl.appendChild(btn);
       });
