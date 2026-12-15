@@ -21895,8 +21895,7 @@
     });
 
     document.getElementById("btn-abandon-quiz").addEventListener("click", () => {
-      if (!confirm("현재 진행 중인 퀘스트를 중단하고 포기하시겠습니까?
-(누적 학습 통계 및 오답 기록은 유지됩니다.)")) {
+      if (!confirm("현재 진행 중인 퀘스트를 중단하고 포기하시겠습니까?\n(누적 학습 통계 및 오답 기록은 유지됩니다.)")) {
         return;
       }
       playTone("cursor");
