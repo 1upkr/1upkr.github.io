@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Quiz Quest - REALTOR</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css" />
   <style>
     :root {
@@ -43,6 +44,7 @@
       font-size: 14px;
       line-height: 1.65;
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       justify-content: center;
       align-items: flex-start;
@@ -52,6 +54,7 @@
       width: 100%;
       max-width: 640px;
       min-height: 100vh;
+      min-height: 100dvh;
       padding: 10px 10px 24px;
       display: flex;
       flex-direction: column;
@@ -111,12 +114,21 @@
       padding: 5px 9px;
       cursor: pointer;
       border-radius: 2px;
-      transition: transform 0.05s;
+      transition: transform 0.05s, background-color 0.1s;
     }
 
-    .pixel-btn:active {
+    .pixel-btn:hover:not(:disabled) {
+      background: var(--btn-hover);
+    }
+
+    .pixel-btn:active:not(:disabled) {
       transform: translate(2px, 2px);
       box-shadow: 0 0 0 var(--border-dark);
+    }
+
+    .pixel-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
     }
 
     .pixel-btn.active {
@@ -126,7 +138,7 @@
     }
 
     .pixel-btn.primary {
-      background: #1f4f38;
+      background: linear-gradient(180deg, #286b4b 0%, #17422e 100%);
       border-color: var(--accent-green);
       color: #ffffff;
       font-weight: 700;
@@ -134,9 +146,66 @@
       font-size: 14px;
     }
 
+    .pixel-btn.primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #32825c 0%, #1d5239 100%);
+    }
+
+    /* 히어로 QUEST START CTA 버튼 */
+    .quest-cta-card {
+      margin-top: 12px;
+      padding: 12px;
+      background: linear-gradient(180deg, #0b1636 0%, #060c21 100%);
+      border: 2px solid var(--accent-gold);
+      box-shadow:
+        inset 0 0 0 1px #040714,
+        0 3px 0 #040714;
+      text-align: center;
+    }
+
+    .quest-summary-line {
+      font-size: 12px;
+      color: var(--accent-cyan);
+      margin-bottom: 10px;
+      word-break: keep-all;
+    }
+
+    .quest-start-hero {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 16px;
+      letter-spacing: 0.8px;
+      background: linear-gradient(180deg, #2e8555 0%, #195234 100%);
+      border: 2px solid #ffffff;
+      box-shadow:
+        0 0 0 2px var(--accent-gold),
+        3px 4px 0 #040714;
+      color: #ffffff;
+      text-shadow: 2px 2px 0 #082415;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .quest-start-hero:hover:not(:disabled) {
+      background: linear-gradient(180deg, #389e66 0%, #206641 100%);
+    }
+
+    .quest-start-sub {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--accent-gold);
+      text-shadow: 1px 1px 0 #040714;
+    }
+
     .pixel-btn.danger {
       background: #4f1d28;
       border-color: var(--accent-red);
+    }
+
+    .pixel-btn.danger:hover:not(:disabled) {
+      background: #6b2635;
     }
 
     .pixel-btn.close-menu {
@@ -152,12 +221,13 @@
       gap: 6px;
       font-size: 12px;
       text-align: center;
+      padding: 8px 10px;
     }
 
     .stat-cell {
       background: rgba(4, 7, 20, 0.55);
       border: 1px solid var(--border-mid);
-      padding: 5px 4px;
+      padding: 4px;
     }
 
     .stat-label {
@@ -258,43 +328,66 @@
       );
     }
 
-    /* 필터 컨트롤 패널 */
-    .filter-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    /* 필터 컨트롤 패널 (간편 + 상세 아코디언) */
+    .filter-section {
+      display: flex;
+      flex-direction: column;
       gap: 10px;
     }
 
     .filter-group {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-    }
-
-    .filter-group.full {
-      grid-column: 1 / -1;
+      gap: 5px;
     }
 
     .filter-label {
       font-size: 11px;
       color: var(--accent-gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .filter-sub-hint {
+      font-size: 10px;
+      color: var(--text-dim);
     }
 
     .chip-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 6px;
       align-items: center;
+    }
+
+    .chip-row.grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .chip-row.grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
     }
 
     .chip-btn {
       font-family: inherit;
       font-size: 12px;
       color: var(--text-dim);
-      background: rgba(4, 7, 20, 0.65);
+      background: rgba(4, 7, 20, 0.72);
       border: 1px solid var(--border-mid);
-      padding: 5px 8px;
+      padding: 7px 8px;
       cursor: pointer;
+      text-align: center;
+      border-radius: 2px;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--border-light);
+      color: var(--text-main);
     }
 
     .chip-btn.selected {
@@ -302,16 +395,50 @@
       border: 2px solid var(--accent-gold);
       background: #1b3175;
       font-weight: 700;
+      padding: 6px 7px;
+    }
+
+    /* 상세 옵션 아코디언 토글 */
+    .advanced-toggle-btn {
+      width: 100%;
+      margin-top: 2px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--accent-cyan);
+      background: rgba(4, 7, 20, 0.55);
+      border: 1px dashed var(--border-mid);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 2px;
+    }
+
+    .advanced-toggle-btn:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(13, 25, 61, 0.85);
+    }
+
+    .advanced-panel {
+      margin-top: 8px;
+      padding: 10px;
+      background: rgba(4, 7, 20, 0.5);
+      border: 1px solid var(--border-mid);
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .custom-count-input {
-      width: 64px;
+      width: 74px;
       font-family: inherit;
       font-size: 12px;
       color: var(--accent-gold);
       background: #040714;
       border: 1px solid var(--border-mid);
-      padding: 5px 6px;
+      padding: 6px;
       text-align: center;
       user-select: text;
     }
@@ -462,7 +589,7 @@
     .fb-note {
       font-size: 13px;
       color: #d6e2ff;
-      margin-bottom: 10px;
+      margin-bottom: 4px;
       word-break: keep-all;
     }
 
@@ -504,7 +631,7 @@
       margin: 10px 0;
     }
 
-    /* 데이터 관리 / 로딩 화면 */
+    /* 설정 모달 */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -522,23 +649,63 @@
 
     .modal-card {
       width: 100%;
-      max-width: 560px;
+      max-width: 520px;
       max-height: 90vh;
       overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    textarea.json-input {
-      width: 100%;
-      height: 150px;
-      background: #040714;
-      color: var(--accent-green);
-      border: 2px solid var(--border-mid);
-      font-family: 'Galmuri11', monospace;
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed rgba(116, 142, 201, 0.35);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .setting-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .setting-title {
+      font-size: 13px;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .setting-desc {
+      font-size: 11px;
+      color: var(--text-dim);
+      word-break: keep-all;
+    }
+
+    .toggle-pill {
+      font-family: inherit;
       font-size: 12px;
-      padding: 8px;
-      margin: 8px 0;
-      resize: vertical;
-      user-select: text;
+      min-width: 72px;
+      padding: 6px 10px;
+      background: #060c21;
+      color: var(--text-dim);
+      border: 1px solid var(--border-mid);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle-pill.on {
+      background: #1b3175;
+      color: var(--accent-gold);
+      border: 2px solid var(--accent-gold);
+      font-weight: 700;
     }
 
     .hidden {
@@ -547,11 +714,11 @@
 
     .banner-msg {
       font-size: 12px;
-      color: var(--accent-cyan);
+      color: var(--accent-red);
       text-align: center;
-      padding: 6px;
-      background: rgba(4, 7, 20, 0.7);
-      border: 1px solid var(--border-mid);
+      padding: 6px 8px;
+      background: rgba(71, 19, 30, 0.75);
+      border: 1px solid var(--accent-red);
     }
   </style>
 </head>
@@ -561,9 +728,9 @@
     <header class="sfc-box hud-header">
       <div class="game-title">Quiz Quest -REALTOR</div>
       <div class="hud-actions">
-        <button id="btn-sfx" class="pixel-btn active" type="button">SFX:ON</button>
-        <button id="btn-home" class="pixel-btn" type="button">MENU</button>
-        <button id="btn-data" class="pixel-btn" type="button">DATA</button>
+        <button id="btn-sfx" class="pixel-btn active" type="button" title="효과음 켜기/끄기">SFX:ON</button>
+        <button id="btn-home" class="pixel-btn" type="button" title="메인 메뉴">MENU</button>
+        <button id="btn-config" class="pixel-btn" type="button" title="퀴즈 상세 설정 및 초기화">CONFIG</button>
       </div>
     </header>
 
@@ -587,10 +754,10 @@
       </div>
     </section>
 
-    <!-- 메인 메뉴일 때만 표시되는 DB 안내 배너 -->
-    <div id="load-status" class="banner-msg">기출문제 DB(questions.json) 불러오는 중...</div>
+    <!-- DB 로드 실패 시에만 노출되는 경고 배너 -->
+    <div id="load-status" class="banner-msg hidden"></div>
 
-    <!-- 문제 풀이 중 상단 배너 자리에 표시되는 원더보이 인 몬스터랜드 스타일 슬림 도트 게이지 -->
+    <!-- 문제 풀이 중 상단에 표시되는 원더보이 인 몬스터랜드 스타일 슬림 도트 게이지 -->
     <section id="quest-stage-panel" class="sfc-box quest-stage-box hidden" aria-label="퀘스트 진행 게이지">
       <div class="stage-hud-top">
         <span class="stage-rank-tag" id="stage-name">STAGE 1 · 몬스터랜드 입구</span>
@@ -600,7 +767,7 @@
         <canvas id="stage-canvas" width="320" height="36"></canvas>
       </div>
       <div class="stage-gauge-row">
-        <span style="color:var(--accent-gold); font-weight:700;" id="stage-enemy-label">VS 코브라 스네이크</span>
+        <span style="color:var(--accent-gold); font-weight:700;" id="stage-enemy-label">VS 사신 고스트</span>
         <div class="pixel-bar-outer">
           <div class="pixel-bar-fill" id="stage-bar-fill"></div>
         </div>
@@ -608,25 +775,24 @@
       </div>
     </section>
 
-    <!-- 메인 타이틀 / 필터 설정 화면 -->
+    <!-- 메인 타이틀 / 간편 + 상세 필터 설정 화면 -->
     <main id="screen-menu" class="sfc-box">
       <div id="resume-bar" class="sfc-subbox hidden" style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: #1e1507; border-color: var(--accent-gold);">
-        <span style="font-size: 12px; color: var(--accent-gold);">▶ 진행 중인 퀘스트 (<span id="resume-progress-text">1/10</span>)</span>
+        <span style="font-size: 12px; color: var(--accent-gold);">▶ 진행 중인 퀘스트 (<span id="resume-progress-text">1/20</span>)</span>
         <div style="display: flex; gap: 6px;">
-          <button id="btn-abandon-quiz" class="pixel-btn danger" type="button">퀘스트 초기화</button>
+          <button id="btn-abandon-quiz" class="pixel-btn danger" type="button">퀘스트 포기</button>
           <button id="btn-resume-quiz" class="pixel-btn close-menu" type="button">풀이 복귀</button>
         </div>
       </div>
 
-      <div class="filter-grid">
-        <div class="filter-group full">
-          <span class="filter-label">[1] 기출 회차 선택</span>
-          <div class="chip-row" id="filter-round"></div>
-        </div>
-
-        <div class="filter-group full">
-          <span class="filter-label">[2] 시험 과목 선택</span>
-          <div class="chip-row" id="filter-subject">
+      <!-- 1단계: 간편 출제 옵션 (핵심 2가지만 깔끔하게 노출) -->
+      <div class="filter-section">
+        <div class="filter-group">
+          <div class="filter-label">
+            <span>[1] 시험 과목 선택</span>
+            <span class="filter-sub-hint">1차 · 2차 과목별 집중</span>
+          </div>
+          <div class="chip-row grid-3" id="filter-subject">
             <button type="button" class="chip-btn selected" data-val="ALL">전체 과목</button>
             <button type="button" class="chip-btn" data-val="학개론">1차 학개론</button>
             <button type="button" class="chip-btn" data-val="민법">1차 민법</button>
@@ -636,42 +802,67 @@
           </div>
         </div>
 
-        <div class="filter-group full">
-          <span class="filter-label">[3] 출제 알고리즘</span>
-          <div class="chip-row" id="filter-mode">
-            <button type="button" class="chip-btn selected" data-val="SMART">랜덤 (약점우선)</button>
-            <button type="button" class="chip-btn" data-val="RANDOM">완전 무작위</button>
-            <button type="button" class="chip-btn" data-val="WRONG">오답 집중복습</button>
-            <button type="button" class="chip-btn" data-val="UNSOLVED">미풀이 우선</button>
+        <div class="filter-group">
+          <div class="filter-label">
+            <span>[2] 출제 분량 (스테이지)</span>
+            <span class="filter-sub-hint">가볍게 10~20문제부터 시작</span>
+          </div>
+          <div class="chip-row grid-4" id="filter-count-quick">
+            <button type="button" class="chip-btn" data-val="10">10문제<br><span style="font-size:10px;">STAGE.1</span></button>
+            <button type="button" class="chip-btn selected" data-val="20">20문제<br><span style="font-size:10px;">STAGE.2</span></button>
+            <button type="button" class="chip-btn" data-val="40">40문제<br><span style="font-size:10px;">STAGE.3</span></button>
+            <button type="button" class="chip-btn" data-val="ALL">전체<br><span style="font-size:10px;">ALL</span></button>
           </div>
         </div>
 
-        <div class="filter-group full">
-          <span class="filter-label">[4] 출제 문제 수 선택</span>
-          <div class="chip-row" id="filter-count">
-            <button type="button" class="chip-btn" data-val="10">10문제 (STAGE.1)</button>
-            <button type="button" class="chip-btn" data-val="20">20문제 (STAGE.2)</button>
-            <button type="button" class="chip-btn" data-val="40">40문제 (STAGE.3)</button>
-            <button type="button" class="chip-btn" data-val="80">80문제 (STAGE.4)</button>
-            <button type="button" class="chip-btn" data-val="150">150문제 (STAGE.5)</button>
-            <button type="button" class="chip-btn" data-val="200">200문제 (FINAL STAGE)</button>
-            <button type="button" class="chip-btn selected" data-val="ALL">전체</button>
-            <input type="number" id="custom-count-input" class="custom-count-input" min="1" max="1600" placeholder="직접입력" aria-label="출제 문제 수 직접 입력" />
+        <!-- 2단계: 상세 출제 옵션 아코디언 -->
+        <div>
+          <button type="button" id="btn-toggle-advanced" class="advanced-toggle-btn" aria-expanded="false">
+            <span>⚙ 상세 출제 옵션 (회차 · 알고리즘 · 대용량)</span>
+            <span id="advanced-arrow">펼치기 ▾</span>
+          </button>
+
+          <div id="advanced-options-panel" class="advanced-panel hidden">
+            <div class="filter-group">
+              <span class="filter-label">· 기출 회차 선택</span>
+              <div class="chip-row" id="filter-round"></div>
+            </div>
+
+            <div class="filter-group">
+              <span class="filter-label">· 출제 알고리즘</span>
+              <div class="chip-row" id="filter-mode">
+                <button type="button" class="chip-btn selected" data-val="SMART">랜덤 (약점우선)</button>
+                <button type="button" class="chip-btn" data-val="RANDOM">완전 무작위</button>
+                <button type="button" class="chip-btn" data-val="WRONG">오답 집중복습</button>
+                <button type="button" class="chip-btn" data-val="UNSOLVED">미풀이 우선</button>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <span class="filter-label">· 확장 스테이지 및 문제 수 직접 입력</span>
+              <div class="chip-row" id="filter-count-extra">
+                <button type="button" class="chip-btn" data-val="80">80문제 (STAGE.4)</button>
+                <button type="button" class="chip-btn" data-val="150">150문제 (STAGE.5)</button>
+                <button type="button" class="chip-btn" data-val="200">200문제 (FINAL)</button>
+                <input type="number" id="custom-count-input" class="custom-count-input" min="1" max="1600" placeholder="직접입력" aria-label="출제 문제 수 직접 입력" />
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="sfc-subbox" style="margin-top: 12px; text-align: center;">
-        <div style="font-size: 12px; color: var(--text-dim); margin-bottom: 8px;">
-          대상 풀: <strong id="pool-count" style="color: var(--accent-cyan);">0</strong>문제 중
-          실제 출제: <strong id="matched-count" style="color: var(--accent-gold);">0</strong>문제
+      <!-- 시선 집중 히어로 CTA 영역 -->
+      <div class="quest-cta-card">
+        <div class="quest-summary-line" id="active-filter-summary">
+          전체 회차 · 전체 과목 · 약점우선 (대상 0문제)
         </div>
         <div style="display: flex; gap: 8px;">
           <button id="btn-cancel-menu" class="pixel-btn close-menu hidden" type="button" style="flex: 1;">
-            ✕ 메뉴 닫기
+            ✕ 닫기
           </button>
-          <button id="btn-start" class="pixel-btn primary" type="button" style="flex: 2;">
-            ▶ QUEST START !!!!!
+          <button id="btn-start" class="pixel-btn quest-start-hero" type="button" style="flex: 3;">
+            <span>▶ QUEST START !!</span>
+            <span class="quest-start-sub" id="start-btn-sub">20문제 출제 · STAGE 2 도전</span>
           </button>
         </div>
       </div>
@@ -681,7 +872,7 @@
     <section id="screen-quiz" class="sfc-box hidden">
       <div class="q-meta-bar">
         <span class="round-badge" id="q-badge">제37회 (2026) · 1차 1교시 · 학개론 1번</span>
-        <span class="progress-badge" id="q-progress">1 / 40</span>
+        <span class="progress-badge" id="q-progress">1 / 20</span>
       </div>
 
       <div class="q-text" id="q-question"></div>
@@ -704,7 +895,7 @@
     <section id="screen-clear" class="sfc-box hidden">
       <div class="clear-banner">
         <div class="clear-title" id="clear-title-text">STAGE CLEAR!!</div>
-        <div class="clear-sub" id="clear-enemy-msg">코브라 스네이크을(를) 물리쳤습니다!</div>
+        <div class="clear-sub" id="clear-enemy-msg">몬스터를 물리쳤습니다!</div>
         <div class="clear-stats-grid">
           <div class="stat-cell">
             <span class="stat-label">출제 문제</span>
@@ -730,27 +921,70 @@
     </section>
   </div>
 
-  <!-- 데이터 관리 모달 -->
-  <div id="modal-data" class="modal-overlay" role="dialog" aria-modal="true">
+  <!-- 신설 [CONFIG] 설정 모달 -->
+  <div id="modal-config" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="config-modal-title">
     <div class="sfc-box modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <strong style="color:var(--accent-gold);">[DATA] 기출 DB 및 학습기록 관리</strong>
-        <button id="btn-close-data" class="pixel-btn" type="button">X</button>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong id="config-modal-title" style="color:var(--accent-gold);">[CONFIG] 퀴즈 상세 설정 및 관리</strong>
+        <button id="btn-close-config" class="pixel-btn" type="button">X</button>
       </div>
-      <div style="font-size:12px; color:var(--text-dim); margin-bottom:8px;">
-        <strong>questions.json</strong>을 자동 로드합니다. 로컬 테스트 시 아래에서 JSON 파일을 직접 선택하거나 붙여넣어 추가할 수 있습니다.
+
+      <!-- 퀴즈 문제 상세 설정 -->
+      <div class="sfc-subbox">
+        <div style="font-size:12px; color:var(--accent-cyan); font-weight:700; margin-bottom:6px;">
+          ■ 퀴즈 풀이 상세 설정
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">선지(보기 ①~⑤) 순서 섞기</span>
+            <span class="setting-desc">정답 번호 위치 암기를 방지하기 위해 보기를 무작위로 배치합니다.</span>
+          </div>
+          <button type="button" id="opt-shuffle-toggle" class="toggle-pill">OFF</button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">정답 시 자동 다음 문제 이동</span>
+            <span class="setting-desc">정답을 맞히면 1.2초 후 자동으로 다음 문제로 넘어갑니다. (오답 시 수동)</span>
+          </div>
+          <button type="button" id="opt-autonext-toggle" class="toggle-pill">OFF</button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">상단 도트 배틀 연출 표시</span>
+            <span class="setting-desc">문제 풀이 중 상단의 용자·보스 진행 게이지를 표시합니다.</span>
+          </div>
+          <button type="button" id="opt-stage-toggle" class="toggle-pill on">ON</button>
+        </div>
+
+        <div class="setting-row" style="flex-direction:column; align-items:stretch; gap:6px;">
+          <div class="setting-info">
+            <span class="setting-title">기본 출제 알고리즘</span>
+            <span class="setting-desc">메인 화면에서 퀘스트 시작 시 적용할 기본 출제 기준입니다.</span>
+          </div>
+          <div class="chip-row" id="config-default-mode">
+            <button type="button" class="chip-btn selected" data-val="SMART">약점우선</button>
+            <button type="button" class="chip-btn" data-val="RANDOM">완전무작위</button>
+            <button type="button" class="chip-btn" data-val="WRONG">오답집중</button>
+            <button type="button" class="chip-btn" data-val="UNSOLVED">미풀이우선</button>
+          </div>
+        </div>
       </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-        <label class="pixel-btn" style="cursor:pointer;">
-          JSON 파일 불러오기
-          <input type="file" id="file-json-input" accept=".json" style="display:none;" />
-        </label>
-        <button id="btn-export-json" class="pixel-btn" type="button">현재 DB 내보내기</button>
-        <button id="btn-reset-progress" class="pixel-btn danger" type="button">학습기록 전체 초기화</button>
-      </div>
-      <textarea id="json-paste-area" class="json-input" placeholder='[{"id":"35-1-1-1","round":35,"year":2024,"session":"1차 1교시","subject":"학개론","num":1,"question":"...","box":"","options":["1","2","3","4","5"],"answer":1,"note":"..."}]'></textarea>
-      <div style="display:flex; gap:6px; justify-content:flex-end;">
-        <button id="btn-append-json" class="pixel-btn primary" type="button">JSON 병합 추가</button>
+
+      <!-- DB 및 학습기록 초기화 -->
+      <div class="sfc-subbox">
+        <div style="font-size:12px; color:var(--accent-gold); font-weight:700; margin-bottom:6px;">
+          ■ 데이터 초기화
+        </div>
+        <div style="font-size:11px; color:var(--text-dim); margin-bottom:8px; word-break:keep-all;">
+          문제 DB 이상 시 원본 <strong>questions.json</strong>을 다시 불러오거나, 누적된 풀이 기록을 초기화할 수 있습니다.
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btn-reset-db" class="pixel-btn" type="button" style="flex:1;">↻ 퀴즈 DB 초기화</button>
+          <button id="btn-reset-progress" class="pixel-btn danger" type="button" style="flex:1;">✕ 학습 기록 초기화</button>
+        </div>
       </div>
     </div>
   </div>
@@ -768,27 +1002,37 @@
         box: "○ 자연적·인문적 조건에 따라 다른 토지와 구별되는 가격(가치)수준이 비슷한 일단의 토지는 (ㄱ)이다.\n○ 하천 양쪽에 연속적으로 설치한 제방으로부터 하천 쪽에 있는 토지는 (ㄴ)이다.",
         options: ["ㄱ: 획지, ㄴ: 제내지", "ㄱ: 획지, ㄴ: 제외지", "ㄱ: 단지, ㄴ: 제내지", "ㄱ: 단지, ㄴ: 제외지", "ㄱ: 필지, ㄴ: 제외지"],
         answer: 2,
-        note: "제37회 1차 1교시 1번 (제방으로부터 하천 쪽은 제외지)"
+        note: "제37회 1차 1교시 1번 | [해설] 제방으로부터 하천 쪽에 있는 토지는 제외지이다."
       }
     ];
 
     const STORAGE_KEY_PROGRESS = "realtor_sfc_progress_v1";
     const STORAGE_KEY_CUSTOM_DB = "realtor_sfc_custom_db_v1";
     const STORAGE_KEY_SESSION = "realtor_sfc_active_session_v1";
+    const STORAGE_KEY_SETTINGS = "realtor_sfc_settings_v1";
+
+    const DEFAULT_SETTINGS = {
+      shuffleOptions: false,
+      autoNextOnCorrect: false,
+      showBattleStage: true,
+      defaultMode: "SMART"
+    };
 
     let quizBank = [];
     let progress = loadProgress();
+    let settings = loadSettings();
     let sfxEnabled = true;
     let audioCtx = null;
 
     let selectedRound = "ALL";
     let selectedSubject = "ALL";
-    let selectedMode = "SMART";
-    let selectedLimit = "ALL";
+    let selectedMode = settings.defaultMode || "SMART";
+    let selectedLimit = "20"; // 간편 시작 기본값: 20문제 (STAGE.2)
 
     let activeQueue = [];
     let sessionResults = {};
-    let sessionChoices = {}; // 세션 내 문제별 사용자가 선택한 번호(1~5) 기록
+    let sessionChoices = {};
+    let sessionOptionOrders = {}; // 문제별 섞인 선지 인덱스 배열 [0..4]
     let currentIndex = 0;
     let answeredCurrent = false;
     let streak = 0;
@@ -796,10 +1040,10 @@
     let isStageCleared = false;
     let clearAnimTimer = null;
     let clearAnimFrame = 0;
+    let autoNextTimer = null;
 
     // =========================================================
-    // 원더보이 인 몬스터랜드(Wonder Boy in Monster Land) 모티브
-    // 독자적 단순화 16x16 소형 도트 그래픽 (배경 완전 투명 처리)
+    // 원더보이 인 몬스터랜드 모티브 도트 그래픽
     // =========================================================
     const PALETTE = {
       '.': null, // 완전 투명 배경
@@ -831,9 +1075,7 @@
       'C': '#5ce6ff'  // 코어 보석 / 성검 시안 하이라이트
     };
 
-    // 최종 확정 원더보이(북 리 템진) 모티브 24x18 도트 스프라이트 (hero_design_draft_v4)
     const HERO_SPRITES = {
-      // Stage 1 (1~10문제): 금발 + 흰 머리띠 + 흰 사각팬티 맨몸 + 맨주먹
       0: [
         "........KKKKK...........",
         "......KKYYYYYKK.........",
@@ -854,7 +1096,6 @@
         "......KssK..KssK........",
         ".....KKKK....KKKK......."
       ],
-      // Stage 2 (11~20문제): 흰 머리띠 + 사각팬티 + 마젠타 부츠 + 글라디우스 단검
       1: [
         "........KKKKK...........",
         "......KKYYYYYKK.........",
@@ -875,7 +1116,6 @@
         ".....KmmmK..KmmmK.......",
         ".....KKKKK..KKKKK......."
       ],
-      // Stage 3 (21~40문제): 마젠타 머리띠 + 마젠타 튜닉(팔 노출) + 마젠타 부츠 + 브로드소드
       2: [
         "........KKKKK...........",
         "......KKYYYYYKK.........",
@@ -896,7 +1136,6 @@
         ".....KmmmK..KmmmK.......",
         ".....KKKKK..KKKKK......."
       ],
-      // Stage 4 (41~80문제): 황금 머리띠 + 황금 갑옷(팔 노출) + 황금 부츠 + 얇고 긴 그레이트소드
       3: [
         "........KKKKK......K....",
         "......KKYYYYYKK...KWK...",
@@ -917,7 +1156,6 @@
         ".....KyyyK..KyyyK.......",
         ".....KKKKK..KKKKK......."
       ],
-      // Stage 5 (81~199문제): 남색 머리띠 + 남색 갑옷(팔 노출) + 남색 부츠 + 웅장한 엑스칼리버
       4: [
         "........KKKKK.....KKK...",
         "......KKYYYYYKK..KWWWK..",
@@ -938,7 +1176,6 @@
         ".....KnnnK..KnnnK.......",
         ".....KKKKK..KKKKK......."
       ],
-      // Final Stage (200문제 이상): 실버 머리띠 + 실버 갑옷(팔 노출) + 실버 부츠 + 레전드 성검(별 로고)
       5: [
         "........KKKKK.....KKK...",
         "......KKYYYYYKK..KCWCK..",
@@ -961,8 +1198,6 @@
       ]
     };
 
-    // 원더보이 인 몬스터랜드 몬스터 시트 축소 간소화 투명 PNG 스프라이트 (용자를 마주보는 왼쪽 방향)
-    // 각 스테이지별 [0]: 전반부(0~50%), [1]: 후반부(51% 이상 진행 시 변신)
     const BOSS_SPRITES_RAW = {"0": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAUCAYAAABvVQZ0AAAB4ElEQVR42pWUPW7bQBBG38oB0gVyKndjGAt3dGcgjZNiWbKxylSBVbKhTuDkBGLj0kJOIAIBmwDehm06qwtYeE8QxAfQppC4oiTqJ9MQmMW+/Wa+4SgOh+/IKY5NNpCX5ztEorWkczPq2hEP7Nb93i5SA7K2xNoy5Bv409Rsqe7tq2/wJYd3Ce6PMLpfAbUWtJYtYAPz3nvG43Fz4Ef3ljTNAChLSxStgHXtsNYSD6xql9rb1fA0zXh4yENyOJyEnjlXMxy5rYu9pSyV57mvqoosM+GwUZamGY+PdwdtPwF8v9//unjVcXNzxsXFey7PfsPby6AG4HPSB2A+P+HThzk/fv791mlAVVUURYFIRBTJ2otlaTkmAqwoCgAVxyPk1GFMQlmWmGuYfs+QUxea71zdOdBv9r2UfFyVaEyyMbx1pzKVZVmw92lqMCYJrtlf69O/L1RrzpRSyr88L1yz1iKiF0PrZphrQpltdcsRUe2eKaWUbw+giEZrwc3yxW/VUhjfpsxcstuABnR+NVHnV5OQNMbAawmvlnziiG9TAEaZ7IV1bpO6dmgtiGgiqRnnizKb77It/uAKWv7IoT8ies1FEd3unVKHFuMmcBMCBBPUMZu2DeyAhAoV/xd+35b+B4IU2Z1nVqDaAAAAAElFTkSuQmCC", "w": 19, "h": 20}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAUCAYAAACAl21KAAABmUlEQVR42o2UMXKrMBCGP3lc+wpKQYsvgUua0GfmDZRpzElQk9LMO8FzQ2md4HWmpbDadDnBpnCkSAHb0QwzwO7+/P/+yyoeH4nu1a0ktVQkIsoYI/s6DTo3AvC07We18YOIiALwINUfE4L//u6XwALGOgYxxgjAZjNi/+eUZcE4OpybZlIu59oDCqDUFwpVVcnxeAyJp1MXGHgwz8ragV1lE0UrQIwxAeRyrjkcaoZhYLdrAchz/dCRFUDbtgl60/SUZZkkap0lPfrpaNrsjw7nRqb3PCmIpTk3onWeOPm07dXqFtWm6Wma/qEkD7peCr69GU6nK7thsAC8vmQ/ZWHtQFGUADIbyMu5Zpq+Lfe9yTKdsHBuDHlN69Qio7ho6XhmXyMQpEk8ZHEj4x54AGstRVFgrU0MU96tONkXq82VWWccuR4C26V/bXWPuvCsANq9Jsuu1zS52wMZu+ETnRtRHOMVEoPM1skaUNZa0Xr+pc5c3z0XiUN395EcOp38Dt65b4YBRD1abEHGodNhfn4Dcjfw2xXrzyd/aOY5Pw/HNQAAAABJRU5ErkJggg==", "w": 18, "h": 20}], "1": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAWCAYAAAAinad/AAAB40lEQVR42q2VO5KjMBCGP7kmXh9BE5DiSzDhJlB7AnwB+yTMBfARRLIhPsFUTQApgXSEmQv0BnoYbFhvsKpSUTRdrf4fLeDvS8K+j62u3XaVQYQBi0lFLSbGVgu+bBVTHBAGNBk9DRkaTcaV6yaMlzUI/tghBWMhxwTAG2dkBleBeoApG4RosmekyaKYgCh/CiOkLgDe8wOOCU1GhoaQE7c8U9CUyFd7ezY5IgxiMdJSywCLDcjuvkhPQ0sNwI9aVKb9cwk754Oaj5B3CNTFJBGGBG3CUVDw3fo0N0L+7gW5ck1QJ1wSBFA7gK/Wc/RZVun08XRgf4T9EfJGVLREVFaTUVAAJCSEYjKcPDehS2mpE2fxvadZfJvnJDX3xzU75OxrQ2UMnZnQ5JuKVV3y26OaFoOWUvmETgCsIhl3wkWeZr59nE0JswhqFEUnQqlMdzNuJH3Gk1oddIthwqUOrPJFy8rPZFTbMaLJl8TfzWYycnS7Y2Ku4hOjKwXIcLr5KHLiGCn4uYAWO5r7zDHynV84j6Eznd86mq9XqsiJWAxvnLGYxQ3yq71w/Q2MgTtTep/NZ+9ufiVciMmHPY1YjPQ0KTcpEYIJzpGLikkWwyuVmgklsbtZ90/v/NTtP/4f/t/6A0eiItJdQUMZAAAAAElFTkSuQmCC", "w": 19, "h": 22}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAWCAYAAADNX8xBAAABcklEQVR42qWUsXGDQBBF33kU43EFl5BC5gouJUElQANyJbgBVAIkCkULDiAl4CrwyA2sAx03EpIA2TvDALfH5+/+fwvrQyb3q3hZC3KkYKCSIwV/BhqoANCED/dsVoDIHMASkO/DCPIATAA1y0gA60oCsPRXaY/wZLMBaDhMZVNLQErdKceQ3CIsAInQUqcx3S7G0vOVbqfAaglISjL/EhWitKTKODIhmj0ZJZnMqjZQ0WN9c3/2SgCCvMXS02MxJPTYWdW8Z3osJoHX/Jw4lTE6b9GEUwXnVXsvP7xCrVvrdvE9T8nYMDmV5z8fKTCYK9+MHzU0hGjP1tIB8Jbu2dYXjITWNfKThsZ7BolUXfUeoOGApUMTYUgI6sI3W33nlQT+SESOlaGhAVVL4BiMPrJ0hGg04dj0M6NRpZHyWJbB+LULpdBENwb2TyWZOG/4a6ASN4Nucm5GyaNBd+fwtqs2b5ZGqytT8Y+QtWyeGfiL8QuYOKmaFLUzNgAAAABJRU5ErkJggg==", "w": 18, "h": 22}], "2": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA0AAAAXCAYAAADQpsWBAAABuUlEQVR42o2TLZLjMBCFP00FT9WeQANMNWAPMMSBJskRYhgiwz2FRBbaZKsWxkQwIjnCiJroJL0gscbezcxGRH/99F73a8GDQ0TK+ulRzHJ++iRAvnrhH5D07/TmQG8O8ihIcprQlSGlzGeMT+tcRWlTUWmNMZreHP7PFPdeYogAHKyd2b4G1U1NnhIxBmbwHYmyufeSrgxhDFh7RDc/CCEA4M5nQghsAE6nk3y/wOA9AHlKAEw5k7cBA2CSdO12Lc9zIaWMrgx13WDtsTC73pHTxHnnAFSR590buDfcUF3Z0kQYw91CbD6y3SnFKOO3icv+J8Zoml1D3dTEEPndPDP4bi1PMQrA86+M6x26MgB0bUelNUPbXsOWTLa7gE9U9khOE3lKxacXv1dLeQoQ6d+Ba/WWhrreXYPa18Iyy1NAMdMYjZOzsvZIDJGu7eaqyRJUNillUsp0aitTzlRa43pHGAM3NbLKaTk8UfkxSm8O6Gxodk0xvsgbvKduaozReErPqTYNK69uXS/q9vFkLkSbhlXSy/uu7Yq55cAYfbcDVPuKpf7Yn3dO5iZNKeOJ6m/QHBPGgCfyB/yl2c+o+X6wAAAAAElFTkSuQmCC", "w": 13, "h": 23}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAXCAYAAAA7kX6CAAABpUlEQVR42qWUra7bQBCFv7kK7issMd2APkCJA01cWOjAks2TOKTQIeU2MYxJpdICmwbcfYIr9QVOQWLnz4kidaQFHu3ZOXNmjuFx6HRm4+0JkMoXVL7QsztIoq5rhRAkCVW9VPXa5+Vs5bGimqZR/pGQRYeZydZLNusNAPu8fI2qJFPVs6V7yHBxm0icg92gOBzY5yXxMDAMcRTLZivG4cB2+4Pddnv8PoGyPKPyBZe93lHN8oxhiPz5Ai7xlFVJ27S4xBNIp3t2qWr3davEOVyZm9GobuDTzwhAmqV0bceq2QDYVNHM1DYtzicYzZX88TBM4BPl8zjGxLGR3OoGPv86g229BI70Ab0BUtWPCQA2tlL+keB8AsDf8hvlfs9q2D0exzj0ru0mmpvVBkk2xKjY/Z56tFtwCN8nUBECkgzAO8f6VHVx+TqA945DjOd+Cm+jeHMukKpeJycokOo91Mdll3gP9f2ijy4IpLq00AgKpAqkemZYXe+5OCl+aa8rVW3mMTMz/idU+WLWzIvnqJ5b1V/654xWG3f1ZaCtlxxivLMUwD/Y7PRnocfgVAAAAABJRU5ErkJggg==", "w": 14, "h": 23}], "3": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAABbUlEQVR42o2UvXnCQAyG3+NJny4tE0BHS8ME9gjJAudJ7AVYQW5SkoYRzASMQBb4Utz5/HsQNcZCOuneTzLkTSCFZ97ck2RQC+4eXdVq7GZIGFXq/JDc3eH8zayTIT72KYG63vmZWlcKOZ/6A1JsB0JzB4BMgMzCk84L6nRAN8p5c4HDvD3MjOv1CjK4XSf33o8YblYRfhXT3/vtGoc18kgSyCQJ772QifNpeJ+wWcqobtkma74+d/UKu1ny7v/zM8gkCTObS7yYTLd6gOQAfn6dPt6X5HlePlS+PNDlEaHGyhEiL5UwC+S990kBMlfYzKo7IAzQIaI7TBF678ke4JyTmS2R36rEJbeN0epQHWB3HOl6xN0qcT7RNNtXH5BaUKdFCuBqee+jr1aW/rDZ86Dep6dfqfEKr/6f1jvP4LkVReGyEHOUx1ZVVa+SJmMpibZtk7Msy+yI91KXZRmUj6RTVNM02Xmfj3LTNO4PzIAVmMmMuZsAAAAASUVORK5CYII=", "w": 16, "h": 24}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABEAAAAYCAYAAAAcYhYyAAABf0lEQVR42p2UMXbCMBBEv3jcgxOYLq2btGngCM4FpJNYTUpyBLlJSeUjQJuGI5ALTApJYBlMTPY9PVsrabyzmjHMC4EUn7exmHFeNPlsy39AxMHBroODG1Q1M0IIYveaKUiZUszNqiRufN8nQjIGYjXvbzebzRSAgCPwHQIAfd/jG2C9ApxJW8zMxiaAnzYC7L4AZK39+0oOaQAKIYhGglYhhDhPa1N0AEgArMsc4xxgJulUt6BzJHXppzIdJSr5/TBYH82vICOu2p/jyEDWWo18kIEG8qa9DGutJLE/o2GVGWjQ+GFjJfCpASeoavj8wB4rfHVEzd4YY3RPY4syl+6+quHYX9X5UrZ5rJFl6ZeOvj+BOwHgtcIboDnhnJs0XnHFm83GAPgGvPexGoC1v3goJBtMGU7W2uIGYr5NCm3TWnvXxcpfqOv6jkEd222kF9edmayCsXAKHRZCvInlI//k6Lru4d9swRMxZf+nQOq6ZtR4mEMl92VYhfe+OPcLzMPy5iOtHF0AAAAASUVORK5CYII=", "w": 17, "h": 24}], "4": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAYCAYAAAAlBadpAAABtklEQVR42p2UPY7bMBCFvwm23yNIhVu52DaAG59AOoJTpvIFAuQEzAWsI1AXiBsD224htSqoEwQ5wUtBWn+WAyQDEKJAct68x8eBFJKQxP+EvPcCNOXSPOFm1petRJLMzATYvDIz20aeo0xVBIHTM0o2RwNi9lPaWQ9Ak7acH2F/U2rFOSJdnPyxkD8WqYJH3p/mPy1FnNQ/BLDLdlRZC6cs7QhSWCYZkVsKtZ6pgotLqIl7YFZN5CxdHN37DYDiW4PlDn+sAaiup4gQznB1AHTvN/qhn8ouPh+igrkDSsqfrfH1O1COJd4B5pxHFfuhR+GMlBlAVTKq3X3Avj6MB6trt3JZUlYSyAt5gRvH/b7jzTit704tBRk7Xjmkq7wx0AOwp+Ouz75uJnsmB1nTNIIKvTV0H/BaORTiXL/cKBZgC4fFg4lTNSzEUsgj72py5sIkZVnas2dnuaPHA+HxVdmX5Jz6bebnx2h9fkdfNoK7iuCS06K7FKLfV28+IpuZOCmhDlHZClPI48ZMT+icNHp3+jptV7XdUbQay+QjwHLtZdUUtmPRFP4pgpbUVoL9PRqot1f+ACBuReD8sMrUAAAAAElFTkSuQmCC", "w": 15, "h": 24}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAYCAYAAAAYl8YPAAAB4ElEQVR42pWUMY7bMBBFHw3XyRHkYlu5SBvAjU9A9mmUC8QnUS5gNQFSkkVqNwa2dUG3W0gnCHyCn0KULCmS1zuAIGEoPs78mSE8Z5q8Z231HkTS1EHyiY9Yv6mQoFYCSBLe+4/B+sgKCUp1USXQfzCzCDmWhN8VLotQ/ZwsH2b3TjXTDasbluvrGZdFIg6/r/A+A+zDNEb0G1Yn/w2AvfvFp+MOoI3w9AcIg78tsFnOznuvTo8b9i74sZTf54Ky1a5GqlH0JP9yG+iGVSSXjqV0LBXJ06a6h0B7QIIJYD0AGWOMAPOZINVgNl06Fk7jk2NxJv9atBlR4U5XVlPQONYMdBloFbheYOvKWZnWACGEKciYDZKsMQR5n2G/bNqFTQvaVjsiZwBeshfgKvO4ZVOXm2ZG4B/GfEcRl+DhAcb7tghJ8OhRJO8LEwvbj1lXUbMwj601Rl1avfD+QP639V1fz2yrHXAwsxPQfYQQBiDbd/9Q/LfmrRut5cEeDnTbU3V6yr7HYmFTE/M8bARYeL8LG0YD964fHnSPnJkCFEn9qsH7S+92zpmuuYe/hxDkXNMXYD2CVQYoE2B0dz1lq1ElCw2qx7MX6QysEFRNP4OzNGNIMzxMcfE0PRmR5tb/Abp8deP9nkxnAAAAAElFTkSuQmCC", "w": 19, "h": 24}], "5": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAAAaCAYAAABctMd+AAACOUlEQVR42pWVMZLaQBBFX29tbJdPoIQUMkcOtaETcwRxATiBj8BeQBxBJBtCQupMpAqsE7jYC3wH02IGgUBM1ZRmWtKf7t+/e4wRQyAAC1tj5Hi5jXW5Ngcsk4OeApcEoHp5BtUO2PUO2D95QAcqSVAjakQRAHbhEAES6K8/S7eNozUCirXvYwTaOegumeUD8BenI4yfQA3kwPvZaumi9XUOFA8oerGtSZLRQH0IpFa/ofoHrC8/Lv3ZOvctsLkWQZLQub/9JZtlwCrsJ5m7B2p7P2UOnEXvnxv1MuahBFH5LPy5DjnQHe5fh8Bnn76YwqICJkADKmV2NHWy7CLxAOxREV1z6MB8gC1M5SyY36qYA42sUKjg9ANOf5z3Jsqk3EAhWYfa3qH2dcjr9ui771wh7C0obG+mPKGnPyJH6ySyo3NriCqh8cNr4QN2m2huXTU2wLm0lJE7DVMw88Na57wrskl4nycgxSNabGtyzZsktoegiHnqXhZ/3CSge+DtTkItooBZAJ5koKWMfVI5rr1FEWgwsHxEP7c0B/NvkE3huDKRO3CeRHHZ729eIrelWAd+2yM0qVKaQdXZWKOoA5GnL8Hw9fOyFGmDos7kD4Df9rwJQO0xzOpwtw3Z+Du0itKbZbHHVIeeLKc+i+EbyW5S0iShb3q52Lt96jR1hTV/lNAqaVR9BzrgHFg68NyB2ySCeD3e8LxKpLYK7yV12rfuR0lm7ya/XMzv3pjogY6oezz2Gtzdb/4DvaYLcQ+AlGcAAAAASUVORK5CYII=", "w": 23, "h": 26}, {"src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAAaCAYAAABCfffNAAACeklEQVR42rWWMWgTURjHfxdcHGLIWNBcl4M0KeloUBzENJmEYkRwK4FmKpQrjWOHrkLTQOmQknKzJFk6vWDpZElGRe1Bl14cHKU9Z59DeY8Xk9omxoMH9967+/7v+3/f9/8eAD0/lBZI/vejgNTo+aHs+eF0gZXhpZInTcBp2I6ol1/A3WQUZ2GGfGGZrh9OzYGIouVNTfDELgLw9NlzsskoEqwpsXRFFaBPny8sA3AZtKYCFDEn2WSUpjgBoLxeHorZpDEaecqYXZQAtpPg0/uqZYHcqAm9/3atYE3siTrxZdAamHf9kLOP3/X456wz07jnhzJmF+VBuy9jdlEulbzpFa0FMpNztfGYXdSAisqJ6VIFCbD2ep50Kq73muKEjvAwqZyYqp4fyvPzcylBNhoNmcm52hPl3biUDaVwNhnFnp0d+Mh2EjTFCcFZn529Ko12n0zOvTXQHXOiivHgw7sr+uKLwGeCsz4A1WqVnb3qAI0TeQLg/7zP/ONXpFNx9ne3AKhv10mn4hrQVIqxi3Gp5Mnjo0NsJ6EN2k6C/d0tLTfquQha1th0ARwfHdIRHiurm3SEB8DK6qam6/TbqVH5rfFlRVW3KZJKw+rb9SFNm3swR+lFwpqoEM0iNAuxUhO6sam928QlMmoxnYpTXi9jOwkug5ZOiJeFRwPfdYRHo92/MQEi120oejZqgq4fchG0rGwyypevP3AWZjSlruvS9cO/toIhkFFN6mEyqtdc16W+XR/IrHxhmUa7zz27yI0UWjCkwJWakKbkVGpiwIgFOj6mqF57GbFAB1cBmFekTM6VSqEV+Kju+ee4ViTVadS6Mqx+Gqcd/waywI+7fxMq+AAAAABJRU5ErkJggg==", "w": 25, "h": 26}]};
     const BOSS_IMAGES = {};
     Object.entries(BOSS_SPRITES_RAW).forEach(([stageIdx, pair]) => {
@@ -1050,6 +1285,98 @@
         bossMode: true
       }
     ];
+    const BOSS_IMAGES = {};
+    Object.entries(BOSS_SPRITES_RAW).forEach(([stageIdx, pair]) => {
+      BOSS_IMAGES[stageIdx] = pair.map(item => {
+        const img = new Image();
+        img.onload = () => {
+          if (activeQueue && activeQueue.length > 0) updateQuestStageUI(clearAnimFrame);
+        };
+        img.src = item.src;
+        return { img, w: item.w, h: item.h };
+      });
+    });
+
+    const STAGE_CONFIGS = [
+      {
+        idx: 0,
+        shortLabel: "STAGE 1",
+        stageName: "STAGE 1 · 몬스터랜드 입구 (1~10문제)",
+        equipName: "장비: 맨몸 용자 (사각팬티)",
+        enemyName: "사신 고스트",
+        skyTop: "#13294b",
+        skyBot: "#2a6f97",
+        groundTop: "#52b788",
+        groundBot: "#2d6a4f",
+        accent: "#5ce6ff",
+        bossMode: false
+      },
+      {
+        idx: 1,
+        shortLabel: "STAGE 2",
+        stageName: "STAGE 2 · 고블린 숲길 (11~20문제)",
+        equipName: "장비: 마젠타 부츠 + 글라디우스 단검",
+        enemyName: "핑크 비스트",
+        skyTop: "#1b4332",
+        skyBot: "#40916c",
+        groundTop: "#74c69d",
+        groundBot: "#4a3525",
+        accent: "#ffd166",
+        bossMode: false
+      },
+      {
+        idx: 2,
+        shortLabel: "STAGE 3",
+        stageName: "STAGE 3 · 저주받은 성채 (21~40문제)",
+        equipName: "장비: 마젠타 머리띠·튜닉·부츠 + 브로드소드",
+        enemyName: "아머 나이트",
+        skyTop: "#1d1e2c",
+        skyBot: "#3f3d56",
+        groundTop: "#8d99ae",
+        groundBot: "#2b2d42",
+        accent: "#5ce6ff",
+        bossMode: false
+      },
+      {
+        idx: 3,
+        shortLabel: "STAGE 4",
+        stageName: "STAGE 4 · 마계의 관문 (41~80문제)",
+        equipName: "장비: 황금 머리띠·갑옷·부츠 + 그레이트소드",
+        enemyName: "데몬 워리어",
+        skyTop: "#370617",
+        skyBot: "#6a040f",
+        groundTop: "#9d0208",
+        groundBot: "#370617",
+        accent: "#ff9e00",
+        bossMode: true
+      },
+      {
+        idx: 4,
+        shortLabel: "STAGE 5",
+        stageName: "STAGE 5 · 화염의 성전 (81~199문제)",
+        equipName: "장비: 남색 머리띠·갑옷·부츠 + 엑스칼리버",
+        enemyName: "피그 워리어",
+        skyTop: "#240046",
+        skyBot: "#5a189a",
+        groundTop: "#e85d04",
+        groundBot: "#6a040f",
+        accent: "#ffd447",
+        bossMode: true
+      },
+      {
+        idx: 5,
+        shortLabel: "FINAL STAGE",
+        stageName: "FINAL STAGE · 마왕의 성 (200문제 이상)",
+        equipName: "장비: 실버 머리띠·갑옷·부츠 + 레전드 성검",
+        enemyName: "그린·메카 드래곤 (최종보스)",
+        skyTop: "#0b090a",
+        skyBot: "#3c096c",
+        groundTop: "#adb5bd",
+        groundBot: "#212529",
+        accent: "#ffd447",
+        bossMode: true
+      }
+    ];
 
     function getStageConfig(totalCount) {
       if (totalCount >= 200) return STAGE_CONFIGS[5];
@@ -1083,21 +1410,19 @@
       const canvas = document.getElementById("stage-canvas");
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
-      const W = canvas.width;  // 320
-      const H = canvas.height; // 36 (컴팩트 슬림 프로그레스 높이)
+      const W = canvas.width;
+      const H = canvas.height;
       const groundH = 6;
       const groundY = H - groundH;
 
       ctx.clearRect(0, 0, W, H);
 
-      // 1. 하늘 배경
       const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
       skyGrad.addColorStop(0, cfg.skyTop);
       skyGrad.addColorStop(1, cfg.skyBot);
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, W, groundY);
 
-      // 2. 원경 도트 별 & 성벽 실루엣
       ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
       const stars = [[20, 4], [64, 8], [116, 4], [168, 7], [218, 4], [268, 8], [304, 4]];
       stars.forEach(([sx, sy], i) => {
@@ -1112,7 +1437,6 @@
         ctx.fillRect(bx + 7, groundY - 9, 2, 2);
       }
 
-      // 3. 바닥 타일 (원더보이 체크무늬 벽돌)
       ctx.fillStyle = cfg.groundTop;
       ctx.fillRect(0, groundY, W, 2);
       ctx.fillStyle = cfg.groundBot;
@@ -1124,7 +1448,6 @@
         ctx.fillRect(gx + 5, groundY + 4, 5, 1);
       }
 
-      // 4. 몬스터 / 보스 렌더링 (좌측 용자와 마주보는 왼쪽 방향, 진행률 50% 이상 시 2단계 변신)
       const spriteScale = 1;
       const bossPhaseIdx = ratio >= 0.5 ? 1 : 0;
       const bossEntry = (BOSS_IMAGES[cfg.idx] && BOSS_IMAGES[cfg.idx][bossPhaseIdx]) || { img: null, w: 20, h: 22 };
@@ -1141,7 +1464,6 @@
         }
       }
 
-      // 5. 원더보이 용자 렌더링 (24x18 소형 픽셀, 우측 몬스터 주시, 진행률에 따라 전진)
       const heroW = 24 * spriteScale;
       const heroH = 18 * spriteScale;
       const startX = 6;
@@ -1151,7 +1473,6 @@
       const victoryJump = victoryPhase > 0 ? (victoryPhase % 2 === 1 ? -4 : 0) : (stepIndex % 2 === 0 ? -1 : 0);
       const heroY = groundY - heroH + 1;
 
-      // 진행 발자국 게이지 라인
       ctx.fillStyle = cfg.accent;
       for (let px = startX + 8; px < heroX + 4; px += 5) {
         ctx.fillRect(px, groundY - 1, 3, 1);
@@ -1159,7 +1480,6 @@
 
       drawPixelGrid(ctx, HERO_SPRITES[cfg.idx], heroX, heroY, spriteScale, victoryJump);
 
-      // 6. 성검 광채 및 검기 이펙트 (Stage 4 이상)
       if (cfg.idx >= 3 && clampedRatio > 0 && victoryPhase < 4) {
         const spellX = Math.min(bossX - 5, heroX + heroW - 1);
         const spellY = heroY + 6 + (stepIndex % 2 === 0 ? 0 : 1);
@@ -1171,7 +1491,6 @@
         }
       }
 
-      // 7. 마지막 문제 보스 격파 폭발 및 트로피 연출
       if (victoryPhase > 0) {
         const cx = bossX + Math.floor(bossW / 2);
         const cy = bossY + Math.floor(bossH / 2);
@@ -1185,7 +1504,6 @@
             ctx.fillRect(cx - 1, cy - r, 2, r * 2);
           });
         } else {
-          // 보스 소멸 후 전리품 황금 트로피
           ctx.fillStyle = "#ffd447";
           ctx.fillRect(cx - 3, groundY - 8, 6, 5);
           ctx.fillRect(cx - 1, groundY - 3, 2, 2);
@@ -1198,10 +1516,22 @@
 
     function updateQuestStageUI(victoryPhase = 0) {
       const stagePanel = document.getElementById("quest-stage-panel");
-      if (!activeQueue || activeQueue.length === 0) {
+      if (!activeQueue || activeQueue.length === 0 || !settings.showBattleStage) {
         stagePanel.classList.add("hidden");
         return;
       }
+
+      const isQuizOrClearOrPaused =
+        !document.getElementById("screen-quiz").classList.contains("hidden") ||
+        !document.getElementById("screen-clear").classList.contains("hidden") ||
+        isMenuOpenDuringQuiz;
+
+      if (!isQuizOrClearOrPaused) {
+        stagePanel.classList.add("hidden");
+        return;
+      }
+
+      stagePanel.classList.remove("hidden");
 
       const total = activeQueue.length;
       const currentNum = currentIndex + 1;
@@ -1240,7 +1570,15 @@
       clearAnimFrame = 0;
     }
 
+    function clearAutoNextTimer() {
+      if (autoNextTimer) {
+        clearTimeout(autoNextTimer);
+        autoNextTimer = null;
+      }
+    }
+
     function triggerStageClearSequence(isRestoring = false) {
+      clearAutoNextTimer();
       isStageCleared = true;
       if (!isRestoring) playTone("victory");
       saveActiveSession();
@@ -1334,6 +1672,21 @@
       updateStats();
     }
 
+    function loadSettings() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS));
+        return { ...DEFAULT_SETTINGS, ...(raw || {}) };
+      } catch (e) {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+      } catch (e) {}
+    }
+
     function saveActiveSession() {
       try {
         if (!activeQueue || activeQueue.length === 0) {
@@ -1346,6 +1699,7 @@
           answeredCurrent,
           sessionResults,
           sessionChoices,
+          sessionOptionOrders,
           streak,
           isMenuOpenDuringQuiz,
           isStageCleared,
@@ -1384,6 +1738,7 @@
         currentIndex = Math.min(Math.max(0, saved.currentIndex || 0), activeQueue.length - 1);
         sessionResults = saved.sessionResults || {};
         sessionChoices = saved.sessionChoices || {};
+        sessionOptionOrders = saved.sessionOptionOrders || {};
         streak = saved.streak || 0;
         isStageCleared = Boolean(saved.isStageCleared);
         isMenuOpenDuringQuiz = Boolean(saved.isMenuOpenDuringQuiz);
@@ -1403,7 +1758,7 @@
           openMenuScreen(true);
         } else {
           showQuizScreen();
-          renderQuestion(true);
+          renderQuestion();
         }
         return true;
       } catch (e) {
@@ -1422,9 +1777,13 @@
       document.querySelectorAll("#filter-mode .chip-btn").forEach(b => {
         b.classList.toggle("selected", b.dataset.val === selectedMode);
       });
+      document.querySelectorAll("#config-default-mode .chip-btn").forEach(b => {
+        b.classList.toggle("selected", b.dataset.val === settings.defaultMode);
+      });
+
       const customInput = document.getElementById("custom-count-input");
       let matchedPreset = false;
-      document.querySelectorAll("#filter-count .chip-btn").forEach(b => {
+      document.querySelectorAll("#filter-count-quick .chip-btn, #filter-count-extra .chip-btn").forEach(b => {
         const isMatch = String(b.dataset.val) === String(selectedLimit);
         b.classList.toggle("selected", isMatch);
         if (isMatch) matchedPreset = true;
@@ -1436,6 +1795,24 @@
       }
     }
 
+    function syncSettingsUI() {
+      const shuffleBtn = document.getElementById("opt-shuffle-toggle");
+      shuffleBtn.textContent = settings.shuffleOptions ? "ON" : "OFF";
+      shuffleBtn.classList.toggle("on", settings.shuffleOptions);
+
+      const autoNextBtn = document.getElementById("opt-autonext-toggle");
+      autoNextBtn.textContent = settings.autoNextOnCorrect ? "ON" : "OFF";
+      autoNextBtn.classList.toggle("on", settings.autoNextOnCorrect);
+
+      const stageBtn = document.getElementById("opt-stage-toggle");
+      stageBtn.textContent = settings.showBattleStage ? "ON" : "OFF";
+      stageBtn.classList.toggle("on", settings.showBattleStage);
+
+      document.querySelectorAll("#config-default-mode .chip-btn").forEach(b => {
+        b.classList.toggle("selected", b.dataset.val === settings.defaultMode);
+      });
+    }
+
     function mergeQuestions(baseList, extraList) {
       const map = new Map();
       baseList.forEach(item => map.set(item.id, item));
@@ -1443,35 +1820,41 @@
       return Array.from(map.values());
     }
 
-    async function initDatabase() {
+    async function initDatabase(forceReload = false) {
       const statusEl = document.getElementById("load-status");
       let loaded = [];
       try {
         const res = await fetch("./questions.json", { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         loaded = await res.json();
-        statusEl.textContent = `외부 기출 DB(questions.json) 로드 완료: 총 ${loaded.length}문항`;
+        statusEl.classList.add("hidden");
       } catch (err) {
         loaded = FALLBACK_QUESTIONS;
-        statusEl.textContent = "로컬/단독 실행 모드: [DATA] 버튼에서 questions.json 파일을 불러오세요.";
+        statusEl.textContent = "주의: questions.json 파일을 불러오지 못해 샘플 1문항 모드로 실행 중입니다.";
+        statusEl.classList.remove("hidden");
       }
 
-      try {
-        const customRaw = localStorage.getItem(STORAGE_KEY_CUSTOM_DB);
-        if (customRaw) {
-          const customList = JSON.parse(customRaw);
-          if (Array.isArray(customList) && customList.length > 0) {
-            loaded = mergeQuestions(loaded, customList);
-            statusEl.textContent = `기출 DB 준비 완료 (총 ${loaded.length}문항 수록)`;
+      if (!forceReload) {
+        try {
+          const customRaw = localStorage.getItem(STORAGE_KEY_CUSTOM_DB);
+          if (customRaw) {
+            const customList = JSON.parse(customRaw);
+            if (Array.isArray(customList) && customList.length > 0) {
+              loaded = mergeQuestions(loaded, customList);
+            }
           }
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }
 
       quizBank = loaded;
       buildRoundChips();
+      syncFilterChipsUI();
+      syncSettingsUI();
       updateStats();
       updateMatchedCount();
-      restoreActiveSession();
+      if (!forceReload) {
+        restoreActiveSession();
+      }
     }
 
     function buildRoundChips() {
@@ -1524,10 +1907,22 @@
       document.getElementById("stat-streak").textContent = streak;
     }
 
+    function getModeLabel(mode) {
+      if (mode === "SMART") return "약점우선";
+      if (mode === "RANDOM") return "완전무작위";
+      if (mode === "WRONG") return "오답집중";
+      if (mode === "UNSOLVED") return "미풀이우선";
+      return mode;
+    }
+
+    function getSubjectLabel(subj) {
+      if (subj === "ALL") return "전체 과목";
+      return subj;
+    }
+
     function updateMatchedCount() {
       const pool = getEffectivePool();
       const poolTotal = pool.length;
-      document.getElementById("pool-count").textContent = poolTotal;
 
       let actualCount = poolTotal;
       if (selectedLimit !== "ALL") {
@@ -1536,7 +1931,18 @@
           actualCount = Math.min(poolTotal, limitNum);
         }
       }
-      document.getElementById("matched-count").textContent = actualCount;
+
+      const roundLabel = selectedRound === "ALL" ? "전체 회차" : `제${selectedRound}회`;
+      const subjLabel = getSubjectLabel(selectedSubject);
+      const modeLabel = getModeLabel(selectedMode);
+      const shuffleTag = settings.shuffleOptions ? " · 보기섞기" : "";
+
+      document.getElementById("active-filter-summary").textContent =
+        `${roundLabel} · ${subjLabel} · ${modeLabel}${shuffleTag} (대상 ${poolTotal}문제)`;
+
+      const stageCfg = getStageConfig(actualCount);
+      document.getElementById("start-btn-sub").textContent =
+        `${actualCount}문제 출제 · ${stageCfg.shortLabel} 도전`;
     }
 
     function shuffle(arr) {
@@ -1548,14 +1954,11 @@
       return copy;
     }
 
-    // 메뉴 열기/닫기 및 화면 전환 관리
     function showQuizScreen() {
       isMenuOpenDuringQuiz = false;
       document.getElementById("screen-menu").classList.add("hidden");
       document.getElementById("screen-clear").classList.add("hidden");
       document.getElementById("screen-quiz").classList.remove("hidden");
-      document.getElementById("load-status").classList.add("hidden");
-      document.getElementById("quest-stage-panel").classList.remove("hidden");
 
       const homeBtn = document.getElementById("btn-home");
       homeBtn.textContent = "MENU";
@@ -1566,6 +1969,7 @@
 
     function openMenuScreen(fromQuiz) {
       stopClearAnimation();
+      clearAutoNextTimer();
       document.getElementById("screen-quiz").classList.add("hidden");
       document.getElementById("screen-clear").classList.add("hidden");
       document.getElementById("screen-menu").classList.remove("hidden");
@@ -1582,8 +1986,7 @@
         cancelBtn.classList.remove("hidden");
         homeBtn.textContent = "CLOSE";
         homeBtn.classList.add("close-menu");
-        document.getElementById("load-status").classList.add("hidden");
-        document.getElementById("quest-stage-panel").classList.remove("hidden");
+        updateQuestStageUI();
         saveActiveSession();
       } else {
         isMenuOpenDuringQuiz = false;
@@ -1591,12 +1994,12 @@
         activeQueue = [];
         sessionResults = {};
         sessionChoices = {};
+        sessionOptionOrders = {};
         clearActiveSession();
         resumeBar.classList.add("hidden");
         cancelBtn.classList.add("hidden");
         homeBtn.textContent = "MENU";
         homeBtn.classList.remove("close-menu");
-        document.getElementById("load-status").classList.remove("hidden");
         document.getElementById("quest-stage-panel").classList.add("hidden");
       }
       updateMatchedCount();
@@ -1605,9 +2008,11 @@
     function startQuiz() {
       playTone("cursor");
       stopClearAnimation();
+      clearAutoNextTimer();
       isStageCleared = false;
       sessionResults = {};
       sessionChoices = {};
+      sessionOptionOrders = {};
 
       let basePool = getFilteredQuestions();
       if (basePool.length === 0) {
@@ -1650,18 +2055,35 @@
       renderQuestion();
     }
 
-    function applyAnsweredVisuals(q, choiceNum) {
-      const correctAnswers = Array.isArray(q.answer) ? q.answer : [q.answer];
-      const isCorrect = correctAnswers.includes(choiceNum);
+    function getOptionOrderForQuestion(q) {
+      if (Array.isArray(sessionOptionOrders[q.id]) && sessionOptionOrders[q.id].length === q.options.length) {
+        return sessionOptionOrders[q.id];
+      }
+      const baseIndices = q.options.map((_, i) => i);
+      const order = settings.shuffleOptions ? shuffle(baseIndices) : baseIndices;
+      sessionOptionOrders[q.id] = order;
+      return order;
+    }
+
+    function applyAnsweredVisuals(q, displayedChoiceNum, optionOrder) {
+      const origCorrectAnswers = Array.isArray(q.answer) ? q.answer : [q.answer];
+      const displayedCorrectNums = [];
+      optionOrder.forEach((origIdx, dispIdx) => {
+        if (origCorrectAnswers.includes(origIdx + 1)) {
+          displayedCorrectNums.push(dispIdx + 1);
+        }
+      });
+
+      const isCorrect = displayedCorrectNums.includes(displayedChoiceNum);
 
       const allBtns = document.querySelectorAll("#q-options .option-item");
       allBtns.forEach((btn, idx) => {
-        const num = idx + 1;
+        const dispNum = idx + 1;
         btn.disabled = true;
-        if (correctAnswers.includes(num)) {
+        if (displayedCorrectNums.includes(dispNum)) {
           btn.classList.add("correct");
         }
-        if (num === choiceNum) {
+        if (dispNum === displayedChoiceNum) {
           btn.classList.add("picked");
           if (!isCorrect) {
             btn.classList.add("wrong");
@@ -1670,7 +2092,7 @@
       });
 
       const numLabels = ["①", "②", "③", "④", "⑤"];
-      const ansText = correctAnswers.map(n => numLabels[n - 1]).join(", ");
+      const ansText = displayedCorrectNums.map(n => numLabels[n - 1]).join(", ");
       const fbResult = document.getElementById("fb-result");
       const fbNote = document.getElementById("fb-note");
 
@@ -1686,7 +2108,9 @@
     }
 
     function renderQuestion() {
+      clearAutoNextTimer();
       const q = activeQueue[currentIndex];
+      const optionOrder = getOptionOrderForQuestion(q);
       const previousChoice = sessionChoices[q.id];
       answeredCurrent = typeof previousChoice === "number";
 
@@ -1712,13 +2136,14 @@
       const numLabels = ["①", "②", "③", "④", "⑤"];
       optsEl.innerHTML = "";
 
-      q.options.forEach((optText, idx) => {
-        const choiceNum = idx + 1;
+      optionOrder.forEach((origIdx, dispIdx) => {
+        const dispNum = dispIdx + 1;
+        const optText = q.options[origIdx];
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "option-item";
-        btn.innerHTML = `<span class="opt-num">${numLabels[idx]}</span><span>${optText}</span>`;
-        btn.addEventListener("click", () => handleSelectOption(choiceNum, btn));
+        btn.innerHTML = `<span class="opt-num">${numLabels[dispIdx]}</span><span>${optText}</span>`;
+        btn.addEventListener("click", () => handleSelectOption(dispNum));
         optsEl.appendChild(btn);
       });
 
@@ -1727,7 +2152,7 @@
         currentIndex === activeQueue.length - 1 ? "보스 격파 (결과 보기) ▶" : "다음 문제 ▶";
 
       if (answeredCurrent) {
-        applyAnsweredVisuals(q, previousChoice);
+        applyAnsweredVisuals(q, previousChoice, optionOrder);
       }
 
       const isLastAnswered = answeredCurrent && currentIndex === activeQueue.length - 1;
@@ -1735,17 +2160,31 @@
       saveActiveSession();
     }
 
-    function handleSelectOption(choiceNum, clickedBtn) {
+    function goNextQuestion() {
+      clearAutoNextTimer();
+      if (currentIndex < activeQueue.length - 1) {
+        playTone("cursor");
+        currentIndex++;
+        renderQuestion();
+      } else {
+        triggerStageClearSequence();
+      }
+    }
+
+    function handleSelectOption(dispChoiceNum) {
       if (answeredCurrent) return;
       answeredCurrent = true;
 
       const q = activeQueue[currentIndex];
-      const correctAnswers = Array.isArray(q.answer) ? q.answer : [q.answer];
-      const isCorrect = correctAnswers.includes(choiceNum);
-      sessionResults[q.id] = isCorrect;
-      sessionChoices[q.id] = choiceNum;
+      const optionOrder = getOptionOrderForQuestion(q);
+      const origChoiceNum = optionOrder[dispChoiceNum - 1] + 1;
+      const origCorrectAnswers = Array.isArray(q.answer) ? q.answer : [q.answer];
+      const isCorrect = origCorrectAnswers.includes(origChoiceNum);
 
-      applyAnsweredVisuals(q, choiceNum);
+      sessionResults[q.id] = isCorrect;
+      sessionChoices[q.id] = dispChoiceNum;
+
+      applyAnsweredVisuals(q, dispChoiceNum, optionOrder);
 
       const prev = progress[q.id] || { attempts: 0, wrongCount: 0, lastCorrect: false };
       progress[q.id] = {
@@ -1766,9 +2205,17 @@
 
       const isLast = currentIndex === activeQueue.length - 1;
       updateQuestStageUI(isLast ? 1 : 0);
+
+      if (isCorrect && settings.autoNextOnCorrect) {
+        autoNextTimer = setTimeout(() => {
+          goNextQuestion();
+        }, 1200);
+      }
     }
 
-    // 이벤트 바인딩
+    // =========================================================
+    // 메인 메뉴 필터 및 아코디언 이벤트
+    // =========================================================
     document.querySelectorAll("#filter-subject .chip-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         playTone("cursor");
@@ -1783,19 +2230,20 @@
       btn.addEventListener("click", () => {
         playTone("cursor");
         selectedMode = btn.dataset.val;
-        document.querySelectorAll("#filter-mode .chip-btn").forEach(b => b.classList.remove("selected"));
-        btn.classList.add("selected");
+        settings.defaultMode = selectedMode;
+        saveSettings();
+        syncFilterChipsUI();
         updateMatchedCount();
       });
     });
 
     const customCountInput = document.getElementById("custom-count-input");
-    document.querySelectorAll("#filter-count .chip-btn").forEach(btn => {
+    document.querySelectorAll("#filter-count-quick .chip-btn, #filter-count-extra .chip-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         playTone("cursor");
         selectedLimit = btn.dataset.val;
         customCountInput.value = "";
-        document.querySelectorAll("#filter-count .chip-btn").forEach(b => b.classList.remove("selected"));
+        document.querySelectorAll("#filter-count-quick .chip-btn, #filter-count-extra .chip-btn").forEach(b => b.classList.remove("selected"));
         btn.classList.add("selected");
         updateMatchedCount();
       });
@@ -1803,36 +2251,39 @@
 
     customCountInput.addEventListener("input", () => {
       const val = parseInt(customCountInput.value, 10);
-      document.querySelectorAll("#filter-count .chip-btn").forEach(b => b.classList.remove("selected"));
+      document.querySelectorAll("#filter-count-quick .chip-btn, #filter-count-extra .chip-btn").forEach(b => b.classList.remove("selected"));
       if (!isNaN(val) && val > 0) {
         selectedLimit = String(val);
       } else {
-        selectedLimit = "ALL";
-        const allBtn = document.querySelector('#filter-count .chip-btn[data-val="ALL"]');
-        if (allBtn) allBtn.classList.add("selected");
+        selectedLimit = "20";
+        const defaultBtn = document.querySelector('#filter-count-quick .chip-btn[data-val="20"]');
+        if (defaultBtn) defaultBtn.classList.add("selected");
       }
       updateMatchedCount();
+    });
+
+    const advToggleBtn = document.getElementById("btn-toggle-advanced");
+    const advPanel = document.getElementById("advanced-options-panel");
+    const advArrow = document.getElementById("advanced-arrow");
+    advToggleBtn.addEventListener("click", () => {
+      playTone("cursor");
+      const isHidden = advPanel.classList.toggle("hidden");
+      advToggleBtn.setAttribute("aria-expanded", String(!isHidden));
+      advArrow.textContent = isHidden ? "펼치기 ▾" : "접기 ▲";
     });
 
     document.getElementById("btn-start").addEventListener("click", startQuiz);
 
     document.getElementById("btn-prev").addEventListener("click", () => {
       if (currentIndex > 0) {
+        clearAutoNextTimer();
         playTone("cursor");
         currentIndex--;
         renderQuestion();
       }
     });
 
-    document.getElementById("btn-next").addEventListener("click", () => {
-      if (currentIndex < activeQueue.length - 1) {
-        playTone("cursor");
-        currentIndex++;
-        renderQuestion();
-      } else {
-        triggerStageClearSequence();
-      }
-    });
+    document.getElementById("btn-next").addEventListener("click", goNextQuestion);
 
     document.getElementById("btn-retry-same").addEventListener("click", () => {
       startQuiz();
@@ -1877,83 +2328,95 @@
       if (sfxEnabled) playTone("cursor");
     });
 
-    // 데이터 관리 모달
-    const modalData = document.getElementById("modal-data");
-    document.getElementById("btn-data").addEventListener("click", () => {
+    // =========================================================
+    // 신설 [CONFIG] 설정 모달 이벤트
+    // =========================================================
+    const modalConfig = document.getElementById("modal-config");
+
+    document.getElementById("btn-config").addEventListener("click", () => {
       playTone("cursor");
-      modalData.classList.add("open");
-    });
-    document.getElementById("btn-close-data").addEventListener("click", () => {
-      playTone("cursor");
-      modalData.classList.remove("open");
+      syncSettingsUI();
+      modalConfig.classList.add("open");
     });
 
-    document.getElementById("file-json-input").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (!Array.isArray(parsed)) throw new Error("JSON 최상위는 배열이어야 합니다.");
-          quizBank = mergeQuestions(quizBank, parsed);
-          localStorage.setItem(STORAGE_KEY_CUSTOM_DB, JSON.stringify(quizBank));
-          buildRoundChips();
-          updateStats();
-          updateMatchedCount();
-          document.getElementById("load-status").textContent = `파일 로드 완료: 총 ${quizBank.length}문항 수록`;
-          alert(`성공적으로 불러왔습니다! 현재 총 ${quizBank.length}문항이 등록되어 있습니다.`);
-          modalData.classList.remove("open");
-        } catch (err) {
-          alert("JSON 파싱 오류: " + err.message);
-        }
-      };
-      reader.readAsText(file, "utf-8");
+    document.getElementById("btn-close-config").addEventListener("click", () => {
+      playTone("cursor");
+      modalConfig.classList.remove("open");
     });
 
-    document.getElementById("btn-append-json").addEventListener("click", () => {
-      const raw = document.getElementById("json-paste-area").value.trim();
-      if (!raw) return;
-      try {
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) throw new Error("JSON 배열 형식([...])으로 입력하세요.");
-        quizBank = mergeQuestions(quizBank, parsed);
-        localStorage.setItem(STORAGE_KEY_CUSTOM_DB, JSON.stringify(quizBank));
-        buildRoundChips();
-        updateStats();
-        updateMatchedCount();
-        document.getElementById("json-paste-area").value = "";
-        alert(`병합 완료! 현재 총 ${quizBank.length}문항입니다.`);
-        modalData.classList.remove("open");
-      } catch (err) {
-        alert("JSON 형식 오류: " + err.message);
+    modalConfig.addEventListener("click", (e) => {
+      if (e.target === modalConfig) {
+        playTone("cursor");
+        modalConfig.classList.remove("open");
       }
     });
 
-    document.getElementById("btn-export-json").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(quizBank, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "questions.json";
-      a.click();
-      URL.revokeObjectURL(url);
+    document.getElementById("opt-shuffle-toggle").addEventListener("click", () => {
+      playTone("cursor");
+      settings.shuffleOptions = !settings.shuffleOptions;
+      saveSettings();
+      syncSettingsUI();
+      updateMatchedCount();
     });
 
-    function abandonCurrentQuest(skipConfirm = false) {
-      if (!skipConfirm && !confirm("현재 진행 중인 퀘스트를 중단하고 초기화하시겠습니까?\n(누적 학습 통계 및 오답 기록은 유지됩니다.)")) {
+    document.getElementById("opt-autonext-toggle").addEventListener("click", () => {
+      playTone("cursor");
+      settings.autoNextOnCorrect = !settings.autoNextOnCorrect;
+      saveSettings();
+      syncSettingsUI();
+    });
+
+    document.getElementById("opt-stage-toggle").addEventListener("click", () => {
+      playTone("cursor");
+      settings.showBattleStage = !settings.showBattleStage;
+      saveSettings();
+      syncSettingsUI();
+      updateQuestStageUI(clearAnimFrame);
+    });
+
+    document.querySelectorAll("#config-default-mode .chip-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        playTone("cursor");
+        settings.defaultMode = btn.dataset.val;
+        selectedMode = btn.dataset.val;
+        saveSettings();
+        syncFilterChipsUI();
+        updateMatchedCount();
+      });
+    });
+
+    document.getElementById("btn-abandon-quiz").addEventListener("click", () => {
+      if (!confirm("현재 진행 중인 퀘스트를 중단하고 포기하시겠습니까?\n(누적 학습 통계 및 오답 기록은 유지됩니다.)")) {
         return;
       }
       playTone("cursor");
       openMenuScreen(false);
-    }
-
-    document.getElementById("btn-abandon-quiz").addEventListener("click", () => {
-      abandonCurrentQuest(false);
     });
 
+    // 퀴즈 DB 초기화 (로컬 DB 캐시 삭제 후 원본 questions.json 재로드)
+    document.getElementById("btn-reset-db").addEventListener("click", async () => {
+      if (!confirm("로컬에 저장된 퀴즈 DB 캐시를 비우고 원본 questions.json을 다시 불러오시겠습니까?")) {
+        return;
+      }
+      playTone("cursor");
+      localStorage.removeItem(STORAGE_KEY_CUSTOM_DB);
+      clearActiveSession();
+      activeQueue = [];
+      sessionResults = {};
+      sessionChoices = {};
+      sessionOptionOrders = {};
+      isMenuOpenDuringQuiz = false;
+      isStageCleared = false;
+      await initDatabase(true);
+      openMenuScreen(false);
+      modalConfig.classList.remove("open");
+      alert(`퀴즈 DB가 초기화되었습니다. (총 ${quizBank.length}문항)`);
+    });
+
+    // 학습 기록 전체 초기화
     document.getElementById("btn-reset-progress").addEventListener("click", () => {
       if (confirm("누적 풀이 기록, 오답 통계 및 진행 중인 퀘스트를 모두 초기화하시겠습니까?")) {
+        playTone("cursor");
         progress = {};
         streak = 0;
         localStorage.removeItem(STORAGE_KEY_PROGRESS);
@@ -1961,12 +2424,48 @@
         activeQueue = [];
         sessionResults = {};
         sessionChoices = {};
+        sessionOptionOrders = {};
         isMenuOpenDuringQuiz = false;
         isStageCleared = false;
         updateStats();
         openMenuScreen(false);
-        modalData.classList.remove("open");
+        modalConfig.classList.remove("open");
         alert("학습 기록 및 진행 중인 퀘스트가 모두 초기화되었습니다.");
+      }
+    });
+
+    // 키보드 단축키 지원 (1~5 선지 선택, Enter/좌우 화살표 이동, ESC 모달 닫기)
+    window.addEventListener("keydown", (e) => {
+      if (modalConfig.classList.contains("open")) {
+        if (e.key === "Escape") {
+          modalConfig.classList.remove("open");
+        }
+        return;
+      }
+      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+
+      const isQuizVisible = !document.getElementById("screen-quiz").classList.contains("hidden");
+      if (!isQuizVisible) return;
+
+      if (["1", "2", "3", "4", "5"].includes(e.key)) {
+        const num = parseInt(e.key, 10);
+        if (!answeredCurrent) {
+          e.preventDefault();
+          handleSelectOption(num);
+        }
+      } else if (e.key === "Enter" || e.key === "ArrowRight") {
+        if (answeredCurrent) {
+          e.preventDefault();
+          goNextQuestion();
+        }
+      } else if (e.key === "ArrowLeft") {
+        if (currentIndex > 0) {
+          e.preventDefault();
+          clearAutoNextTimer();
+          playTone("cursor");
+          currentIndex--;
+          renderQuestion();
+        }
       }
     });
 
@@ -1977,7 +2476,7 @@
       }
     });
 
-    initDatabase();
+    initDatabase(false);
   </script>
 </body>
 </html>
