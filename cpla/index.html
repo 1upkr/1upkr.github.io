@@ -21596,8 +21596,40 @@
         fbResult.textContent = `▶ 오답입니다! (정답: ${ansText})`;
         fbResult.className = "fb-result ng";
       }
-      fbNote.textContent = q.note || "";
+      fbNote.textContent = formatNoteForDisplay(q.note || "", optionOrder);
       document.getElementById("feedback-panel").classList.add("show");
+    }
+
+    function formatNoteForDisplay(note, optionOrder) {
+      if (!note || !Array.isArray(optionOrder)) return note;
+      const isShuffled = optionOrder.some((origIdx, dispIdx) => origIdx !== dispIdx);
+      if (!isShuffled) return note;
+
+      const circledNums = ["①", "②", "③", "④", "⑤"];
+      const origToDisp = {};
+      optionOrder.forEach((origIdx, dispIdx) => {
+        origToDisp[origIdx + 1] = dispIdx + 1;
+      });
+
+      const replaceCircled = (str) =>
+        str.replace(/[①②③④⑤]/g, (ch) => {
+          const origNum = circledNums.indexOf(ch) + 1;
+          const dispNum = origToDisp[origNum];
+          return dispNum ? circledNums[dispNum - 1] : ch;
+        });
+
+      // ⑥ 이상 번호가 포함된 다항목 열거형 해설은 앞부분('정답 ①~⑤')만 치환하고 본문 열거 번호는 보존
+      if (/[⑥⑦⑧⑨⑩]/.test(note)) {
+        const colonIdx = note.indexOf(":");
+        if (colonIdx !== -1) {
+          const head = replaceCircled(note.slice(0, colonIdx + 1));
+          const body = note.slice(colonIdx + 1);
+          return `${head}${body}\n(※ 다항목 열거 ①~⑥ 해설은 원문 번호 기준)`;
+        }
+        return `${note}\n(※ 다항목 열거 ①~⑥ 해설은 원문 번호 기준)`;
+      }
+
+      return replaceCircled(note);
     }
 
     function renderQuestion() {
