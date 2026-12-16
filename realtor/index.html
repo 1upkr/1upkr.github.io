@@ -505,39 +505,62 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      width: 100%;
     }
 
     .option-item {
       display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 48px;
+      background: rgba(7, 13, 36, 0.85);
+      border: 2px solid var(--border-mid);
+      position: relative;
+      transition: border-color 0.1s, background-color 0.1s;
+    }
+
+    .option-item:has(.option-main-btn:hover:not(.disabled)),
+    .option-item:has(.option-main-btn:focus-visible:not(.disabled)) {
+      border-color: var(--border-light);
+      background: #172b6b;
+    }
+
+    .option-main-btn {
+      flex: 1 1 0%;
+      min-width: 0;
+      display: flex;
       align-items: flex-start;
       gap: 8px;
-      width: 100%;
       text-align: left;
       font-family: inherit;
       font-size: 14px;
       line-height: 1.55;
       color: var(--text-main);
-      background: rgba(7, 13, 36, 0.85);
-      border: 2px solid var(--border-mid);
-      padding: 10px 10px 10px 26px;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 10px 8px 10px 26px;
       cursor: pointer;
       position: relative;
       word-break: keep-all;
     }
 
-    .option-item:hover:not(:disabled),
-    .option-item:focus:not(:disabled) {
-      border-color: var(--border-light);
-      background: #172b6b;
+    .option-main-btn:only-child {
+      padding-right: 12px;
     }
 
-    /* CSS 순수 픽셀 커서 */
-    .option-item:hover:not(:disabled)::before,
-    .option-item.picked::before {
+    .option-main-btn:focus-visible:not(.disabled) {
+      outline: none;
+    }
+
+    /* CSS 순수 픽셀 커서 (문항 선택 영역 hover 또는 선택 완료 시에만 표시) */
+    .option-main-btn:hover:not(.disabled)::before,
+    .option-item.picked .option-main-btn::before {
       content: "";
       position: absolute;
       left: 9px;
-      top: 15px;
+      top: 17px;
       width: 0;
       height: 0;
       border-top: 6px solid transparent;
@@ -545,8 +568,26 @@
       border-left: 8px solid var(--accent-gold);
     }
 
-    .option-item:disabled {
+    .option-item.disabled,
+    .option-main-btn.disabled {
       cursor: default;
+    }
+
+    .option-item.eliminated {
+      background: rgba(4, 7, 18, 0.65);
+      border-color: rgba(116, 142, 201, 0.45);
+    }
+
+    .option-item.eliminated .opt-num,
+    .option-item.eliminated .opt-text {
+      opacity: 0.52;
+    }
+
+    .option-item.eliminated .opt-text {
+      text-decoration: line-through;
+      text-decoration-color: var(--accent-red);
+      text-decoration-thickness: 2px;
+      color: var(--text-dim);
     }
 
     .option-item.correct {
@@ -555,16 +596,84 @@
       color: #ffffff;
     }
 
+    .option-item.correct .opt-num,
+    .option-item.correct .opt-text {
+      opacity: 1;
+    }
+
     .option-item.wrong {
       background: #47131e;
       border-color: var(--accent-red);
       color: #ffd6da;
     }
 
+    .option-item.wrong .opt-num,
+    .option-item.wrong .opt-text {
+      opacity: 1;
+    }
+
     .opt-num {
       color: var(--accent-cyan);
       font-weight: 700;
       flex-shrink: 0;
+      padding-top: 1px;
+    }
+
+    .opt-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding-top: 1px;
+    }
+
+    .opt-elim-btn {
+      flex: 0 0 43px;
+      width: 43px;
+      margin-left: auto;
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      outline: none;
+      box-shadow: none;
+      padding: 0 8px 0 4px;
+      cursor: pointer;
+      transition: transform 0.08s, filter 0.12s, opacity 0.12s;
+    }
+
+    .opt-elim-btn .elim-svg {
+      display: block;
+      width: 31px;
+      height: 31px;
+    }
+
+    .opt-elim-btn .elim-svg-off {
+      display: none;
+    }
+
+    .opt-elim-btn.active .elim-svg-on {
+      display: none;
+    }
+
+    .opt-elim-btn.active .elim-svg-off {
+      display: block;
+    }
+
+    .opt-elim-btn:hover:not(:disabled) {
+      filter: brightness(1.18);
+      transform: scale(1.04);
+    }
+
+    .opt-elim-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .opt-elim-btn:disabled {
+      opacity: 0.42;
+      cursor: default;
+      filter: none;
+      transform: none;
     }
 
     /* 실시간 피드백 창 */
@@ -951,6 +1060,14 @@
 
         <div class="setting-row">
           <div class="setting-info">
+            <span class="setting-title">선택지 소거 도구 (Option Eliminator)</span>
+            <span class="setting-desc">보기 우측에 소거 버튼을 배치해 오답 선지에 취소선을 그을 수 있습니다.</span>
+          </div>
+          <button type="button" id="opt-eliminator-toggle" class="toggle-pill on">ON</button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
             <span class="setting-title">선지(보기 ①~⑤) 순서 섞기</span>
             <span class="setting-desc">정답 번호 위치 암기를 방지하기 위해 보기를 무작위로 배치합니다.</span>
           </div>
@@ -1026,6 +1143,7 @@
 
     const DEFAULT_SETTINGS = {
       sfxEnabled: true,
+      optionEliminator: true,
       shuffleOptions: false,
       autoNextOnCorrect: false,
       showBattleStage: true,
@@ -1046,6 +1164,7 @@
     let sessionResults = {};
     let sessionChoices = {};
     let sessionOptionOrders = {}; // 문제별 섞인 선지 인덱스 배열 [0..4]
+    let sessionEliminations = {}; // 문제별 소거된 원본 선지 인덱스 배열
     let currentIndex = 0;
     let answeredCurrent = false;
     let streak = 0;
@@ -1639,6 +1758,7 @@ const BOSS_SPRITES_RAW = {"0": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANS
           sessionResults,
           sessionChoices,
           sessionOptionOrders,
+          sessionEliminations,
           streak,
           isMenuOpenDuringQuiz,
           isStageCleared,
@@ -1678,6 +1798,7 @@ const BOSS_SPRITES_RAW = {"0": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANS
         sessionResults = saved.sessionResults || {};
         sessionChoices = saved.sessionChoices || {};
         sessionOptionOrders = saved.sessionOptionOrders || {};
+        sessionEliminations = saved.sessionEliminations || {};
         streak = saved.streak || 0;
         isStageCleared = Boolean(saved.isStageCleared);
         isMenuOpenDuringQuiz = Boolean(saved.isMenuOpenDuringQuiz);
@@ -1738,6 +1859,10 @@ const BOSS_SPRITES_RAW = {"0": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANS
       const sfxBtn = document.getElementById("opt-sfx-toggle");
       sfxBtn.textContent = settings.sfxEnabled ? "ON" : "OFF";
       sfxBtn.classList.toggle("on", settings.sfxEnabled);
+
+      const elimBtn = document.getElementById("opt-eliminator-toggle");
+      elimBtn.textContent = settings.optionEliminator ? "ON" : "OFF";
+      elimBtn.classList.toggle("on", settings.optionEliminator);
 
       const shuffleBtn = document.getElementById("opt-shuffle-toggle");
       shuffleBtn.textContent = settings.shuffleOptions ? "ON" : "OFF";
@@ -1942,6 +2067,7 @@ const BOSS_SPRITES_RAW = {"0": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANS
         sessionResults = {};
         sessionChoices = {};
         sessionOptionOrders = {};
+        sessionEliminations = {};
         clearActiveSession();
         resumeBar.classList.add("hidden");
         cancelBtn.classList.add("hidden");
@@ -1962,6 +2088,7 @@ const BOSS_SPRITES_RAW = {"0": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANS
       sessionResults = {};
       sessionChoices = {};
       sessionOptionOrders = {};
+      sessionEliminations = {};
 
       let basePool = getFilteredQuestions();
       if (basePool.length === 0) {
@@ -2025,19 +2152,28 @@ const BOSS_SPRITES_RAW = {"0": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANS
 
       const isCorrect = displayedCorrectNums.includes(displayedChoiceNum);
 
-      const allBtns = document.querySelectorAll("#q-options .option-item");
-      allBtns.forEach((btn, idx) => {
+      const allItems = document.querySelectorAll("#q-options .option-item");
+      allItems.forEach((item, idx) => {
         const dispNum = idx + 1;
-        btn.disabled = true;
+        item.classList.add("disabled");
+        const mainBtn = item.querySelector(".option-main-btn");
+        if (mainBtn) {
+          mainBtn.classList.add("disabled");
+          mainBtn.setAttribute("aria-disabled", "true");
+          mainBtn.removeAttribute("tabindex");
+        }
         if (displayedCorrectNums.includes(dispNum)) {
-          btn.classList.add("correct");
+          item.classList.add("correct");
         }
         if (dispNum === displayedChoiceNum) {
-          btn.classList.add("picked");
+          item.classList.add("picked");
           if (!isCorrect) {
-            btn.classList.add("wrong");
+            item.classList.add("wrong");
           }
         }
+      });
+      document.querySelectorAll("#q-options .opt-elim-btn").forEach(eb => {
+        eb.disabled = true;
       });
 
       const numLabels = ["①", "②", "③", "④", "⑤"];
@@ -2117,21 +2253,78 @@ const BOSS_SPRITES_RAW = {"0": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANS
       const numLabels = ["①", "②", "③", "④", "⑤"];
       optsEl.innerHTML = "";
 
+      const eliminatedOrigSet = new Set(Array.isArray(sessionEliminations[q.id]) ? sessionEliminations[q.id] : []);
+
       optionOrder.forEach((origIdx, dispIdx) => {
         const dispNum = dispIdx + 1;
         const optText = q.options[origIdx];
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "option-item";
+        const isEliminated = Boolean(settings.optionEliminator) && eliminatedOrigSet.has(origIdx);
+
+        const itemBox = document.createElement("div");
+        itemBox.className = "option-item" + (isEliminated ? " eliminated" : "");
+
+        const mainBtn = document.createElement("div");
+        mainBtn.setAttribute("role", "button");
+        mainBtn.setAttribute("tabindex", "0");
+        mainBtn.className = "option-main-btn";
         const numSpan = document.createElement("span");
         numSpan.className = "opt-num";
         numSpan.textContent = numLabels[dispIdx];
         const textSpan = document.createElement("span");
+        textSpan.className = "opt-text";
         textSpan.textContent = optText;
-        btn.appendChild(numSpan);
-        btn.appendChild(textSpan);
-        btn.addEventListener("click", () => handleSelectOption(dispNum));
-        optsEl.appendChild(btn);
+        mainBtn.appendChild(numSpan);
+        mainBtn.appendChild(textSpan);
+        mainBtn.addEventListener("click", () => {
+          if (answeredCurrent) return;
+          handleSelectOption(dispNum);
+        });
+        mainBtn.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            if (answeredCurrent) return;
+            handleSelectOption(dispNum);
+          }
+        });
+        itemBox.appendChild(mainBtn);
+
+        if (settings.optionEliminator) {
+          const elimBtn = document.createElement("button");
+          elimBtn.type = "button";
+          elimBtn.className = "opt-elim-btn" + (isEliminated ? " active" : "");
+          elimBtn.title = "Option Eliminator (선택지 소거 도구)";
+          elimBtn.setAttribute("aria-label", `${numLabels[dispIdx]} 선택지 소거 토글`);
+          elimBtn.setAttribute("aria-pressed", String(isEliminated));
+          elimBtn.innerHTML = '<svg class="elim-svg elim-svg-on" viewBox="0 0 36 36" width="31" height="31" aria-hidden="true"><path d="M 11.4 5.2 L 24.6 5.2 L 25.9 6.5 L 24.6 28.8 L 23.2 30.6 L 11.2 30.6 L 9.1 26.8 L 10.3 17.6 Z" fill="#060913" stroke="#f4f7ff" stroke-width="0.95" stroke-linejoin="round"/><path d="M 24.6 5.2 L 23.6 17.6 L 22.6 26.8 L 9.1 26.8" fill="none" stroke="#f4f7ff" stroke-width="0.9" stroke-linejoin="round"/><line x1="22.6" y1="26.8" x2="23.9" y2="30.0" stroke="#7a8db5" stroke-width="0.85" stroke-linecap="round"/><line x1="11.1" y1="17.6" x2="22.8" y2="17.6" stroke="#56688f" stroke-width="0.8" stroke-linecap="round"/><line x1="17.5" y1="8.7" x2="17.5" y2="14.1" stroke="#4be382" stroke-width="1.7" stroke-linecap="round"/></svg><svg class="elim-svg elim-svg-off" viewBox="0 0 36 36" width="31" height="31" aria-hidden="true"><path d="M 11.2 5.4 L 23.2 5.4 L 24.6 7.2 L 25.9 29.5 L 24.6 30.8 L 11.4 30.8 L 10.3 18.4 L 9.1 9.2 Z" fill="#060913" stroke="#f4f7ff" stroke-width="0.95" stroke-linejoin="round"/><path d="M 9.1 9.2 L 22.6 9.2 L 23.6 18.4 L 24.6 30.8" fill="none" stroke="#f4f7ff" stroke-width="0.9" stroke-linejoin="round"/><line x1="22.6" y1="9.2" x2="23.9" y2="6.0" stroke="#7a8db5" stroke-width="0.85" stroke-linecap="round"/><line x1="11.1" y1="18.4" x2="22.8" y2="18.4" stroke="#56688f" stroke-width="0.8" stroke-linecap="round"/><circle cx="17.5" cy="24.4" r="2.7" fill="none" stroke="#ff5964" stroke-width="1.5"/></svg>';
+
+          elimBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (answeredCurrent) return;
+            playTone("cursor");
+            const curList = Array.isArray(sessionEliminations[q.id]) ? [...sessionEliminations[q.id]] : [];
+            const pos = curList.indexOf(origIdx);
+            const nowEliminated = pos === -1;
+            if (nowEliminated) {
+              curList.push(origIdx);
+            } else {
+              curList.splice(pos, 1);
+            }
+            if (curList.length > 0) {
+              sessionEliminations[q.id] = curList;
+            } else {
+              delete sessionEliminations[q.id];
+            }
+            itemBox.classList.toggle("eliminated", nowEliminated);
+            elimBtn.classList.toggle("active", nowEliminated);
+            elimBtn.setAttribute("aria-pressed", String(nowEliminated));
+            saveActiveSession();
+          });
+
+          itemBox.appendChild(elimBtn);
+        }
+
+        optsEl.appendChild(itemBox);
       });
 
       document.getElementById("btn-prev").disabled = currentIndex === 0;
@@ -2338,6 +2531,16 @@ const BOSS_SPRITES_RAW = {"0": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANS
       if (settings.sfxEnabled) playTone("cursor");
     });
 
+    document.getElementById("opt-eliminator-toggle").addEventListener("click", () => {
+      playTone("cursor");
+      settings.optionEliminator = !settings.optionEliminator;
+      saveSettings();
+      syncSettingsUI();
+      if (activeQueue && activeQueue.length > 0 && !isStageCleared) {
+        renderQuestion();
+      }
+    });
+
     document.getElementById("opt-shuffle-toggle").addEventListener("click", () => {
       playTone("cursor");
       settings.shuffleOptions = !settings.shuffleOptions;
@@ -2392,6 +2595,7 @@ const BOSS_SPRITES_RAW = {"0": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANS
       sessionResults = {};
       sessionChoices = {};
       sessionOptionOrders = {};
+      sessionEliminations = {};
       isMenuOpenDuringQuiz = false;
       isStageCleared = false;
       await initDatabase(true);
@@ -2412,6 +2616,7 @@ const BOSS_SPRITES_RAW = {"0": [{"src": "data:image/png;base64,iVBORw0KGgoAAAANS
         sessionResults = {};
         sessionChoices = {};
         sessionOptionOrders = {};
+        sessionEliminations = {};
         isMenuOpenDuringQuiz = false;
         isStageCleared = false;
         updateStats();
